@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="live_background">#FF0E0E10</color>
+    <color name="live_accent">#FFFF6A2B</color>
+
+    <style name="Theme.TrigenysLive" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/live_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

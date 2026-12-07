@@ -1,0 +1,255 @@
+{
+  "$schema": "../../../../schema/channels.schema.json",
+  "schemaVersion": 1,
+  "demo": true,
+  "notice": "Catalogue de démonstration : chaînes fictives et flux de test publics libres de droits (REQ-10). Aucun flux réel.",
+  "channels": [
+    {
+      "id": "sport-direct",
+      "name": "Sport Direct",
+      "mono": "SD",
+      "color": "#15241C",
+      "country": "CM",
+      "languages": [
+        "fr"
+      ],
+      "genres": [
+        "sport"
+      ],
+      "logo": null,
+      "streams": [
+        {
+          "url": "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
+          "type": "hls",
+          "source": "Apple HLS example – bipbop advanced (fMP4)"
+        }
+      ],
+      "active": true,
+      "nowPlaying": "Football · Résumé de la journée",
+      "next": "Basket en direct, 13:00"
+    },
+    {
+      "id": "info-24",
+      "name": "Info 24",
+      "mono": "I24",
+      "color": "#151C2A",
+      "country": "CM",
+      "languages": [
+        "fr",
+        "en"
+      ],
+      "genres": [
+        "info"
+      ],
+      "logo": null,
+      "streams": [
+        {
+          "url": "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8",
+          "type": "hls",
+          "source": "Apple HLS example – bipbop 16x9"
+        }
+      ],
+      "active": true,
+      "nowPlaying": "Le journal de la mi-journée",
+      "next": "Le grand débat, 13:00"
+    },
+    {
+      "id": "afro-hits",
+      "name": "Afro Hits",
+      "mono": "AH",
+      "color": "#26151F",
+      "country": "CM",
+      "languages": [
+        "en",
+        "pg"
+      ],
+      "genres": [
+        "musique"
+      ],
+      "logo": null,
+      "streams": [
+        {
+          "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+          "type": "hls",
+          "source": "Mux test stream – Big Buck Bunny, Blender Foundation, CC-BY 3.0"
+        }
+      ],
+      "active": true,
+      "nowPlaying": "Top 20 des clips afrobeats",
+      "next": "Concert live, 14:00"
+    },
+    {
+      "id": "cine-classiques",
+      "name": "Ciné Classiques",
+      "mono": "CC",
+      "color": "#261E12",
+      "country": "CM",
+      "languages": [
+        "fr"
+      ],
+      "genres": [
+        "films"
+      ],
+      "logo": null,
+      "streams": [
+        {
+          "url": "https://test-streams.mux.dev/tos_ismc/main.m3u8",
+          "type": "hls",
+          "source": "Mux test stream – Tears of Steel, Blender Foundation, CC-BY 3.0"
+        }
+      ],
+      "active": true,
+      "nowPlaying": "Film du midi",
+      "next": "Film de l'après-midi, 13:05"
+    },
+    {
+      "id": "kids-planet",
+      "name": "Kids Planet",
+      "mono": "KP",
+      "color": "#122426",
+      "country": "CM",
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "genres": [
+        "enfants"
+      ],
+      "logo": null,
+      "streams": [
+        {
+          "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+          "type": "hls",
+          "source": "Mux test stream – Big Buck Bunny, Blender Foundation, CC-BY 3.0"
+        }
+      ],
+      "active": true,
+      "nowPlaying": "Dessins animés",
+      "next": "Contes et histoires, 12:30"
+    },
+    {
+      "id": "world-news",
+      "name": "World News",
+      "mono": "WN",
+      "color": "#1A1D26",
+      "country": "CM",
+      "languages": [
+        "en"
+      ],
+      "genres": [
+        "info"
+      ],
+      "logo": null,
+      "streams": [
+        {
+          "url": "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_ts/master.m3u8",
+          "type": "hls",
+          "source": "Apple HLS example – bipbop advanced (TS)"
+        }
+      ],
+      "active": true,
+      "nowPlaying": "Business report",
+      "next": "World headlines, 13:00"
+    },
+    {
+      "id": "foot-africa",
+      "name": "Foot Africa",
+      "mono": "FA",
+      "color": "#17261A",
+      "country": "CM",
+      "languages": [
+        "fr",
+        "en"
+      ],
+      "genres": [
+        "sport"
+      ],
+      "logo": null,
+      "streams": [
+        {
+          "url": "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8",
+          "type": "hls",
+          "source": "Apple HLS example – bipbop 4x3"
+        }
+      ],
+      "active": true,
+      "nowPlaying": "Magazine des championnats africains",
+      "next": "Multiplex, 15:00"
+    },
+    {
+      "id": "nolly-series",
+      "name": "Nolly Series",
+      "mono": "NS",
+      "color": "#24191A",
+      "country": "CM",
+      "languages": [
+        "en",
+        "pg"
+      ],
+      "genres": [
+        "series",
+        "films"
+      ],
+      "logo": null,
+      "streams": [
+        {
+          "url": "https://test-streams.mux.dev/tos_ismc/main.m3u8",
+          "type": "hls",
+          "source": "Mux test stream – Tears of Steel, Blender Foundation, CC-BY 3.0"
+        }
+      ],
+      "active": true,
+      "nowPlaying": "Série du jour",
+      "next": "Épisode suivant, 13:00"
+    },
+    {
+      "id": "makossa-tv",
+      "name": "Makossa TV",
+      "mono": "MK",
+      "color": "#22182A",
+      "country": "CM",
+      "languages": [
+        "fr",
+        "du"
+      ],
+      "genres": [
+        "musique"
+      ],
+      "logo": null,
+      "streams": [
+        {
+          "url": "https://test-streams.mux.dev/test_001/stream.m3u8",
+          "type": "hls",
+          "source": "Mux public test stream"
+        }
+      ],
+      "active": true,
+      "nowPlaying": "Clips non-stop",
+      "next": "Makossa d'hier et d'aujourd'hui, 14:00"
+    },
+    {
+      "id": "docs-et-terre",
+      "name": "Docs & Terre",
+      "mono": "DT",
+      "color": "#1C2316",
+      "country": "CM",
+      "languages": [
+        "fr"
+      ],
+      "genres": [
+        "docs"
+      ],
+      "logo": null,
+      "streams": [
+        {
+          "url": "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8",
+          "type": "hls",
+          "source": "Apple HLS example – bipbop 16x9"
+        }
+      ],
+      "active": true,
+      "nowPlaying": "Les grands parcs d'Afrique centrale",
+      "next": "Les fleuves du monde, 13:30"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+# Scripts exécutés sur Linux/CI : toujours LF (cf. leçon registre LESSON-2026-008).
+*.sh text eol=lf
+android/gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.webp binary
+*.ttf binary
+*.png binary

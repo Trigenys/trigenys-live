@@ -18,7 +18,7 @@ Application IPTV mobile d'abord, pour les réseaux 3G/4G faibles et les forfaits
 | Ce qui a été testé, retenu ou rejeté | [Journal des décisions](docs/algorithme/DECISIONS.md) |
 | Simulateurs, banc d'émulation, résultats | [rd/](rd/README.md) |
 | Maquettes | [design/maquettes](design/maquettes/README.md) |
-| Application Android (à venir) | [android/](android/README.md) |
+| Application Android | [android/](android/README.md) |
 
 ## Arborescence
 
@@ -28,7 +28,7 @@ docs/
   algorithme/    spécification v6, journal des décisions
   recherche/     revues de littérature
 design/maquettes/  écrans (fichiers canvas)
-android/         application Kotlin / Compose / Media3 (pas encore créée)
+android/         application Kotlin / Compose / Media3
 rd/              simulateurs v1 à v8.1, modèle réseau calibré, traces, banc d'émulation, résultats
 ```
 
