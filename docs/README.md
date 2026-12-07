@@ -7,6 +7,8 @@ Commencer par le périmètre du produit, les exigences, les décisions d'archite
 | [project/CHARTE.md](project/CHARTE.md) | Charte et base de référence : objectifs, utilisateurs, périmètre, exigences (REQ-xx), critères d'acceptation, profil, jalons G0 à G4 |
 | [project/ROADMAP.md](project/ROADMAP.md) | Releases R0 à R4, lots de travail (WP-xx), dépendances, critères de sortie |
 | [project/RAID.md](project/RAID.md) | Risques, hypothèses, problèmes, dépendances |
+| [architecture/ARCHITECTURE.md](architecture/ARCHITECTURE.md) | Vue d'ensemble, modules de l'app, catalogue JSON |
+| [architecture/adr/](architecture/adr/) | Décisions d'architecture (ADR-001 : architecture initiale, proposée) |
 | [algorithme/ALGORITHME_V6.md](algorithme/ALGORITHME_V6.md) | Spécification de l'algorithme de lecture retenu |
 | [algorithme/DECISIONS.md](algorithme/DECISIONS.md) | Hypothèses testées, verdicts, limites |
 | [recherche/](recherche/) | Revues de littérature |
