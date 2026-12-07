@@ -226,11 +226,14 @@ private fun ChannelPager(state: FeedUiState, player: LivePlayer, viewModel: Feed
             if (playing) player.VideoContent(Modifier.fillMaxSize(), fill = true)
             TopScrim(Modifier.align(Alignment.TopCenter).fillMaxWidth())
             VideoScrim(Modifier.align(Alignment.BottomCenter).fillMaxWidth())
-            when (status) {
-                PlaybackStatus.Loading, PlaybackStatus.Idle -> LoadingState(Modifier.align(Alignment.Center))
-                PlaybackStatus.Buffering -> BufferingState(Modifier.align(Alignment.Center))
-                is PlaybackStatus.Error -> ErrorState(current, onNext = { commit(1) }, modifier = Modifier.align(Alignment.Center))
-                else -> Unit
+            // Hors ligne, OfflineOverlay occupe le centre : pas de second message en dessous.
+            if (state.online) {
+                when (status) {
+                    PlaybackStatus.Loading, PlaybackStatus.Idle -> LoadingState(Modifier.align(Alignment.Center))
+                    PlaybackStatus.Buffering -> BufferingState(Modifier.align(Alignment.Center))
+                    is PlaybackStatus.Error -> ErrorState(current, onNext = { commit(1) }, modifier = Modifier.align(Alignment.Center))
+                    else -> Unit
+                }
             }
             AnimatedVisibility(
                 visible = controlsShown,

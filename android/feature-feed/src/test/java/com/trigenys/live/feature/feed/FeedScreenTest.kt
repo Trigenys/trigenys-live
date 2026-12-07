@@ -120,6 +120,8 @@ class FeedScreenTest {
     fun screenshotOffline() {
         network.online.value = false
         launch()
+        compose.onNodeWithTag("feed-offline").assertExists()
+        compose.onNodeWithTag("feed-loading").assertDoesNotExist()
         compose.onRoot().captureRoboImage("feed_offline.png")
     }
 }
