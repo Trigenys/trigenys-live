@@ -36,4 +36,16 @@ class SettingsScreenTest {
         assertEquals(DataSaverMode.MAX_SAVING, prefs.current.value.dataSaver)
         assertEquals(true, prefs.current.value.telemetryConsent)
     }
+
+    @Test
+    fun skeletonWhilePreferencesLoad() {
+        compose.setContent {
+            TrigenysTheme {
+                SettingsScreen(state = SettingsUiState(loading = true), onBack = {}, onDataSaver = {}, onTelemetryConsent = {})
+            }
+        }
+        compose.onNodeWithTag("settings-skeleton").assertExists()
+        compose.onNodeWithTag("telemetry").assertDoesNotExist()
+        compose.onRoot().captureRoboImage("settings_loading.png")
+    }
 }

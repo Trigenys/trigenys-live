@@ -59,6 +59,7 @@ import com.trigenys.live.coreui.components.LiveBadge
 import com.trigenys.live.coreui.components.RailAction
 import com.trigenys.live.coreui.components.TopScrim
 import com.trigenys.live.coreui.components.VideoScrim
+import com.trigenys.live.coreui.components.dotPattern
 import com.trigenys.live.coreui.components.focusRing
 import com.trigenys.live.coreui.icons.LiveIcons
 import com.trigenys.live.coreui.motion.COMMIT_DISTANCE_FRACTION
@@ -100,9 +101,16 @@ fun FeedScreen(state: FeedUiState, player: LivePlayer, viewModel: FeedViewModel,
     val controlsShown = state.controlsVisible || state.status != PlaybackStatus.Playing || state.channels.isEmpty()
     SystemBarsEffect(hidden = !controlsShown)
 
-    Box(Modifier.fillMaxSize().background(LiveColors.Background)) {
+    // Pas de vidéo à l'écran (chargement, erreur, liste vide) : fond plein, donc motif de points.
+    val solidBackground = state.loading || state.catalogueError || state.channels.isEmpty()
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(LiveColors.Background)
+            .then(if (solidBackground) Modifier.dotPattern() else Modifier),
+    ) {
         when {
-            state.loading -> LoadingState(Modifier.align(Alignment.Center))
+            state.loading -> FeedSkeleton()
             state.catalogueError -> MessageState(
                 title = "Impossible de charger les chaînes",
                 body = "Redémarre l'application. Si le problème continue, mets-la à jour.",

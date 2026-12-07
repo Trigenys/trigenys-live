@@ -28,6 +28,10 @@ fun rememberAnimatorScale(): Float {
     }
 }
 
+/** Vrai quand l'utilisateur a supprimé les animations : les boucles (shimmer, loader) restent figées. */
+@Composable
+fun rememberReducedMotion(): Boolean = rememberAnimatorScale() == 0f
+
 /** Le ressort, ou un saut immédiat quand l'utilisateur a désactivé les animations. */
 fun <T> liveSpring(animatorScale: Float): AnimationSpec<T> =
     if (animatorScale == 0f) snap() else spring(dampingRatio = LIVE_SPRING_DAMPING, stiffness = LIVE_SPRING_STIFFNESS)

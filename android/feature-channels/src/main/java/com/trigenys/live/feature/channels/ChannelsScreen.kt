@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -32,6 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -43,6 +46,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.trigenys.live.coreui.components.ChoiceChip
+import com.trigenys.live.coreui.components.SkeletonBox
+import com.trigenys.live.coreui.components.SkeletonContainer
+import com.trigenys.live.coreui.components.SkeletonDefaults
+import com.trigenys.live.coreui.components.dotPattern
 import com.trigenys.live.coreui.components.IconActionButton
 import com.trigenys.live.coreui.components.focusRing
 import com.trigenys.live.coreui.icons.LiveIcons
@@ -86,6 +93,7 @@ fun ChannelsScreen(
         Modifier
             .fillMaxSize()
             .background(LiveColors.Background)
+            .dotPattern()
             .statusBarsPadding(),
     ) {
         Row(
@@ -94,7 +102,7 @@ fun ChannelsScreen(
         ) {
             IconActionButton(icon = LiveIcons.ArrowLeft, contentDescription = "Retour", onClick = onBack)
             Text(
-                "Toutes les chaînes (${state.total})",
+                if (state.loading) "Toutes les chaînes" else "Toutes les chaînes (${state.total})",
                 style = MaterialTheme.typography.titleLarge,
                 color = LiveColors.On,
                 modifier = Modifier.weight(1f).padding(horizontal = 8.dp).semantics { heading() },
@@ -117,7 +125,7 @@ fun ChannelsScreen(
             }
         }
         when {
-            state.loading -> Unit
+            state.loading -> ChannelListSkeleton()
             state.channels.isEmpty() -> Text(
                 "Aucune chaîne ne correspond à ta recherche.",
                 style = MaterialTheme.typography.bodyLarge,
@@ -220,5 +228,60 @@ private fun ChannelRow(channel: Channel, favorite: Boolean, onClick: () -> Unit,
             onClick = onToggleFavorite,
             tint = if (favorite) LiveColors.Accent else LiveColors.Muted,
         )
+    }
+}
+
+/** Nombre de lignes fantômes : de quoi remplir un écran de téléphone sans défiler. */
+private const val SKELETON_ROWS = 8
+
+/** Largeurs relatives des trois lignes de texte, variées d'une ligne à l'autre pour ne pas faire grille. */
+private val skeletonWidths = listOf(
+    Triple(0.55f, 0.40f, 0.70f),
+    Triple(0.45f, 0.55f, 0.60f),
+    Triple(0.65f, 0.35f, 0.75f),
+)
+
+/** Squelette de la liste : mêmes marges, logo, trois lignes de texte et cœur qu'une vraie ligne. */
+@Composable
+private fun ChannelListSkeleton() {
+    SkeletonContainer(
+        modifier = Modifier.fillMaxSize().testTag("channels-skeleton"),
+        contentDescription = "Chargement des chaînes",
+    ) {
+        Column(Modifier.padding(top = 8.dp)) {
+            repeat(SKELETON_ROWS) { i -> ChannelRowSkeleton(skeletonWidths[i % skeletonWidths.size]) }
+        }
+    }
+}
+
+@Composable
+private fun ChannelRowSkeleton(widths: Triple<Float, Float, Float>) {
+    val typography = MaterialTheme.typography
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 72.dp)
+            .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SkeletonBox(Modifier.size(48.dp), shape = LiveShapes.Badge)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            TextLineSkeleton(typography.titleMedium, widths.first)
+            TextLineSkeleton(typography.bodyMedium, widths.second)
+            TextLineSkeleton(typography.bodyMedium, widths.third)
+        }
+        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+            Icon(LiveIcons.Heart, contentDescription = null, tint = SkeletonDefaults.Highlight, modifier = Modifier.size(24.dp))
+        }
+    }
+}
+
+/** Une ligne de texte : hauteur de ligne du style, barre centrée à 60 % de cette hauteur. */
+@Composable
+private fun TextLineSkeleton(style: TextStyle, widthFraction: Float) {
+    val lineHeight = with(LocalDensity.current) { style.lineHeight.toDp() }
+    Box(Modifier.fillMaxWidth().height(lineHeight), contentAlignment = Alignment.CenterStart) {
+        SkeletonBox(Modifier.fillMaxWidth(widthFraction).height(lineHeight * 0.6f), shape = LiveShapes.Pill)
     }
 }

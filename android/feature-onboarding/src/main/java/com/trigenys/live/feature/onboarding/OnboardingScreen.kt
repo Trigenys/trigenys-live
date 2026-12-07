@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.trigenys.live.coreui.components.dotPattern
 import com.trigenys.live.coreui.components.IconActionButton
 import com.trigenys.live.coreui.components.PrimaryButton
 import com.trigenys.live.coreui.components.SecondaryButton
@@ -65,9 +66,18 @@ fun OnboardingRoute(viewModel: OnboardingViewModel, onFinished: () -> Unit) {
     OnboardingScreen(state = state, viewModel = viewModel)
 }
 
+private val DOTTED_STEPS = setOf(OnboardingStep.GENRES_DONE, OnboardingStep.LANGUAGES, OnboardingStep.CONSENT)
+
 @Composable
 internal fun OnboardingScreen(state: OnboardingUiState, viewModel: OnboardingViewModel) {
-    Box(Modifier.fillMaxSize().background(LiveColors.Background)) {
+    // Le motif de points habille les étapes à fond plein ; l'accueil (photo) et les cartes genre en sont exclus.
+    val dotted = state.step in DOTTED_STEPS
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(LiveColors.Background)
+            .then(if (dotted) Modifier.dotPattern() else Modifier),
+    ) {
         when (state.step) {
             OnboardingStep.WELCOME -> WelcomeStep(onStart = viewModel::start)
             OnboardingStep.GENRES -> GenreStep(

@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
@@ -21,11 +24,58 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.trigenys.live.coreui.components.BrandLoader
 import com.trigenys.live.coreui.components.PrimaryButton
+import com.trigenys.live.coreui.components.SkeletonBox
+import com.trigenys.live.coreui.components.SkeletonContainer
 import com.trigenys.live.coreui.icons.LiveIcons
 import com.trigenys.live.coreui.theme.LiveColors
+import com.trigenys.live.coreui.theme.LiveShapes
 import com.trigenys.live.coreui.theme.TextOnVideoStyle
 import com.trigenys.live.data.catalogue.Channel
+
+/**
+ * Catalogue en cours de chargement (ouverture de l'application) : le loader de marque au centre et,
+ * en fantôme, l'emplacement des informations de chaîne et du rail d'actions de la future carte.
+ */
+@Composable
+internal fun FeedSkeleton(modifier: Modifier = Modifier) {
+    SkeletonContainer(
+        modifier = modifier.fillMaxSize().testTag("feed-skeleton"),
+        contentDescription = "Chargement des chaînes",
+    ) {
+        BrandLoader(Modifier.align(Alignment.Center))
+        // Mêmes marges que ChannelInfo : badge, nom, genres et langues, programme en cours.
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .navigationBarsPadding()
+                .padding(start = 16.dp, end = 96.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            SkeletonBox(Modifier.size(width = 84.dp, height = 22.dp), shape = LiveShapes.Badge)
+            SkeletonBox(Modifier.fillMaxWidth(0.7f).height(22.dp), shape = LiveShapes.Pill)
+            SkeletonBox(Modifier.fillMaxWidth(0.5f).height(12.dp), shape = LiveShapes.Pill)
+            SkeletonBox(Modifier.fillMaxWidth(0.85f).height(14.dp), shape = LiveShapes.Pill)
+        }
+        // Mêmes marges que FeedRail : trois actions de 48 dp avec leur libellé.
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .navigationBarsPadding()
+                .padding(end = 12.dp, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            repeat(3) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    SkeletonBox(Modifier.size(48.dp), shape = LiveShapes.Pill)
+                    SkeletonBox(Modifier.size(width = 40.dp, height = 10.dp), shape = LiveShapes.Pill)
+                }
+            }
+        }
+    }
+}
 
 /** Chargement dans la carte : la tuile de la chaîne reste visible, rien ne saute. */
 @Composable

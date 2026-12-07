@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -36,6 +37,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.trigenys.live.coreui.components.IconActionButton
+import com.trigenys.live.coreui.components.SkeletonBox
+import com.trigenys.live.coreui.components.SkeletonContainer
+import com.trigenys.live.coreui.components.dotPattern
 import com.trigenys.live.coreui.components.focusRing
 import com.trigenys.live.coreui.icons.LiveIcons
 import com.trigenys.live.coreui.theme.LiveColors
@@ -64,6 +68,7 @@ fun SettingsScreen(
         Modifier
             .fillMaxSize()
             .background(LiveColors.Background)
+            .dotPattern()
             .statusBarsPadding(),
     ) {
         Row(
@@ -91,14 +96,27 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = LiveColors.Muted,
             )
-            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                DataSaverMode.entries.forEach { mode ->
-                    DataSaverRow(mode = mode, selected = mode == state.dataSaver, onSelect = { onDataSaver(mode) })
+            // Préférences pas encore lues : des cartes fantômes plutôt qu'un choix par défaut qui changerait sous le doigt.
+            if (state.loading) {
+                SkeletonContainer(Modifier.fillMaxWidth().testTag("settings-skeleton"), contentDescription = "Chargement des réglages") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        repeat(DataSaverMode.entries.size) { RowSkeleton() }
+                    }
+                }
+            } else {
+                Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DataSaverMode.entries.forEach { mode ->
+                        DataSaverRow(mode = mode, selected = mode == state.dataSaver, onSelect = { onDataSaver(mode) })
+                    }
                 }
             }
             Spacer(Modifier.heightIn(min = 16.dp))
             SectionTitle("Mesures anonymes")
-            TelemetryRow(consent = state.telemetryConsent, onChange = onTelemetryConsent)
+            if (state.loading) {
+                SkeletonContainer(Modifier.fillMaxWidth(), contentDescription = "Chargement des réglages") { RowSkeleton() }
+            } else {
+                TelemetryRow(consent = state.telemetryConsent, onChange = onTelemetryConsent)
+            }
             Spacer(Modifier.heightIn(min = 16.dp))
             SectionTitle("À propos")
             Text(
@@ -190,5 +208,26 @@ private fun TelemetryRow(consent: Boolean?, onChange: (Boolean) -> Unit) {
                 uncheckedBorderColor = LiveColors.Border,
             ),
         )
+    }
+}
+
+/** Carte fantôme de la hauteur d'une ligne de réglage (titre et sous-titre). */
+@Composable
+private fun RowSkeleton() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 68.dp)
+            .clip(LiveShapes.Card)
+            .border(1.5.dp, LiveColors.Border.copy(alpha = 0.5f), LiveShapes.Card)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SkeletonBox(Modifier.fillMaxWidth(0.45f).height(14.dp), shape = LiveShapes.Pill)
+            SkeletonBox(Modifier.fillMaxWidth(0.7f).height(12.dp), shape = LiveShapes.Pill)
+        }
+        Spacer(Modifier.width(12.dp))
+        SkeletonBox(Modifier.size(width = 56.dp, height = 14.dp), shape = LiveShapes.Pill)
     }
 }

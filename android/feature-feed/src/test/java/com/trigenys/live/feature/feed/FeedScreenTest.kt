@@ -3,6 +3,7 @@ package com.trigenys.live.feature.feed
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
@@ -12,11 +13,13 @@ import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.trigenys.live.coreui.theme.TrigenysTheme
+import com.trigenys.live.data.catalogue.CatalogueRepository
 import com.trigenys.live.player.PlaybackStatus
 import com.trigenys.live.testing.FakeConnectivity
 import com.trigenys.live.testing.FakeLivePlayer
 import com.trigenys.live.testing.InMemoryPreferencesRepository
 import com.trigenys.live.testing.TestChannels
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -145,5 +148,33 @@ class FeedScreenTest {
         compose.onNodeWithTag("feed-offline").assertExists()
         compose.onNodeWithTag("feed-loading").assertDoesNotExist()
         compose.onRoot().captureRoboImage("feed_fullscreen_offline.png")
+    }
+
+    @Test
+    fun skeletonWhileCatalogueLoadsThenPager() {
+        val gate = CompletableDeferred<Unit>()
+        val slow = CatalogueRepository {
+            gate.await()
+            TestChannels.repository().load()
+        }
+        vm = FeedViewModel(slow, prefs, network, player)
+        compose.setContent { TrigenysTheme { FeedRoute(vm, onOpenChannels = {}) } }
+        compose.onNodeWithTag("feed-skeleton").assertExists()
+        compose.onNodeWithTag("feed-pager").assertDoesNotExist()
+        compose.onRoot().captureRoboImage("feed_skeleton.png")
+
+        gate.complete(Unit)
+        compose.waitForIdle()
+        compose.onNodeWithTag("feed-skeleton").assertDoesNotExist()
+        compose.onNodeWithTag("feed-pager").assertExists()
+    }
+
+    @Test
+    fun screenshotCatalogueError() {
+        vm = FeedViewModel(TestChannels.failingRepository(), prefs, network, player)
+        compose.setContent { TrigenysTheme { FeedRoute(vm, onOpenChannels = {}) } }
+        compose.waitForIdle()
+        compose.onNodeWithText("Impossible de charger les chaînes").assertExists()
+        compose.onRoot().captureRoboImage("feed_catalogue_error.png")
     }
 }
