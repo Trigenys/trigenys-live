@@ -114,11 +114,14 @@ internal fun FullscreenPlayer(state: FeedUiState, player: LivePlayer, viewModel:
             ),
     ) {
         if (playing) player.VideoContent(Modifier.fillMaxSize(), fill = false)
-        when (status) {
-            PlaybackStatus.Loading, PlaybackStatus.Idle -> LoadingState(Modifier.align(Alignment.Center))
-            PlaybackStatus.Buffering -> BufferingState(Modifier.align(Alignment.Center))
-            is PlaybackStatus.Error -> ErrorState(channel, onNext = { step(true) }, modifier = Modifier.align(Alignment.Center))
-            else -> Unit
+        // Hors ligne, OfflineOverlay occupe le centre : pas de second message en dessous.
+        if (state.online) {
+            when (status) {
+                PlaybackStatus.Loading, PlaybackStatus.Idle -> LoadingState(Modifier.align(Alignment.Center))
+                PlaybackStatus.Buffering -> BufferingState(Modifier.align(Alignment.Center))
+                is PlaybackStatus.Error -> ErrorState(channel, onNext = { step(true) }, modifier = Modifier.align(Alignment.Center))
+                else -> Unit
+            }
         }
         AnimatedVisibility(visible = controlsShown, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
             Box(
@@ -190,6 +193,7 @@ internal fun FullscreenPlayer(state: FeedUiState, player: LivePlayer, viewModel:
                 )
             }
         }
+        if (!state.online) OfflineOverlay()
     }
 }
 

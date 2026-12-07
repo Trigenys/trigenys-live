@@ -124,4 +124,26 @@ class FeedScreenTest {
         compose.onNodeWithTag("feed-loading").assertDoesNotExist()
         compose.onRoot().captureRoboImage("feed_offline.png")
     }
+
+    @Test
+    @Config(qualifiers = "w780dp-h360dp-xhdpi")
+    fun screenshotFullscreen() {
+        launch()
+        player.emit(PlaybackStatus.Playing)
+        compose.runOnIdle { vm.setFullscreen(true) }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("feed_fullscreen.png")
+    }
+
+    @Test
+    @Config(qualifiers = "w780dp-h360dp-xhdpi")
+    fun screenshotFullscreenOffline() {
+        launch()
+        compose.runOnIdle { vm.setFullscreen(true) }
+        network.online.value = false
+        compose.waitForIdle()
+        compose.onNodeWithTag("feed-offline").assertExists()
+        compose.onNodeWithTag("feed-loading").assertDoesNotExist()
+        compose.onRoot().captureRoboImage("feed_fullscreen_offline.png")
+    }
 }

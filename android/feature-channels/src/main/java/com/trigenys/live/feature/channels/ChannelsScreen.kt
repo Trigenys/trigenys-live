@@ -158,7 +158,13 @@ private fun SearchField(value: String, onValueChange: (String) -> Unit, modifier
         Spacer(Modifier.width(12.dp))
         Box(Modifier.weight(1f)) {
             if (value.isEmpty()) {
-                Text("Chercher une chaîne, un genre, une langue", style = MaterialTheme.typography.bodyLarge, color = LiveColors.Muted)
+                Text(
+                    "Chaîne, genre ou langue",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = LiveColors.Muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             BasicTextField(
                 value = value,
