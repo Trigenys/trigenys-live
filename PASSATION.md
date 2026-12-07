@@ -11,3 +11,9 @@
 - Lint : 2 erreurs corrigées (flux `map` mémorisé dans `AppRoot`, `local.properties` local échappé). Bouton « Bof » sans icône X.
 - En cours : ré-enregistrement des captures d'onboarding, puis `lintDebug assembleDebug verifyRoborazziDebug` (journal `C:\tmp\tl-final.log`).
 - Ensuite : commit sur `feat/android-frontend` (fichiers android/, PASSATION.md, README.md, .gitattributes ; `gradlew` exécutable), push, PR vers `main` avec « RAIDER review ».
+
+## 2026-12-07 23:25 — Frontend Android : PR ouverte
+
+- PR https://github.com/Trigenys/trigenys-live/pull/3 (`feat/android-frontend` → `main`), commit 18e64de, fusionnable.
+- Preuves locales : 50 tests, 0 échec ; `verifyRoborazziDebug` vert (10 captures) ; `lintDebug` 0 erreur ; `assembleDebug` vert. Démon Gradle arrêté.
+- Suite : CI ciblée `android/**`, modules netlogger et telemetry, lecteur v6.
