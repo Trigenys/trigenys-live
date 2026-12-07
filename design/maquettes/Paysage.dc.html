@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Trigenys Live · Plein écran</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0E0E10}
+a{color:#FF6A2B}a:hover{color:#FF8A57}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 844px; height: 390px; background: {{cur.bg}}; color: #F5F5F7; font-family: Inter, system-ui, sans-serif; position: relative; overflow: hidden">
+  <button type="button" onClick="{{toggleUi}}" aria-label="Afficher ou masquer les commandes" style="position: absolute; inset: 0; background: none; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #F5F5F7">
+    <span style="width: 96px; height: 96px; border-radius: 28px; background: rgba(245,245,247,0.08); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 32px">{{cur.mono}}</span>
+    <span style="font-size: 13px; color: #A1A1AA">Flux vidéo en direct</span>
+  </button>
+
+  <sc-if value="{{ui}}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; right: 0; top: 0; height: 120px; background: linear-gradient(rgba(14,14,16,0.85), rgba(14,14,16,0)); pointer-events: none" aria-hidden="true"></div>
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: linear-gradient(rgba(14,14,16,0), rgba(14,14,16,0.9)); pointer-events: none" aria-hidden="true"></div>
+
+    <div style="position: absolute; top: 16px; left: 24px; right: 24px; display: flex; align-items: center; gap: 14px">
+      <a href="Feed.dc.html" aria-label="Quitter le plein écran" style="width: 44px; height: 44px; border-radius: 22px; background: rgba(14,14,16,0.6); display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+      </a>
+      <div style="flex: 1; display: flex; flex-direction: column">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px">{{cur.name}}</span>
+        <span style="font-size: 13px; color: #D4D4D8">{{cur.now}}</span>
+      </div>
+      <span style="display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; background: rgba(14,14,16,0.6); font-size: 12px; font-weight: 600; letter-spacing: 0.6px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FF6A2B"></span>EN DIRECT</span>
+      <button type="button" style="height: 36px; padding: 0 12px; border-radius: 18px; background: rgba(14,14,16,0.6); border: 1px solid #3A3A42; color: #F5F5F7; font-size: 13px; font-weight: 600">Auto · 720p</button>
+    </div>
+
+    <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 48px">
+      <button type="button" onClick="{{prev}}" aria-label="Chaîne précédente" style="width: 56px; height: 56px; border-radius: 28px; background: rgba(14,14,16,0.6); border: 0; display: flex; align-items: center; justify-content: center">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"></path></svg>
+      </button>
+      <button type="button" onClick="{{togglePlay}}" aria-label="{{playLabel}}" style="width: 72px; height: 72px; border-radius: 36px; background: #FF6A2B; border: 0; display: flex; align-items: center; justify-content: center">
+        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="{{playIcon}}" fill="#0E0E10"></path></svg>
+      </button>
+      <button type="button" onClick="{{next}}" aria-label="Chaîne suivante" style="width: 56px; height: 56px; border-radius: 28px; background: rgba(14,14,16,0.6); border: 0; display: flex; align-items: center; justify-content: center">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+      </button>
+    </div>
+
+    <div style="position: absolute; left: 24px; right: 24px; bottom: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #D4D4D8">
+        <span>{{cur.start}}</span>
+        <div style="flex: 1; height: 4px; border-radius: 2px; background: rgba(245,245,247,0.2)"><div style="height: 4px; border-radius: 2px; background: #FF6A2B; width: {{cur.progress}}"></div></div>
+        <span>{{cur.end}}</span>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <span style="font-size: 13px; color: #D4D4D8">Ensuite · {{cur.next}}</span>
+        <div style="display: flex; gap: 8px">
+          <button type="button" aria-label="Couper le son" style="width: 44px; height: 44px; border-radius: 22px; background: rgba(14,14,16,0.6); border: 0; display: flex; align-items: center; justify-content: center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path></svg>
+          </button>
+          <button type="button" aria-label="Verrouiller l'écran" style="width: 44px; height: 44px; border-radius: 22px; background: rgba(14,14,16,0.6); border: 0; display: flex; align-items: center; justify-content: center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+          </button>
+          <a href="Chaines.dc.html" aria-label="Liste des chaînes" style="width: 44px; height: 44px; border-radius: 22px; background: rgba(14,14,16,0.6); display: flex; align-items: center; justify-content: center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"></path></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":844,"height":390}}'>
+const CH = [
+  { mono: 'SD', name: 'Sport Direct', bg: '#15241C', now: 'Football · Résumé de la journée', start: '12:00', end: '13:00', progress: '62%', next: 'Basket en direct, 13:00' },
+  { mono: 'I24', name: 'Info 24', bg: '#151C2A', now: 'Le journal de la mi-journée', start: '12:30', end: '13:00', progress: '40%', next: 'Le grand débat, 13:00' },
+  { mono: 'AH', name: 'Afro Hits', bg: '#26151F', now: 'Top 20 des clips afrobeats', start: '12:00', end: '14:00', progress: '25%', next: 'Concert live, 14:00' }
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0, ui: true, playing: true }; }
+  renderVals() {
+    const { i, ui, playing } = this.state;
+    const n = CH.length;
+    return {
+      cur: CH[i], ui,
+      playLabel: playing ? 'Pause' : 'Lecture',
+      playIcon: playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4l13 8-13 8z',
+      togglePlay: () => this.setState({ playing: !playing }),
+      toggleUi: () => this.setState({ ui: !ui }),
+      prev: () => this.setState({ i: (i - 1 + n) % n }),
+      next: () => this.setState({ i: (i + 1) % n })
+    };
+  }
+}
+</script>
+</body>
+</html>

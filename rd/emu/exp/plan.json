@@ -1,0 +1,114 @@
+[
+ {
+  "id": "e00",
+  "reseau": "Voiture · 3G UMTS (T-Mobile)",
+  "trace_index": 0,
+  "role": "calibration",
+  "n_requetes": 80
+ },
+ {
+  "id": "e01",
+  "reseau": "Voiture · 3G UMTS (T-Mobile)",
+  "trace_index": 7,
+  "role": "validation",
+  "n_requetes": 74
+ },
+ {
+  "id": "e02",
+  "reseau": "Voiture · 3G EVDO très faible (Verizon)",
+  "trace_index": 0,
+  "role": "calibration",
+  "n_requetes": 69
+ },
+ {
+  "id": "e03",
+  "reseau": "Voiture · 3G EVDO très faible (Verizon)",
+  "trace_index": 7,
+  "role": "validation",
+  "n_requetes": 67
+ },
+ {
+  "id": "e04",
+  "reseau": "Voiture · 4G LTE (AT&T)",
+  "trace_index": 0,
+  "role": "calibration",
+  "n_requetes": 75
+ },
+ {
+  "id": "e05",
+  "reseau": "Voiture · 4G LTE (AT&T)",
+  "trace_index": 7,
+  "role": "validation",
+  "n_requetes": 77
+ },
+ {
+  "id": "e06",
+  "reseau": "Voiture · 4G LTE (Verizon)",
+  "trace_index": 0,
+  "role": "calibration",
+  "n_requetes": 78
+ },
+ {
+  "id": "e07",
+  "reseau": "Voiture · 4G LTE (Verizon)",
+  "trace_index": 7,
+  "role": "validation",
+  "n_requetes": 66
+ },
+ {
+  "id": "e08",
+  "reseau": "Norvège (test)",
+  "trace_index": 0,
+  "role": "calibration",
+  "n_requetes": 67
+ },
+ {
+  "id": "e09",
+  "reseau": "Norvège (test)",
+  "trace_index": 17,
+  "role": "validation",
+  "n_requetes": 73
+ },
+ {
+  "id": "e10",
+  "reseau": "Norvège (test)",
+  "trace_index": 34,
+  "role": "calibration",
+  "n_requetes": 73
+ },
+ {
+  "id": "e11",
+  "reseau": "Norvège (test)",
+  "trace_index": 51,
+  "role": "validation",
+  "n_requetes": 66
+ },
+ {
+  "id": "e12",
+  "reseau": "Synth · Coupures",
+  "trace_index": 0,
+  "role": "calibration",
+  "n_requetes": 87
+ },
+ {
+  "id": "e13",
+  "reseau": "Synth · Coupures",
+  "trace_index": 15,
+  "role": "validation",
+  "n_requetes": 86
+ },
+ {
+  "id": "e14",
+  "reseau": "Norvège dégradée (test)",
+  "trace_index": 0,
+  "role": "calibration",
+  "n_requetes": 66
+ },
+ {
+  "id": "e15",
+  "reseau": "Norvège dégradée (test)",
+  "trace_index": 15,
+  "role": "validation",
+  "n_requetes": 63
+ }
+]

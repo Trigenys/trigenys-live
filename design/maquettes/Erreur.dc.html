@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Trigenys Live · Chaîne en panne</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0E0E10}
+a{color:#FF6A2B}a:hover{color:#FF8A57}
+button{font-family:inherit;cursor:pointer}
+@keyframes tlspin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; background: #151C2A; color: #F5F5F7; font-family: Inter, system-ui, sans-serif; position: relative; overflow: hidden">
+  <div style="position: absolute; top: 0; left: 0; right: 0; padding: 52px 16px 0; display: flex; align-items: center; justify-content: space-between">
+    <a href="Feed.dc.html" aria-label="Retour au feed" style="width: 44px; height: 44px; border-radius: 22px; background: rgba(14,14,16,0.7); display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <span style="display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 16px; background: rgba(14,14,16,0.7); font-size: 12px; font-weight: 600">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FF6A2B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 10l7-7 7 7"></path></svg>Économie de données · 480p
+    </span>
+  </div>
+
+  <sc-if value="{{loading}}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 0 40px; text-align: center">
+      <div style="position: relative; width: 112px; height: 112px; display: flex; align-items: center; justify-content: center">
+        <div style="position: absolute; inset: 0; border-radius: 56px; border: 3px solid rgba(245,245,247,0.12); border-top-color: #FF6A2B; animation: tlspin 0.9s linear infinite"></div>
+        <div style="width: 84px; height: 84px; border-radius: 24px; background: rgba(245,245,247,0.08); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 26px">I24</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Info 24</div>
+        <div style="font-size: 14px; color: #D4D4D8">Connexion au direct…</div>
+      </div>
+      <div style="font-size: 13px; color: #A1A1AA; line-height: 1.5">Le programme s'affiche en basse qualité d'abord, puis l'image s'améliore toute seule.</div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{error}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 0 36px; text-align: center">
+      <div style="width: 84px; height: 84px; border-radius: 24px; background: rgba(245,245,247,0.08); display: flex; align-items: center; justify-content: center">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FF6A2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v12H3zM8 3l4 4 4-4M3 3l18 18"></path></svg>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">Info 24 ne répond pas</div>
+        <div style="font-size: 14px; color: #D4D4D8; line-height: 1.5">La chaîne est peut-être hors ligne, ou ta connexion est trop lente pour l'instant.</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px; align-self: stretch">
+        <button type="button" style="height: 52px; border-radius: 16px; background: #FF6A2B; border: 0; color: #0E0E10; font-size: 16px; font-weight: 600">Réessayer</button>
+        <a href="Feed.dc.html" style="height: 52px; border-radius: 16px; background: rgba(14,14,16,0.7); border: 1px solid #3A3A42; color: #F5F5F7; font-size: 16px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Passer à la chaîne suivante</a>
+        <button type="button" style="height: 44px; background: none; border: 0; color: #D4D4D8; font-size: 14px">Signaler un problème</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <div style="position: absolute; left: 16px; right: 16px; bottom: 28px; height: 56px; border-radius: 16px; background: rgba(14,14,16,0.8); display: flex; align-items: center; gap: 12px; padding: 0 12px">
+    <span style="width: 36px; height: 36px; border-radius: 10px; background: #26151F; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13px">AH</span>
+    <span style="flex: 1; display: flex; flex-direction: column">
+      <span style="font-size: 12px; color: #A1A1AA">Suivante, déjà prête</span>
+      <span style="font-size: 14px; font-weight: 600">Afro Hits · Top 20 des clips</span>
+    </span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"etat":{"editor":"enum","options":["chargement","erreur"],"default":"erreur"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const e = this.props.etat ?? 'erreur';
+    return { loading: e !== 'erreur', error: e === 'erreur' };
+  }
+}
+</script>
+</body>
+</html>

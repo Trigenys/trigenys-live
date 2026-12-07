@@ -1,0 +1,55 @@
+reseau,strategie,n,qoe_lat,qoe,latence_s,coupure_pct,debit_kbps,demarrage_s
+Synth · 3G urbain,A. Direct collé 12 s,30,0.463,0.591,12.7,0.076,663,0.6
+Synth · 3G urbain,B. Différé fixe 40 s,30,0.201,0.607,40.6,0.0,666,0.6
+Synth · 3G urbain,B2. Différé fixe 40 s (ABR v2),30,0.506,0.913,40.6,0.0,964,0.6
+Synth · 3G urbain,E. v2 + mémoire,30,0.59,0.87,28.1,0.0,925,0.6
+Synth · 3G urbain,G. v3,30,0.574,0.89,31.4,0.0,942,0.6
+Synth · 3G urbain,I. v4,30,0.594,0.876,28.1,0.0,929,0.6
+Synth · 4G instable,A. Direct collé 12 s,30,0.897,1.067,16.7,2.541,1675,0.41
+Synth · 4G instable,B. Différé fixe 40 s,30,1.097,1.502,40.4,0.046,1683,0.41
+Synth · 4G instable,B2. Différé fixe 40 s (ABR v2),30,1.1,1.505,40.4,0.0,1686,0.41
+Synth · 4G instable,E. v2 + mémoire,30,1.086,1.435,35.0,0.0,1621,0.41
+Synth · 4G instable,G. v3,30,1.123,1.503,37.9,0.0,1680,0.41
+Synth · 4G instable,I. v4,30,1.086,1.447,36.0,0.0,1632,0.41
+Synth · Coupures,A. Direct collé 12 s,30,0.389,0.539,14.8,1.406,863,0.75
+Synth · Coupures,B. Différé fixe 40 s,30,0.372,0.779,40.6,0.038,868,0.75
+Synth · Coupures,B2. Différé fixe 40 s (ABR v2),30,0.533,0.941,40.8,0.02,1047,0.75
+Synth · Coupures,E. v2 + mémoire,30,0.556,0.898,34.4,0.033,1010,0.75
+Synth · Coupures,G. v3,30,0.532,0.927,39.2,0.02,1034,0.75
+Synth · Coupures,I. v4,30,0.568,0.906,33.7,0.04,1019,0.75
+Synth · Faible,A. Direct collé 12 s,30,0.063,0.194,13.1,0.091,227,1.25
+Synth · Faible,B. Différé fixe 40 s,30,-0.2,0.21,41.0,0.004,228,1.25
+Synth · Faible,B2. Différé fixe 40 s (ABR v2),30,-0.096,0.317,41.2,0.0,337,1.25
+Synth · Faible,E. v2 + mémoire,30,-0.002,0.306,31.0,0.0,326,1.25
+Synth · Faible,G. v3,30,-0.028,0.314,34.1,0.0,334,1.25
+Synth · Faible,I. v4,30,0.011,0.307,29.4,0.0,327,1.25
+Norvège (test),A. Direct collé 12 s,71,0.463,0.591,12.7,0.003,608,0.87
+Norvège (test),B. Différé fixe 40 s,71,0.184,0.591,40.7,0.0,608,0.87
+Norvège (test),B2. Différé fixe 40 s (ABR v2),71,0.466,0.875,40.8,0.0,891,0.87
+Norvège (test),E. v2 + mémoire,71,0.6,0.814,21.5,0.0,829,0.87
+Norvège (test),G. v3,71,0.593,0.82,22.7,0.0,836,0.87
+Norvège (test),I. v4,71,0.579,0.772,19.4,0.0,786,0.87
+Voiture · 3G UMTS (T-Mobile),A. Direct collé 12 s,15,-0.122,0.11,22.5,4.189,931,1.05
+Voiture · 3G UMTS (T-Mobile),B. Différé fixe 40 s,15,0.283,0.705,42.0,0.816,943,1.05
+Voiture · 3G UMTS (T-Mobile),B2. Différé fixe 40 s (ABR v2),15,0.482,0.913,42.8,0.869,1155,1.05
+Voiture · 3G UMTS (T-Mobile),E. v2 + mémoire,15,0.429,0.838,40.7,1.132,1129,1.05
+Voiture · 3G UMTS (T-Mobile),G. v3,15,0.469,0.918,44.5,0.857,1159,1.05
+Voiture · 3G UMTS (T-Mobile),I. v4,15,0.443,0.877,43.1,0.907,1130,1.05
+Voiture · 3G EVDO très faible (Verizon),A. Direct collé 12 s,15,-0.682,-0.461,21.6,3.834,215,1.84
+Voiture · 3G EVDO très faible (Verizon),B. Différé fixe 40 s,15,-0.292,0.131,42.1,0.404,218,1.84
+Voiture · 3G EVDO très faible (Verizon),B2. Différé fixe 40 s (ABR v2),15,-0.189,0.242,43.0,0.302,324,1.84
+Voiture · 3G EVDO très faible (Verizon),E. v2 + mémoire,15,-0.122,0.235,35.8,0.284,315,1.84
+Voiture · 3G EVDO très faible (Verizon),G. v3,15,-0.168,0.24,40.6,0.298,321,1.84
+Voiture · 3G EVDO très faible (Verizon),I. v4,15,-0.129,0.237,36.4,0.298,320,1.84
+Voiture · 4G LTE (AT&T),A. Direct collé 12 s,15,1.715,1.851,13.5,0.68,2124,0.32
+Voiture · 4G LTE (AT&T),B. Différé fixe 40 s,15,1.578,1.982,40.3,0.032,2147,0.32
+Voiture · 4G LTE (AT&T),B2. Différé fixe 40 s (ABR v2),15,1.734,2.14,40.5,0.026,2247,0.32
+Voiture · 4G LTE (AT&T),E. v2 + mémoire,15,1.826,2.124,29.9,0.026,2236,0.32
+Voiture · 4G LTE (AT&T),G. v3,15,1.797,2.143,34.5,0.029,2253,0.32
+Voiture · 4G LTE (AT&T),I. v4,15,1.834,2.125,29.0,0.029,2236,0.32
+Voiture · 4G LTE (Verizon),A. Direct collé 12 s,15,1.847,2.0,15.1,1.72,2461,0.29
+Voiture · 4G LTE (Verizon),B. Différé fixe 40 s,15,1.893,2.296,40.2,0.0,2464,0.29
+Voiture · 4G LTE (Verizon),B2. Différé fixe 40 s (ABR v2),15,2.066,2.469,40.2,0.0,2545,0.29
+Voiture · 4G LTE (Verizon),E. v2 + mémoire,15,2.1,2.427,32.8,0.216,2543,0.29
+Voiture · 4G LTE (Verizon),G. v3,15,2.042,2.431,38.7,0.041,2518,0.29
+Voiture · 4G LTE (Verizon),I. v4,15,2.066,2.389,32.1,0.04,2484,0.29

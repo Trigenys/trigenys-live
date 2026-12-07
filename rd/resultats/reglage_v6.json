@@ -1,0 +1,51 @@
+{
+ "v4": {
+  "qoe_lat": 0.4889,
+  "stall_pct": 0.0023,
+  "bitrate": 842.4488,
+  "latency": 28.4945,
+  "waste_pct": 0.0977
+ },
+ "H1": {
+  "qoe_lat": 0.6078,
+  "stall_pct": 0.0108,
+  "bitrate": 997.8351,
+  "latency": 29.7857,
+  "waste_pct": 0.1593
+ },
+ "H2 q=0.10": {
+  "qoe_lat": 0.2468,
+  "stall_pct": 0.0023,
+  "bitrate": 564.7065,
+  "latency": 27.907,
+  "waste_pct": 0.0744
+ },
+ "H2 q=0.25": {
+  "qoe_lat": 0.3819,
+  "stall_pct": 0.0041,
+  "bitrate": 720.1596,
+  "latency": 28.4598,
+  "waste_pct": 0.1656
+ },
+ "H2 q=0.50": {
+  "qoe_lat": 0.5766,
+  "stall_pct": 0.0073,
+  "bitrate": 938.1729,
+  "latency": 28.9378,
+  "waste_pct": 0.27
+ },
+ "H3 gain>=1": {
+  "qoe_lat": 0.6683,
+  "stall_pct": 0.0136,
+  "bitrate": 1075.4849,
+  "latency": 28.3353,
+  "waste_pct": 10.163
+ },
+ "H3 gain>=2": {
+  "qoe_lat": 0.5872,
+  "stall_pct": 0.0023,
+  "bitrate": 949.6024,
+  "latency": 28.1549,
+  "waste_pct": 2.3953
+ }
+}

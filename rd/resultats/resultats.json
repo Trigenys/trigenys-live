@@ -1,0 +1,250 @@
+{
+ "3G urbain": {
+  "A. Direct collé (12 s)": {
+   "stall_pct": 0.11,
+   "stalls": 0.5,
+   "bitrate": 659.8,
+   "switches": 20.8,
+   "latency": 13.06,
+   "latency_max": 13.65,
+   "startup": 1.06,
+   "speed_changed_pct": 3.12,
+   "wasted_mb": 0.0,
+   "sessions_sans_coupure_pct": 60.0
+  },
+  "B. Différé fixe (40 s)": {
+   "stall_pct": 0.0,
+   "stalls": 0.03,
+   "bitrate": 666.73,
+   "switches": 21.33,
+   "latency": 40.9,
+   "latency_max": 41.03,
+   "startup": 1.06,
+   "speed_changed_pct": 0.76,
+   "wasted_mb": 0.0,
+   "sessions_sans_coupure_pct": 96.67
+  },
+  "E. ABR prudent seul (ablation)": {
+   "stall_pct": 0.0,
+   "stalls": 0,
+   "bitrate": 310.53,
+   "switches": 0.67,
+   "latency": 13.01,
+   "latency_max": 13.01,
+   "startup": 1.06,
+   "speed_changed_pct": 0.0,
+   "wasted_mb": 0.0,
+   "sessions_sans_coupure_pct": 100.0
+  },
+  "C. Élastique (proposé)": {
+   "stall_pct": 0.0,
+   "stalls": 0,
+   "bitrate": 759.7,
+   "switches": 20.83,
+   "latency": 26.88,
+   "latency_max": 34.66,
+   "startup": 1.06,
+   "speed_changed_pct": 50.71,
+   "wasted_mb": 0.0,
+   "sessions_sans_coupure_pct": 100.0
+  },
+  "D. Élastique + mémoire": {
+   "stall_pct": 0.0,
+   "stalls": 0,
+   "bitrate": 794.02,
+   "switches": 21.33,
+   "latency": 30.59,
+   "latency_max": 35.73,
+   "startup": 1.06,
+   "speed_changed_pct": 39.27,
+   "wasted_mb": 0.0,
+   "sessions_sans_coupure_pct": 100.0
+  }
+ },
+ "4G instable": {
+  "A. Direct collé (12 s)": {
+   "stall_pct": 2.57,
+   "stalls": 5.4,
+   "bitrate": 1491.4,
+   "switches": 26,
+   "latency": 16.82,
+   "latency_max": 22.71,
+   "startup": 0.64,
+   "speed_changed_pct": 59.25,
+   "wasted_mb": 0.0,
+   "sessions_sans_coupure_pct": 0.0
+  },
+  "B. Différé fixe (40 s)": {
+   "stall_pct": 0.08,
+   "stalls": 0.13,
+   "bitrate": 1508.63,
+   "switches": 26.73,
+   "latency": 40.69,
+   "latency_max": 41.06,
+   "startup": 0.64,
+   "speed_changed_pct": 2.99,
+   "wasted_mb": 0.0,
+   "sessions_sans_coupure_pct": 93.33
+  },
+  "E. ABR prudent seul (ablation)": {
+   "stall_pct": 0.1,
+   "stalls": 0.3,
+   "bitrate": 437.66,
+   "switches": 7.87,
+   "latency": 13.11,
+   "latency_max": 13.21,
+   "startup": 0.64,
+   "speed_changed_pct": 0.0,
+   "wasted_mb": 0.19,
+   "sessions_sans_coupure_pct": 80.0
+  },
+  "C. Élastique (proposé)": {
+   "stall_pct": 0.02,
+   "stalls": 0.07,
+   "bitrate": 1437.47,
+   "switches": 37.67,
+   "latency": 29.37,
+   "latency_max": 38.46,
+   "startup": 0.64,
+   "speed_changed_pct": 67.24,
+   "wasted_mb": 0.24,
+   "sessions_sans_coupure_pct": 93.33
+  },
+  "D. Élastique + mémoire": {
+   "stall_pct": 0.02,
+   "stalls": 0.07,
+   "bitrate": 1570.57,
+   "switches": 35.57,
+   "latency": 34.7,
+   "latency_max": 39.08,
+   "startup": 0.64,
+   "speed_changed_pct": 50.92,
+   "wasted_mb": 0.15,
+   "sessions_sans_coupure_pct": 93.33
+  }
+ },
+ "Coupures": {
+  "A. Direct collé (12 s)": {
+   "stall_pct": 1.36,
+   "stalls": 3.27,
+   "bitrate": 810.1,
+   "switches": 21.27,
+   "latency": 14.56,
+   "latency_max": 18.6,
+   "startup": 1.08,
+   "speed_changed_pct": 32.74,
+   "wasted_mb": 0.0,
+   "sessions_sans_coupure_pct": 6.67
+  },
+  "B. Différé fixe (40 s)": {
+   "stall_pct": 0.07,
+   "stalls": 0.07,
+   "bitrate": 815.71,
+   "switches": 21.67,
+   "latency": 40.94,
+   "latency_max": 41.47,
+   "startup": 1.08,
+   "speed_changed_pct": 3.65,
+   "wasted_mb": 0.0,
+   "sessions_sans_coupure_pct": 93.33
+  },
+  "E. ABR prudent seul (ablation)": {
+   "stall_pct": 0.36,
+   "stalls": 1.17,
+   "bitrate": 366.39,
+   "switches": 4.7,
+   "latency": 14.23,
+   "latency_max": 15.24,
+   "startup": 1.08,
+   "speed_changed_pct": 0.0,
+   "wasted_mb": 0.06,
+   "sessions_sans_coupure_pct": 20.0
+  },
+  "C. Élastique (proposé)": {
+   "stall_pct": 0.02,
+   "stalls": 0.07,
+   "bitrate": 871.69,
+   "switches": 30.1,
+   "latency": 29.0,
+   "latency_max": 38.19,
+   "startup": 1.08,
+   "speed_changed_pct": 65.5,
+   "wasted_mb": 0.12,
+   "sessions_sans_coupure_pct": 93.33
+  },
+  "D. Élastique + mémoire": {
+   "stall_pct": 0.01,
+   "stalls": 0.03,
+   "bitrate": 928.59,
+   "switches": 31.07,
+   "latency": 34.19,
+   "latency_max": 38.69,
+   "startup": 1.08,
+   "speed_changed_pct": 52.64,
+   "wasted_mb": 0.07,
+   "sessions_sans_coupure_pct": 96.67
+  }
+ },
+ "Faible (EDGE/3G saturé)": {
+  "A. Direct collé (12 s)": {
+   "stall_pct": 2.84,
+   "stalls": 8.67,
+   "bitrate": 317.45,
+   "switches": 4.33,
+   "latency": 19.06,
+   "latency_max": 26.8,
+   "startup": 2.56,
+   "speed_changed_pct": 56.32,
+   "wasted_mb": 0.0,
+   "sessions_sans_coupure_pct": 3.33
+  },
+  "B. Différé fixe (40 s)": {
+   "stall_pct": 0.41,
+   "stalls": 1.53,
+   "bitrate": 324.14,
+   "switches": 5.67,
+   "latency": 42.39,
+   "latency_max": 44.76,
+   "startup": 2.56,
+   "speed_changed_pct": 18.66,
+   "wasted_mb": 0.0,
+   "sessions_sans_coupure_pct": 50.0
+  },
+  "E. ABR prudent seul (ablation)": {
+   "stall_pct": 2.02,
+   "stalls": 6.43,
+   "bitrate": 329.55,
+   "switches": 4.87,
+   "latency": 21.6,
+   "latency_max": 26.93,
+   "startup": 2.56,
+   "speed_changed_pct": 0.0,
+   "wasted_mb": 0.0,
+   "sessions_sans_coupure_pct": 6.67
+  },
+  "C. Élastique (proposé)": {
+   "stall_pct": 0.5,
+   "stalls": 1.8,
+   "bitrate": 372.92,
+   "switches": 10.67,
+   "latency": 31.19,
+   "latency_max": 39.07,
+   "startup": 2.56,
+   "speed_changed_pct": 57.83,
+   "wasted_mb": 0.0,
+   "sessions_sans_coupure_pct": 46.67
+  },
+  "D. Élastique + mémoire": {
+   "stall_pct": 0.44,
+   "stalls": 1.7,
+   "bitrate": 384.89,
+   "switches": 11.87,
+   "latency": 35.93,
+   "latency_max": 42.42,
+   "startup": 2.56,
+   "speed_changed_pct": 49.63,
+   "wasted_mb": 0.0,
+   "sessions_sans_coupure_pct": 46.67
+  }
+ }
+}

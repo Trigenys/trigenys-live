@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# banc d'émulation : certificat de test et journaux
+rd/emu/*.pem
+rd/emu/exp/log_*.txt
+rd/emu/exp/journal*.txt
+
+# Android
+android/**/build/
+android/.gradle/
+android/local.properties
+*.keystore
+*.jks
+
+.DS_Store
+.idea/
