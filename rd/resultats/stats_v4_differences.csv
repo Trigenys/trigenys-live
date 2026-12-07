@@ -1,0 +1,109 @@
+comparateur,metrique,reseau,n,diff_moy_v4_moins_comp,ic95_bas,ic95_haut,p_wilcoxon,p_holm
+B2. Différé fixe 40 s (ABR v2),qoe_lat,Synth · 3G urbain,30,0.0875,0.0769,0.0971,0.0,0.0
+B2. Différé fixe 40 s (ABR v2),qoe_lat,Synth · Faible,30,0.1073,0.1006,0.1144,0.0,0.0
+B2. Différé fixe 40 s (ABR v2),qoe_lat,Norvège (test),71,0.1124,0.0821,0.1398,0.0,0.0
+B2. Différé fixe 40 s (ABR v2),qoe_lat,Synth · Coupures,30,0.0348,0.0209,0.0476,0.0001,0.0005
+B2. Différé fixe 40 s (ABR v2),qoe_lat,Voiture · 3G EVDO très faible (Verizon),15,0.06,0.0412,0.0772,0.0003,0.0015
+B2. Différé fixe 40 s (ABR v2),qoe_lat,Voiture · 4G LTE (AT&T),15,0.0996,0.0598,0.1358,0.002,0.0081
+B2. Différé fixe 40 s (ABR v2),qoe_lat,Voiture · 3G UMTS (T-Mobile),15,-0.0392,-0.075,-0.0029,0.0479,0.1437
+B2. Différé fixe 40 s (ABR v2),qoe_lat,Synth · 4G instable,30,-0.0144,-0.0474,0.0175,0.5028,1
+B2. Différé fixe 40 s (ABR v2),qoe_lat,Voiture · 4G LTE (Verizon),15,-0.0003,-0.0732,0.0657,0.804,1
+B2. Différé fixe 40 s (ABR v2),latency,Norvège (test),71,-21.4852,-21.9735,-21.0246,0.0,0.0
+B2. Différé fixe 40 s (ABR v2),latency,Synth · 3G urbain,30,-12.4898,-13.2307,-11.7743,0.0,0.0
+B2. Différé fixe 40 s (ABR v2),latency,Synth · Faible,30,-11.7949,-12.5542,-11.0344,0.0,0.0
+B2. Différé fixe 40 s (ABR v2),latency,Synth · 4G instable,30,-4.3969,-5.5661,-3.4269,0.0,0.0
+B2. Différé fixe 40 s (ABR v2),latency,Synth · Coupures,30,-7.1167,-8.449,-5.7461,0.0,0.0
+B2. Différé fixe 40 s (ABR v2),latency,Voiture · 4G LTE (AT&T),15,-11.5193,-13.1854,-9.8064,0.0001,0.0002
+B2. Différé fixe 40 s (ABR v2),latency,Voiture · 4G LTE (Verizon),15,-8.1012,-9.9162,-6.2762,0.0001,0.0002
+B2. Différé fixe 40 s (ABR v2),latency,Voiture · 3G EVDO très faible (Verizon),15,-6.592,-8.849,-4.1793,0.0004,0.0009
+B2. Différé fixe 40 s (ABR v2),latency,Voiture · 3G UMTS (T-Mobile),15,0.2199,-4.1051,4.4983,0.8469,0.8469
+B2. Différé fixe 40 s (ABR v2),qoe,Norvège (test),71,-0.103,-0.1342,-0.0756,0.0,0.0
+B2. Différé fixe 40 s (ABR v2),qoe,Synth · 3G urbain,30,-0.0372,-0.0513,-0.0248,0.0,0.0
+B2. Différé fixe 40 s (ABR v2),qoe,Synth · Coupures,30,-0.0355,-0.0526,-0.0199,0.0001,0.0007
+B2. Différé fixe 40 s (ABR v2),qoe,Synth · Faible,30,-0.0103,-0.0143,-0.0065,0.0001,0.0007
+B2. Différé fixe 40 s (ABR v2),qoe,Synth · 4G instable,30,-0.0576,-0.0947,-0.0214,0.002,0.0102
+B2. Différé fixe 40 s (ABR v2),qoe,Voiture · 3G EVDO très faible (Verizon),15,-0.0054,-0.0145,0.0046,0.0832,0.3329
+B2. Différé fixe 40 s (ABR v2),qoe,Voiture · 3G UMTS (T-Mobile),15,-0.036,-0.0975,0.0269,0.1876,0.5629
+B2. Différé fixe 40 s (ABR v2),qoe,Voiture · 4G LTE (AT&T),15,-0.0146,-0.0455,0.0116,0.3591,0.7183
+B2. Différé fixe 40 s (ABR v2),qoe,Voiture · 4G LTE (Verizon),15,-0.0798,-0.1488,-0.0215,0.7197,0.7197
+B2. Différé fixe 40 s (ABR v2),stall_pct,Voiture · 4G LTE (AT&T),15,0.0033,0.0,0.01,0.6374,1
+B2. Différé fixe 40 s (ABR v2),stall_pct,Voiture · 4G LTE (Verizon),15,0.04,0.0,0.12,0.6374,1
+B2. Différé fixe 40 s (ABR v2),stall_pct,Synth · Coupures,30,0.0203,0.0,0.0608,0.7277,1
+B2. Différé fixe 40 s (ABR v2),stall_pct,Voiture · 3G UMTS (T-Mobile),15,0.0378,-0.1967,0.2844,0.7975,1
+B2. Différé fixe 40 s (ABR v2),stall_pct,Voiture · 3G EVDO très faible (Verizon),15,-0.0039,-0.0389,0.0294,0.9526,1
+B2. Différé fixe 40 s (ABR v2),stall_pct,Synth · 3G urbain,30,0.0,0.0,0.0,1.0,1
+B2. Différé fixe 40 s (ABR v2),stall_pct,Synth · 4G instable,30,0.0,0.0,0.0,1.0,1
+B2. Différé fixe 40 s (ABR v2),stall_pct,Synth · Faible,30,0.0,0.0,0.0,1.0,1
+B2. Différé fixe 40 s (ABR v2),stall_pct,Norvège (test),71,0.0,0.0,0.0,1.0,1
+G. v3,qoe_lat,Synth · Faible,30,0.0397,0.0272,0.0537,0.0,0.0
+G. v3,qoe_lat,Voiture · 3G EVDO très faible (Verizon),15,0.0395,0.0204,0.0597,0.0015,0.0122
+G. v3,qoe_lat,Synth · Coupures,30,0.0351,0.0147,0.0543,0.003,0.0209
+G. v3,qoe_lat,Synth · 3G urbain,30,0.0198,0.0089,0.0314,0.0037,0.0225
+G. v3,qoe_lat,Voiture · 4G LTE (AT&T),15,0.0372,0.0134,0.0595,0.0067,0.0336
+G. v3,qoe_lat,Synth · 4G instable,30,-0.0371,-0.0746,-0.0008,0.031,0.1239
+G. v3,qoe_lat,Voiture · 3G UMTS (T-Mobile),15,-0.0263,-0.0692,0.0059,0.3303,0.9908
+G. v3,qoe_lat,Voiture · 4G LTE (Verizon),15,0.0243,-0.0354,0.0798,0.3894,0.9908
+G. v3,qoe_lat,Norvège (test),71,-0.0142,-0.0313,0.0003,0.5026,0.9908
+G. v3,latency,Norvège (test),71,-3.368,-3.737,-2.9847,0.0,0.0
+G. v3,latency,Synth · Faible,30,-4.6286,-6.03,-3.3272,0.0,0.0
+G. v3,latency,Synth · 3G urbain,30,-3.3463,-4.4372,-2.2963,0.0,0.0
+G. v3,latency,Synth · Coupures,30,-5.5501,-7.161,-3.9087,0.0,0.0
+G. v3,latency,Voiture · 4G LTE (AT&T),15,-5.5439,-6.8187,-4.2536,0.0001,0.0003
+G. v3,latency,Voiture · 3G EVDO très faible (Verizon),15,-4.1958,-6.1679,-2.4766,0.0004,0.0017
+G. v3,latency,Voiture · 4G LTE (Verizon),15,-6.5395,-8.8507,-3.967,0.0009,0.0026
+G. v3,latency,Synth · 4G instable,30,-1.8794,-3.4214,-0.3804,0.0606,0.1211
+G. v3,latency,Voiture · 3G UMTS (T-Mobile),15,-1.4763,-4.6003,1.6719,0.2769,0.2769
+G. v3,qoe,Norvège (test),71,-0.0479,-0.0658,-0.0327,0.0,0.0
+G. v3,qoe,Synth · 3G urbain,30,-0.014,-0.0207,-0.0076,0.0006,0.0046
+G. v3,qoe,Synth · Faible,30,-0.0071,-0.0109,-0.0039,0.0007,0.0046
+G. v3,qoe,Synth · Coupures,30,-0.0212,-0.0401,-0.0037,0.0117,0.0704
+G. v3,qoe,Synth · 4G instable,30,-0.0554,-0.1022,-0.011,0.0156,0.0782
+G. v3,qoe,Voiture · 3G EVDO très faible (Verizon),15,-0.0026,-0.0056,0.0001,0.0993,0.3971
+G. v3,qoe,Voiture · 4G LTE (AT&T),15,-0.0184,-0.045,0.0011,0.2078,0.6233
+G. v3,qoe,Voiture · 3G UMTS (T-Mobile),15,-0.0414,-0.0968,0.003,0.2293,0.6233
+G. v3,qoe,Voiture · 4G LTE (Verizon),15,-0.0415,-0.0976,0.0087,0.8201,0.8201
+G. v3,stall_pct,Voiture · 4G LTE (Verizon),15,-0.0006,-0.0017,0.0,0.6374,1
+G. v3,stall_pct,Synth · Coupures,30,0.0203,0.0,0.0608,0.7277,1
+G. v3,stall_pct,Voiture · 3G UMTS (T-Mobile),15,0.0494,-0.1394,0.2611,0.8863,1
+G. v3,stall_pct,Voiture · 3G EVDO très faible (Verizon),15,-0.0,-0.02,0.02,0.9755,1
+G. v3,stall_pct,Synth · 3G urbain,30,0.0,0.0,0.0,1.0,1
+G. v3,stall_pct,Synth · 4G instable,30,0.0,0.0,0.0,1.0,1
+G. v3,stall_pct,Synth · Faible,30,0.0,0.0,0.0,1.0,1
+G. v3,stall_pct,Norvège (test),71,0.0,0.0,0.0,1.0,1
+G. v3,stall_pct,Voiture · 4G LTE (AT&T),15,0.0,0.0,0.0,1.0,1
+E. v2 + mémoire,qoe_lat,Synth · Faible,30,0.0133,0.004,0.0222,0.0058,0.052
+E. v2 + mémoire,qoe_lat,Norvège (test),71,-0.021,-0.0468,0.0006,0.0108,0.0862
+E. v2 + mémoire,qoe_lat,Synth · Coupures,30,0.0118,-0.0046,0.029,0.1519,1
+E. v2 + mémoire,qoe_lat,Synth · 3G urbain,30,0.0045,-0.0043,0.0135,0.44,1
+E. v2 + mémoire,qoe_lat,Voiture · 4G LTE (Verizon),15,-0.0344,-0.1172,0.0459,0.4543,1
+E. v2 + mémoire,qoe_lat,Synth · 4G instable,30,-0.0006,-0.0316,0.0324,0.5561,1
+E. v2 + mémoire,qoe_lat,Voiture · 4G LTE (AT&T),15,0.0081,-0.0102,0.0303,0.7197,1
+E. v2 + mémoire,qoe_lat,Voiture · 3G UMTS (T-Mobile),15,0.0134,-0.0246,0.0582,0.8469,1
+E. v2 + mémoire,qoe_lat,Voiture · 3G EVDO très faible (Verizon),15,-0.0064,-0.0313,0.0162,0.8904,1
+E. v2 + mémoire,latency,Norvège (test),71,-2.1533,-2.4446,-1.8625,0.0,0.0
+E. v2 + mémoire,latency,Synth · Faible,30,-1.5209,-2.5562,-0.4077,0.0106,0.0848
+E. v2 + mémoire,latency,Synth · 4G instable,30,0.9634,-0.0923,1.983,0.0732,0.5127
+E. v2 + mémoire,latency,Synth · Coupures,30,-0.7032,-1.7954,0.4871,0.0961,0.5766
+E. v2 + mémoire,latency,Voiture · 4G LTE (AT&T),15,-0.9822,-2.1058,0.1762,0.1514,0.7571
+E. v2 + mémoire,latency,Voiture · 3G UMTS (T-Mobile),15,2.3376,-0.1482,4.9932,0.1688,0.7571
+E. v2 + mémoire,latency,Synth · 3G urbain,30,-0.031,-0.9856,0.8875,0.612,1
+E. v2 + mémoire,latency,Voiture · 4G LTE (Verizon),15,-0.6489,-2.7258,1.3591,0.6387,1
+E. v2 + mémoire,latency,Voiture · 3G EVDO très faible (Verizon),15,0.5943,-1.2948,2.632,0.9341,1
+E. v2 + mémoire,qoe,Norvège (test),71,-0.0419,-0.07,-0.0198,0.0001,0.0008
+E. v2 + mémoire,qoe,Voiture · 4G LTE (Verizon),15,-0.0376,-0.1106,0.034,0.2219,1
+E. v2 + mémoire,qoe,Synth · 3G urbain,30,0.0058,-0.0051,0.0169,0.3707,1
+E. v2 + mémoire,qoe,Voiture · 3G UMTS (T-Mobile),15,0.0386,-0.0193,0.1026,0.4777,1
+E. v2 + mémoire,qoe,Synth · Faible,30,0.0002,-0.0046,0.0051,0.6142,1
+E. v2 + mémoire,qoe,Synth · 4G instable,30,0.0125,-0.0228,0.0497,0.6959,1
+E. v2 + mémoire,qoe,Voiture · 4G LTE (AT&T),15,0.0011,-0.021,0.0263,0.7615,1
+E. v2 + mémoire,qoe,Synth · Coupures,30,0.0074,-0.0096,0.0257,0.821,1
+E. v2 + mémoire,qoe,Voiture · 3G EVDO très faible (Verizon),15,0.0022,-0.0082,0.0132,0.9341,1
+E. v2 + mémoire,stall_pct,Voiture · 3G UMTS (T-Mobile),15,-0.225,-0.4889,0.0228,0.2661,1
+E. v2 + mémoire,stall_pct,Voiture · 4G LTE (Verizon),15,-0.1756,-0.4483,0.0539,0.3722,1
+E. v2 + mémoire,stall_pct,Voiture · 3G EVDO très faible (Verizon),15,0.0139,-0.0233,0.0489,0.6232,1
+E. v2 + mémoire,stall_pct,Voiture · 4G LTE (AT&T),15,0.0033,0.0,0.01,0.6374,1
+E. v2 + mémoire,stall_pct,Synth · Coupures,30,0.0075,0.0,0.0225,0.7277,1
+E. v2 + mémoire,stall_pct,Synth · 3G urbain,30,0.0,0.0,0.0,1.0,1
+E. v2 + mémoire,stall_pct,Synth · 4G instable,30,0.0,0.0,0.0,1.0,1
+E. v2 + mémoire,stall_pct,Synth · Faible,30,0.0,0.0,0.0,1.0,1
+E. v2 + mémoire,stall_pct,Norvège (test),71,0.0,0.0,0.0,1.0,1

@@ -1,0 +1,127 @@
+moteur,variante,reseau,n,qoe_lat,stall_pct,bitrate,latency,waste_pct,d_qoe_lat,holm_qoe_lat,d_stall_pct,holm_stall_pct,d_bitrate,holm_bitrate
+démarrage lent TCP,v4,Synth · 3G urbain,30,0.5535,0.0,866.2601,26.6033,0.001,,,,,,
+démarrage lent TCP,v4,Synth · 4G instable,30,1.0639,0.0,1574.3989,34.7656,0.1653,,,,,,
+démarrage lent TCP,v4,Synth · Coupures,30,0.5078,0.04,944.2344,33.1858,0.2297,,,,,,
+démarrage lent TCP,v4,Synth · Faible,30,0.0093,0.0,320.1478,29.0948,0.0011,,,,,,
+démarrage lent TCP,v4,Norvège (test),71,0.5296,0.0,734.266,19.1426,0.0,,,,,,
+démarrage lent TCP,v4,Voiture · 3G UMTS (T-Mobile),15,0.3804,0.9561,1072.3662,42.5375,0.8278,,,,,,
+démarrage lent TCP,v4,Voiture · 3G EVDO très faible (Verizon),15,-0.1358,0.2972,315.6892,36.7421,0.33,,,,,,
+démarrage lent TCP,v4,Voiture · 4G LTE (AT&T),15,1.6486,0.0328,2060.7809,29.1133,0.1337,,,,,,
+démarrage lent TCP,v4,Voiture · 4G LTE (Verizon),15,1.9618,0.2328,2392.958,30.4689,0.2058,,,,,,
+démarrage lent TCP,H1 débit en régime,Synth · 3G urbain,30,0.6804,0.0,1038.6278,29.1738,0.0222,0.1269,0.0,0.0,1,172.3677,0.0
+démarrage lent TCP,H1 débit en régime,Synth · 4G instable,30,1.2272,0.0006,1788.1039,36.4034,0.3437,0.1633,0.0001,0.0006,1,213.705,0.0
+démarrage lent TCP,H1 débit en régime,Synth · Coupures,30,0.6728,0.0706,1140.712,31.6651,0.4046,0.1649,0.0,0.0306,1,196.4776,0.0
+démarrage lent TCP,H1 débit en régime,Synth · Faible,30,0.0429,0.0,379.927,30.9151,0.0,0.0336,0.0,0.0,1,59.7792,0.0
+démarrage lent TCP,H1 débit en régime,Norvège (test),71,0.6648,0.0,883.6987,19.9236,0.0006,0.1352,0.0,0.0,1,149.4327,0.0
+démarrage lent TCP,H1 débit en régime,Voiture · 3G UMTS (T-Mobile),15,0.5297,1.065,1269.9552,41.8916,0.3491,0.1494,0.0007,0.1089,1,197.589,0.0002
+démarrage lent TCP,H1 débit en régime,Voiture · 3G EVDO très faible (Verizon),15,-0.1342,0.4417,380.8991,39.1333,0.5598,0.0017,0.804,0.1444,1,65.2099,0.0002
+démarrage lent TCP,H1 débit en régime,Voiture · 4G LTE (AT&T),15,1.7814,0.0328,2230.9388,29.5966,0.1492,0.1328,0.0017,0.0,1,170.1579,0.0002
+démarrage lent TCP,H1 débit en régime,Voiture · 4G LTE (Verizon),15,2.1087,0.255,2583.2567,34.0103,0.1795,0.147,0.0007,0.0222,1,190.2987,0.0002
+démarrage lent TCP,H2 médiane,Synth · 3G urbain,30,0.6501,0.0008,973.9751,26.8874,0.1803,0.0966,0.0,0.0008,1,107.715,0.0
+démarrage lent TCP,H2 médiane,Synth · 4G instable,30,1.1197,0.0128,1634.7469,35.595,0.4369,0.0558,0.2522,0.0128,1,60.3479,0.1759
+démarrage lent TCP,H2 médiane,Synth · Coupures,30,0.6379,0.0469,1085.2677,33.183,0.4768,0.1301,0.0,0.0069,1,141.0333,0.0
+démarrage lent TCP,H2 médiane,Synth · Faible,30,0.0478,0.0019,368.6965,29.7531,0.1804,0.0384,0.0,0.0019,1,48.5487,0.0
+démarrage lent TCP,H2 médiane,Norvège (test),71,0.6085,0.0,813.1747,19.0572,0.0151,0.0789,0.0,0.0,1,78.9087,0.0
+démarrage lent TCP,H2 médiane,Voiture · 3G UMTS (T-Mobile),15,0.5301,0.9678,1201.0101,40.7549,0.4144,0.1497,0.0171,0.0117,1,128.6439,0.0128
+démarrage lent TCP,H2 médiane,Voiture · 3G EVDO très faible (Verizon),15,-0.1767,0.5356,373.6193,42.0022,0.6004,-0.0409,0.4586,0.2383,0.0852,57.9301,0.0003
+démarrage lent TCP,H2 médiane,Voiture · 4G LTE (AT&T),15,1.6504,0.0328,2069.2523,29.7375,0.1728,0.0018,0.8904,0.0,1,8.4714,0.978
+démarrage lent TCP,H2 médiane,Voiture · 4G LTE (Verizon),15,2.0301,0.3044,2461.5251,30.8055,0.241,0.0683,0.0076,0.0717,1,68.5671,0.0024
+démarrage lent TCP,H3 remplacement (g1),Synth · 3G urbain,30,0.6329,0.0,995.5501,26.7449,9.1766,0.0795,0.0,0.0,1,129.29,0.0
+démarrage lent TCP,H3 remplacement (g1),Synth · 4G instable,30,1.5193,0.0,2107.2483,34.1614,15.2537,0.4554,0.0,0.0,1,532.8494,0.0
+démarrage lent TCP,H3 remplacement (g1),Synth · Coupures,30,0.7635,0.0506,1285.5872,31.8556,13.5147,0.2556,0.0,0.0106,1,341.3528,0.0
+démarrage lent TCP,H3 remplacement (g1),Synth · Faible,30,0.0374,0.0,364.623,29.1453,6.3385,0.0281,0.0,0.0,1,44.4752,0.0
+démarrage lent TCP,H3 remplacement (g1),Norvège (test),71,0.5913,0.0,806.0236,19.1106,3.3733,0.0616,0.0,0.0,1,71.7576,0.0
+démarrage lent TCP,H3 remplacement (g1),Voiture · 3G UMTS (T-Mobile),15,0.5313,0.8828,1336.6307,42.9899,11.9543,0.1509,0.004,-0.0733,1,264.2645,0.0002
+démarrage lent TCP,H3 remplacement (g1),Voiture · 3G EVDO très faible (Verizon),15,-0.1286,0.2972,346.0288,36.4893,6.9404,0.0072,0.1354,0.0,1,30.3396,0.0002
+démarrage lent TCP,H3 remplacement (g1),Voiture · 4G LTE (AT&T),15,2.1065,0.0328,2519.633,28.2019,9.7389,0.458,0.0002,0.0,1,458.852,0.0002
+démarrage lent TCP,H3 remplacement (g1),Voiture · 4G LTE (Verizon),15,2.2879,0.2433,2741.2851,29.9459,7.9861,0.3262,0.0002,0.0106,1,348.3272,0.0002
+démarrage lent TCP,H3 remplacement (g2),Synth · 3G urbain,30,0.5564,0.0,872.9761,26.7146,0.1763,0.0029,0.2432,0.0,1,6.7161,0.0041
+démarrage lent TCP,H3 remplacement (g2),Synth · 4G instable,30,1.3641,0.0,1918.4075,33.7426,6.6293,0.3002,0.0,0.0,1,344.0086,0.0
+démarrage lent TCP,H3 remplacement (g2),Synth · Coupures,30,0.6615,0.04,1107.9287,32.1106,3.9205,0.1537,0.0,0.0,1,163.6944,0.0
+démarrage lent TCP,H3 remplacement (g2),Synth · Faible,30,0.0093,0.0,320.1478,29.0948,0.0011,0.0,1,0.0,1,0.0,1
+démarrage lent TCP,H3 remplacement (g2),Norvège (test),71,0.5299,0.0,734.6117,19.1359,0.01,0.0003,1,0.0,1,0.3457,1
+démarrage lent TCP,H3 remplacement (g2),Voiture · 3G UMTS (T-Mobile),15,0.499,0.8778,1250.802,42.9217,6.2094,0.1186,0.0031,-0.0783,1,178.4358,0.0004
+démarrage lent TCP,H3 remplacement (g2),Voiture · 3G EVDO très faible (Verizon),15,-0.1361,0.2972,315.9503,36.7306,0.3649,-0.0003,1,0.0,1,0.2611,1
+démarrage lent TCP,H3 remplacement (g2),Voiture · 4G LTE (AT&T),15,1.9585,0.0328,2383.7209,29.1419,4.2369,0.3099,0.0004,0.0,1,322.94,0.0004
+démarrage lent TCP,H3 remplacement (g2),Voiture · 4G LTE (Verizon),15,2.1462,0.3478,2623.8395,30.2599,2.837,0.1844,0.0004,0.115,1,230.8816,0.0004
+démarrage lent TCP,v6 sobre = H1+H2m+H3(g2),Synth · 3G urbain,30,0.758,0.0,1163.7214,29.5788,1.4455,0.2045,0.0,0.0,1,297.4614,0.0
+démarrage lent TCP,v6 sobre = H1+H2m+H3(g2),Synth · 4G instable,30,1.6106,0.0211,2193.7704,35.3305,6.0362,0.5467,0.0,0.0211,1,619.3715,0.0
+démarrage lent TCP,v6 sobre = H1+H2m+H3(g2),Synth · Coupures,30,0.8706,0.1381,1428.2028,31.979,4.9666,0.3628,0.0,0.0981,0.7356,483.9685,0.0
+démarrage lent TCP,v6 sobre = H1+H2m+H3(g2),Synth · Faible,30,0.0672,0.0483,444.185,32.397,1.1043,0.0579,0.0,0.0483,0.8475,124.0372,0.0
+démarrage lent TCP,v6 sobre = H1+H2m+H3(g2),Norvège (test),71,0.7031,0.0,924.1189,19.8843,0.2089,0.1735,0.0,0.0,1,189.8529,0.0
+démarrage lent TCP,v6 sobre = H1+H2m+H3(g2),Voiture · 3G UMTS (T-Mobile),15,0.6671,1.0094,1537.7937,44.5425,4.5591,0.2867,0.0002,0.0533,1,465.4275,0.0002
+démarrage lent TCP,v6 sobre = H1+H2m+H3(g2),Voiture · 3G EVDO très faible (Verizon),15,-0.2852,1.0944,417.9786,46.1188,1.354,-0.1494,0.0302,0.7972,0.0248,102.2894,0.0002
+démarrage lent TCP,v6 sobre = H1+H2m+H3(g2),Voiture · 4G LTE (AT&T),15,2.1254,0.0328,2552.7943,29.4933,3.4338,0.4769,0.0002,0.0,1,492.0134,0.0002
+démarrage lent TCP,v6 sobre = H1+H2m+H3(g2),Voiture · 4G LTE (Verizon),15,2.296,0.2939,2790.3342,34.523,2.4661,0.3342,0.0002,0.0611,1,397.3762,0.0002
+démarrage lent TCP,v6 = H1+H2m+H3(g1),Synth · 3G urbain,30,0.733,0.0,1207.5568,29.6858,7.027,0.1796,0.0,0.0,1,341.2967,0.0
+démarrage lent TCP,v6 = H1+H2m+H3(g1),Synth · 4G instable,30,1.661,0.0253,2260.9582,35.8776,10.9065,0.5971,0.0,0.0253,1,686.5593,0.0
+démarrage lent TCP,v6 = H1+H2m+H3(g1),Synth · Coupures,30,0.8693,0.1886,1507.5455,32.8991,9.2122,0.3614,0.0,0.1486,0.2563,563.3111,0.0
+démarrage lent TCP,v6 = H1+H2m+H3(g1),Synth · Faible,30,0.0567,0.0575,462.8827,32.0482,5.5583,0.0474,0.0001,0.0575,1,142.7349,0.0
+démarrage lent TCP,v6 = H1+H2m+H3(g1),Norvège (test),71,0.7133,0.0,951.6375,19.8262,2.7782,0.1837,0.0,0.0,1,217.3715,0.0
+démarrage lent TCP,v6 = H1+H2m+H3(g1),Voiture · 3G UMTS (T-Mobile),15,0.6775,0.8728,1523.442,43.543,6.8785,0.2971,0.0002,-0.0833,1,451.0758,0.0002
+démarrage lent TCP,v6 = H1+H2m+H3(g1),Voiture · 3G EVDO très faible (Verizon),15,-0.2519,1.0056,424.0455,43.9443,3.3237,-0.116,0.1354,0.7083,0.0248,108.3562,0.0002
+démarrage lent TCP,v6 = H1+H2m+H3(g1),Voiture · 4G LTE (AT&T),15,2.1699,0.0328,2628.6603,29.6896,9.1121,0.5213,0.0002,0.0,1,567.8794,0.0002
+démarrage lent TCP,v6 = H1+H2m+H3(g1),Voiture · 4G LTE (Verizon),15,2.3534,0.2994,2838.1253,34.51,5.1347,0.3917,0.0002,0.0667,1,445.1673,0.0002
+sans démarrage lent,v4,Synth · 3G urbain,30,0.5894,0.0,924.5333,28.0892,0.0009,,,,,,
+sans démarrage lent,v4,Synth · 4G instable,30,1.089,0.0,1635.1058,36.0086,0.1549,,,,,,
+sans démarrage lent,v4,Synth · Coupures,30,0.565,0.0403,1018.5794,33.6609,0.2005,,,,,,
+sans démarrage lent,v4,Synth · Faible,30,0.0102,0.0,325.39,29.4393,0.0011,,,,,,
+sans démarrage lent,v4,Norvège (test),71,0.5765,0.0,784.8656,19.3638,0.001,,,,,,
+sans démarrage lent,v4,Voiture · 3G UMTS (T-Mobile),15,0.4408,0.9067,1136.4298,43.0606,0.6961,,,,,,
+sans démarrage lent,v4,Voiture · 3G EVDO très faible (Verizon),15,-0.1316,0.2978,319.7266,36.4051,0.3223,,,,,,
+sans démarrage lent,v4,Voiture · 4G LTE (AT&T),15,1.834,0.0294,2237.4826,28.9509,0.1213,,,,,,
+sans démarrage lent,v4,Voiture · 4G LTE (Verizon),15,2.0637,0.04,2484.8132,32.1478,0.119,,,,,,
+sans démarrage lent,H1 débit en régime,Synth · 3G urbain,30,0.6839,0.0,1045.121,29.4642,0.0224,0.0945,0.0,0.0,1,120.5877,0.0
+sans démarrage lent,H1 débit en régime,Synth · 4G instable,30,1.181,0.0,1745.753,35.386,0.2499,0.092,0.0013,0.0,1,110.6471,0.0001
+sans démarrage lent,H1 débit en régime,Synth · Coupures,30,0.6797,0.0519,1154.0338,32.4296,0.3476,0.1147,0.0,0.0117,1,135.4545,0.0
+sans démarrage lent,H1 débit en régime,Synth · Faible,30,0.0445,0.0,381.047,30.8176,0.0,0.0343,0.0,0.0,1,55.657,0.0
+sans démarrage lent,H1 débit en régime,Norvège (test),71,0.6649,0.0,884.9935,19.9852,0.0006,0.0884,0.0,0.0,1,100.1279,0.0
+sans démarrage lent,H1 débit en régime,Voiture · 3G UMTS (T-Mobile),15,0.631,0.6311,1284.5437,40.8901,0.2538,0.1902,0.0013,-0.2756,0.9275,148.1139,0.0004
+sans démarrage lent,H1 débit en régime,Voiture · 3G EVDO très faible (Verizon),15,-0.1155,0.4167,383.6673,38.0566,0.6768,0.0161,0.2524,0.1189,1,63.9407,0.0002
+sans démarrage lent,H1 débit en régime,Voiture · 4G LTE (AT&T),15,1.8626,0.0294,2297.3062,29.5597,0.1475,0.0286,0.0958,0.0,1,59.8236,0.0054
+sans démarrage lent,H1 débit en régime,Voiture · 4G LTE (Verizon),15,2.1181,0.0694,2550.1364,33.352,0.1245,0.0544,0.0101,0.0294,1,65.3231,0.0004
+sans démarrage lent,H2 médiane,Synth · 3G urbain,30,0.6653,0.0,1013.1257,28.4516,0.2872,0.0759,0.0,0.0,1,88.5924,0.0
+sans démarrage lent,H2 médiane,Synth · 4G instable,30,1.1563,0.0125,1682.5341,35.6313,0.3481,0.0673,0.0834,0.0125,1,47.4283,0.1271
+sans démarrage lent,H2 médiane,Synth · Coupures,30,0.7028,0.0319,1156.4769,33.0363,0.5783,0.1378,0.0,-0.0083,1,137.8975,0.0
+sans démarrage lent,H2 médiane,Synth · Faible,30,0.0517,0.0019,374.3275,29.8894,0.1372,0.0415,0.0,0.0019,1,48.9375,0.0
+sans démarrage lent,H2 médiane,Norvège (test),71,0.6286,0.0,835.7542,19.2608,0.0147,0.0522,0.0,0.0,1,50.8886,0.0
+sans démarrage lent,H2 médiane,Voiture · 3G UMTS (T-Mobile),15,0.6532,0.7467,1276.1411,40.0564,0.2577,0.2124,0.0015,-0.16,1,139.7113,0.0034
+sans démarrage lent,H2 médiane,Voiture · 3G EVDO très faible (Verizon),15,-0.1456,0.4467,370.4732,40.2841,0.5717,-0.014,1,0.1489,0.1847,50.7466,0.0006
+sans démarrage lent,H2 médiane,Voiture · 4G LTE (AT&T),15,1.8438,0.0294,2243.7845,29.0362,0.1535,0.0098,1,0.0,1,6.3019,0.8424
+sans démarrage lent,H2 médiane,Voiture · 4G LTE (Verizon),15,2.054,0.4706,2552.6849,34.1688,0.3558,-0.0097,1,0.4306,0.2321,67.8717,0.0034
+sans démarrage lent,H3 remplacement (g1),Synth · 3G urbain,30,0.6617,0.0,1051.9442,27.6054,9.7792,0.0723,0.0,0.0,1,127.4109,0.0
+sans démarrage lent,H3 remplacement (g1),Synth · 4G instable,30,1.5476,0.0083,2143.7065,34.9913,14.9753,0.4586,0.0,0.0083,1,508.6007,0.0
+sans démarrage lent,H3 remplacement (g1),Synth · Coupures,30,0.798,0.0394,1320.3931,31.8734,13.5382,0.2331,0.0,-0.0008,1,301.8138,0.0
+sans démarrage lent,H3 remplacement (g1),Synth · Faible,30,0.0388,0.0,369.7171,29.3426,6.3308,0.0286,0.0,0.0,1,44.3271,0.0
+sans démarrage lent,H3 remplacement (g1),Norvège (test),71,0.5973,0.0,818.614,19.319,3.7369,0.0209,0.0,0.0,1,33.7484,0.0
+sans démarrage lent,H3 remplacement (g1),Voiture · 3G UMTS (T-Mobile),15,0.5786,0.7561,1352.6096,40.9797,11.5277,0.1378,0.004,-0.1506,0.6744,216.1798,0.0002
+sans démarrage lent,H3 remplacement (g1),Voiture · 3G EVDO très faible (Verizon),15,-0.1172,0.2978,350.0905,35.7348,6.487,0.0144,0.004,0.0,1,30.3639,0.0002
+sans démarrage lent,H3 remplacement (g1),Voiture · 4G LTE (AT&T),15,2.1614,0.0294,2555.4819,27.8874,8.4477,0.3274,0.0002,0.0,1,317.9993,0.0007
+sans démarrage lent,H3 remplacement (g1),Voiture · 4G LTE (Verizon),15,2.3067,0.2161,2777.3498,32.9094,7.5659,0.243,0.0004,0.1761,0.8655,292.5366,0.0002
+sans démarrage lent,H3 remplacement (g2),Synth · 3G urbain,30,0.5922,0.0,931.3396,28.0459,0.2937,0.0027,0.1939,0.0,1,6.8063,0.0019
+sans démarrage lent,H3 remplacement (g2),Synth · 4G instable,30,1.4113,0.0036,1990.4448,35.2093,6.996,0.3223,0.0,0.0036,1,355.3389,0.0
+sans démarrage lent,H3 remplacement (g2),Synth · Coupures,30,0.7007,0.0403,1171.6826,32.409,4.1888,0.1357,0.0,0.0,1,153.1032,0.0
+sans démarrage lent,H3 remplacement (g2),Synth · Faible,30,0.0102,0.0,325.39,29.4393,0.0011,0.0,1,0.0,1,0.0,1
+sans démarrage lent,H3 remplacement (g2),Norvège (test),71,0.5773,0.0,786.1032,19.364,0.0339,0.0009,1,0.0,1,1.2376,0.5403
+sans démarrage lent,H3 remplacement (g2),Voiture · 3G UMTS (T-Mobile),15,0.5558,0.9594,1325.2681,43.349,5.6882,0.115,0.0037,0.0528,1,188.8383,0.0004
+sans démarrage lent,H3 remplacement (g2),Voiture · 3G EVDO très faible (Verizon),15,-0.1287,0.2978,323.8073,36.3067,0.4094,0.0029,0.3246,0.0,1,4.0807,0.3246
+sans démarrage lent,H3 remplacement (g2),Voiture · 4G LTE (AT&T),15,2.0514,0.0294,2465.4518,28.4296,3.4467,0.2174,0.0004,0.0,1,227.9692,0.0033
+sans démarrage lent,H3 remplacement (g2),Voiture · 4G LTE (Verizon),15,2.2252,0.0411,2665.5766,32.2665,2.2552,0.1615,0.0081,0.0011,1,180.7633,0.0036
+sans démarrage lent,v6 sobre = H1+H2m+H3(g2),Synth · 3G urbain,30,0.7552,0.0,1158.7532,29.6253,1.5639,0.1657,0.0,0.0,1,234.2199,0.0
+sans démarrage lent,v6 sobre = H1+H2m+H3(g2),Synth · 4G instable,30,1.6234,0.0,2203.8365,34.9248,6.4674,0.5344,0.0,0.0,1,568.7307,0.0
+sans démarrage lent,v6 sobre = H1+H2m+H3(g2),Synth · Coupures,30,0.8877,0.0769,1440.5072,32.1798,5.2347,0.3227,0.0,0.0367,0.9427,421.9278,0.0
+sans démarrage lent,v6 sobre = H1+H2m+H3(g2),Synth · Faible,30,0.0479,0.0817,444.4044,33.7536,1.0922,0.0377,0.0099,0.0817,0.8655,119.0145,0.0
+sans démarrage lent,v6 sobre = H1+H2m+H3(g2),Norvège (test),71,0.7053,0.0,927.1624,19.9689,0.2165,0.1288,0.0,0.0,1,142.2968,0.0
+sans démarrage lent,v6 sobre = H1+H2m+H3(g2),Voiture · 3G UMTS (T-Mobile),15,0.7345,0.855,1510.5344,42.0424,4.6811,0.2937,0.0004,-0.0517,1,374.1046,0.0002
+sans démarrage lent,v6 sobre = H1+H2m+H3(g2),Voiture · 3G EVDO très faible (Verizon),15,-0.3695,1.5211,424.0249,47.7648,1.2149,-0.2379,0.0023,1.2233,0.0108,104.2983,0.0002
+sans démarrage lent,v6 sobre = H1+H2m+H3(g2),Voiture · 4G LTE (AT&T),15,2.1502,0.0294,2586.9815,29.2128,3.6243,0.3162,0.0003,0.0,1,349.4988,0.0002
+sans démarrage lent,v6 sobre = H1+H2m+H3(g2),Voiture · 4G LTE (Verizon),15,2.2894,0.3061,2784.3536,34.2658,2.9734,0.2257,0.0003,0.2661,0.8655,299.5403,0.0002
+sans démarrage lent,v6 = H1+H2m+H3(g1),Synth · 3G urbain,30,0.7396,0.0067,1214.8211,29.8586,7.0889,0.1502,0.0,0.0067,1,290.2878,0.0
+sans démarrage lent,v6 = H1+H2m+H3(g1),Synth · 4G instable,30,1.6518,0.0125,2265.5728,35.2447,11.0664,0.5628,0.0,0.0125,1,630.467,0.0
+sans démarrage lent,v6 = H1+H2m+H3(g1),Synth · Coupures,30,0.8446,0.0958,1486.4809,33.0678,10.1775,0.2796,0.0,0.0556,0.7696,467.9015,0.0
+sans démarrage lent,v6 = H1+H2m+H3(g1),Synth · Faible,30,0.0678,0.0172,465.1142,32.2972,5.2685,0.0577,0.0,0.0172,1,139.7243,0.0
+sans démarrage lent,v6 = H1+H2m+H3(g1),Norvège (test),71,0.7137,0.0,951.9657,19.9483,2.7317,0.1372,0.0,0.0,1,167.1001,0.0
+sans démarrage lent,v6 = H1+H2m+H3(g1),Voiture · 3G UMTS (T-Mobile),15,0.7134,0.7928,1536.3643,43.2649,6.7547,0.2725,0.0002,-0.1139,1,399.9346,0.0002
+sans démarrage lent,v6 = H1+H2m+H3(g1),Voiture · 3G EVDO très faible (Verizon),15,-0.2196,0.8878,421.0421,42.6112,3.6665,-0.0879,0.2293,0.59,0.0248,101.3155,0.0002
+sans démarrage lent,v6 = H1+H2m+H3(g1),Voiture · 4G LTE (AT&T),15,2.2217,0.0294,2661.1014,29.2068,8.2026,0.3877,0.0002,0.0,1,423.6187,0.0002
+sans démarrage lent,v6 = H1+H2m+H3(g1),Voiture · 4G LTE (Verizon),15,2.3576,0.3061,2836.4414,34.2651,5.8857,0.2939,0.0002,0.2661,0.7696,351.6282,0.0002
