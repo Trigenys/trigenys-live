@@ -1,14 +1,60 @@
-# Application Android : à venir
+# Application Android
 
-Kotlin, Jetpack Compose, Media3 (ExoPlayer, HLS).
+Kotlin, Jetpack Compose (Material 3), Media3 (ExoPlayer, HLS). Pensée pour des téléphones d'entrée de gamme sur une 3G/4G lente et des forfaits payés au Mo.
 
-## Premiers jalons
+## Construire et tester
 
-1. **Logger de mesure.** Une petite app autonome, ou un module, qui télécharge un flux de test en continu et enregistre chaque seconde :
-   - le débit, l'aller-retour et les retransmissions ;
-   - l'opérateur, le type de réseau (3G, 4G), la force du signal et l'antenne ;
-   - une position approximative, uniquement avec le consentement de l'utilisateur.
+JDK 21 et le SDK Android (compileSdk 37) sont requis ; `local.properties` pointe vers le SDK.
 
-   Le but est de produire les premières traces camerounaises.
-2. **Lecteur v6.** Un `LivePlaybackSpeedControl` sur mesure, un choix de qualité sur mesure avec une mesure du débit sur la seconde moitié de chaque transfert, puis le remplacement de segments. Spécification : `../docs/algorithme/ALGORITHME_V6.md`.
-3. **Bêta et test A/B** tiré au sort entre la v4 et la v6, avec collecte anonyme des sessions.
+```
+./gradlew assembleDebug --max-workers=2
+./gradlew testDebugUnitTest --max-workers=2
+./gradlew recordRoborazziDebug --max-workers=2   # régénère les captures
+./gradlew verifyRoborazziDebug --max-workers=2   # compare aux captures enregistrées
+./gradlew lintDebug --max-workers=2
+./gradlew --stop
+```
+
+`gradle.properties` borne la JVM (`-Xmx2g`) et limite à 2 workers : la machine de développement sature vite.
+
+## Modules
+
+| Module | Rôle |
+|---|---|
+| `app` | Activité, navigation, conteneur de dépendances manuel (`AppContainer`), écran Réglages |
+| `core-ui` | Thème (palette, formes 8/20/pilule, police de titre Onest), icônes, composants, geste de glissement avec ressort |
+| `data` | Catalogue (JSON + schéma), préférences (DataStore), connectivité, estimation Mo/h par mode d'économie |
+| `player` | Interface `LivePlayer` et son implémentation ExoPlayer ; aucune logique v6 |
+| `feature-onboarding` | Bienvenue, genres à glisser (« J'aime » / « Bof »), langues, accord pour les mesures |
+| `feature-feed` | Flux vertical plein cadre, onglets « Pour toi » / « Favoris », plein écran paysage |
+| `feature-channels` | Liste des chaînes, recherche tolérante (casse, accents), filtre par genre |
+| `core-testing` | Doublures partagées par les tests (lecteur, préférences, réseau, catalogue) |
+
+`telemetry` et `netlogger` sont reportés : l'accord de l'utilisateur est déjà recueilli et stocké (REQ-09), mais rien n'est envoyé tant que ces modules n'existent pas.
+
+## Catalogue et flux
+
+`data/src/main/assets/catalogue/channels.json` suit `data/schema/channels.schema.json`. Il ne contient que des flux de démonstration publics et libres de droits (REQ-10) : aucune chaîne réelle sans droits.
+
+## Choix techniques (Adopt / Build)
+
+| Besoin | Décision | Raison |
+|---|---|---|
+| Lecture HLS | **Adopt** Media3 ExoPlayer | Standard Android, adaptatif, plafonnement du débit natif |
+| Préférences | **Adopt** DataStore | Asynchrone, transactionnel ; stockage Okio pour fonctionner aussi sous Windows en test |
+| Flux vertical | **Build** sur `Animatable` + `spring(0.8, 380)` | Le pager standard ne donne ni le seuil 1000 dp/s ou 25 %, ni le retour haptique au seuil, ni la zone morte de 24 dp près des bords |
+| Injection | **Build** conteneur manuel | Huit modules, une poignée de dépendances : Hilt coûterait plus qu'il ne rapporte |
+| Icônes | **Adapt** tracés Lucide (ISC) en `ImageVector` | Une seule famille, pas de dépendance à material-icons-extended |
+| Captures d'écran | **Adopt** Roborazzi sur Robolectric | Rapide, sans émulateur |
+
+## Crédits
+
+- Police de titre Onest, licence SIL OFL 1.1 : `core-ui/licenses/Onest-OFL.txt`.
+- Icônes dérivées de Lucide, licence ISC.
+- Images des genres, CC0 : `feature-onboarding/IMAGES-CREDITS.md`.
+
+## Suite
+
+- CI ciblée sur `android/**` (règle change-scoped) : build, tests, lint, vérification des captures.
+- Modules `netlogger` (traces réseau camerounaises) et `telemetry` (mesures anonymes avec accord).
+- Lecteur v6 : spécification dans `../docs/algorithme/ALGORITHME_V6.md`.

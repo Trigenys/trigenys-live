@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trigenys.github.io/trigenys-live/channels.schema.json",
+  "title": "Catalogue Trigenys Live",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "channels"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "demo": {
+      "type": "boolean"
+    },
+    "notice": {
+      "type": "string"
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/channel"
+      }
+    }
+  },
+  "$defs": {
+    "channel": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "mono",
+        "color",
+        "country",
+        "languages",
+        "genres",
+        "streams"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mono": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "genres": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "sport",
+              "info",
+              "films",
+              "series",
+              "musique",
+              "enfants",
+              "docs",
+              "religion"
+            ]
+          },
+          "minItems": 1
+        },
+        "logo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "streams": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/stream"
+          }
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "nowPlaying": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "next": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "stream": {
+      "type": "object",
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "type": {
+          "enum": [
+            "hls"
+          ]
+        },
+        "source": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

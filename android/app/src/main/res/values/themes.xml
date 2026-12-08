@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="live_background">#FF0E0E10</color>
+    <color name="live_accent">#FFFF6A2B</color>
+
+    <style name="Theme.TrigenysLive" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/live_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!--
+      Thème de démarrage (core-splashscreen) : fond sombre et triangle de lecture de l'icône,
+      puis bascule sur Theme.TrigenysLive dès que installSplashScreen() est appelé.
+    -->
+    <style name="Theme.TrigenysLive.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/live_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.TrigenysLive</item>
+    </style>
+</resources>
