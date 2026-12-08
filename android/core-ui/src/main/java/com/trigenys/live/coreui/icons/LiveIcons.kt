@@ -86,6 +86,29 @@ object LiveIcons {
     val BookOpen by lazy {
         icon("book-open", "M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z", "M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z")
     }
+    val RadioTower by lazy {
+        icon(
+            "radio-tower",
+            "M4.9 16.1C1 12.2 1 5.8 4.9 1.9", "M7.8 4.7a6.14 6.14 0 0 0-.8 7.5", circle(12f, 9f, 2f),
+            "M16.2 4.8c2 2 2.26 5.11.8 7.47", "M19.1 1.9a9.96 9.96 0 0 1 0 14.1", "M9.5 18h5", "M8 22l4-11 4 11",
+        )
+    }
+    val Sparkles by lazy {
+        icon(
+            "sparkles",
+            "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966" +
+                "l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558" +
+                "a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z",
+            "M20 2v4", "M22 4h-4", circle(4f, 20f, 2f),
+        )
+    }
+    val Zap by lazy {
+        icon(
+            "zap",
+            "M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20" +
+                "a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z",
+        )
+    }
 
     /** Cercle exprimé en tracé, pour rester dans la même famille de chemins. */
     private fun circle(cx: Float, cy: Float, r: Float): String =

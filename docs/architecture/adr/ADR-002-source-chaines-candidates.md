@@ -26,5 +26,5 @@ Il faut trouver des chaînes à proposer (Cameroun et Afrique centrale d'abord, 
 ## Conséquences
 
 - Un flux « vérifié » répond depuis l'étranger. Ni sa disponibilité au Cameroun ni le droit de le diffuser ne sont garantis.
-- Les catégories « General » et « Entertainment » n'ont pas de genre Trigenys. Ces chaînes, dont des généralistes majeures, sont écartées et listées « à classer à la main » tant que le schéma n'a pas de genre « généraliste » ou « divertissement » (décision produit à prendre).
+- Deux genres ont été ajoutés au schéma pour ne pas perdre les grandes chaînes : `generaliste` (catégories « General » et « Public ») et `divertissement` (« Entertainment », « Comedy », « Lifestyle », « Cooking »). Un genre `animes` regroupe l'anime japonais : la source le mélange aux dessins animés (« Animation », rangée dans `enfants`), la sélection `animes` le repère donc par le nom. Les catégories restantes sans équivalent (« Undefined », « Shop », « Auto », « Relax ») sont écartées et listées « à classer à la main ».
 - Les flux en http ou qui exigent des en-têtes sont écartés, parce que le schéma impose https et que le lecteur n'envoie pas d'en-têtes particuliers.

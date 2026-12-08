@@ -1,0 +1,35 @@
+name: Catalogue import CI
+
+# Change-scoped : l'outil d'import, ou le schéma du catalogue qu'il doit respecter.
+on:
+  pull_request:
+    paths:
+      - "tools/catalogue-import/**"
+      - "android/data/schema/**"
+      - ".github/workflows/catalogue-import-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/catalogue-import/**"
+      - "android/data/schema/**"
+      - ".github/workflows/catalogue-import-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # jsonschema active le test de conformité au schéma (sinon ignoré).
+      - run: pip install --quiet jsonschema
+
+      - run: python -m unittest discover -s tools/catalogue-import/tests -v

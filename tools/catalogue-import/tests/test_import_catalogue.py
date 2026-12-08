@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -63,16 +64,22 @@ class NormaliseTest(unittest.TestCase):
 class BuildTest(unittest.TestCase):
     def test_country_selection_merges_feeds_and_reports_skips(self):
         result = build({"countries": ["CM"]}, published={"sport-direct-cm"})
-        self.assertEqual([c["id"] for c in result.channels], ["crtv-news-cm"])
-        crtv = result.channels[0]
+        self.assertEqual([c["id"] for c in result.channels], ["cam10-tv-cm", "crtv-news-cm"])
+        cam10, crtv = result.channels
         self.assertEqual(len(crtv["streams"]), 2)
         self.assertFalse(crtv["active"])
         self.assertEqual(crtv["genres"], ["info"])
+        self.assertEqual(cam10["genres"], ["generaliste"])
         self.assertEqual(result.skipped["flux en http (refusé par le schéma)"], 1)
         self.assertEqual(result.skipped["flux qui exige des en-têtes (referrer, user-agent)"], 1)
-        self.assertEqual(result.skipped["catégorie sans genre Trigenys"], 1)
         self.assertEqual(result.skipped["déjà dans le catalogue publié"], 1)
-        self.assertEqual(result.unclassified, ["CAM 10 TV (General)"])
+        self.assertEqual(result.unclassified, [])
+
+    def test_category_without_genre_is_listed_for_manual_review(self):
+        result = build({"countries": ["MX"]})
+        self.assertEqual(result.channels, [])
+        self.assertEqual(result.skipped["catégorie sans genre Trigenys"], 1)
+        self.assertEqual(result.unclassified, ["Tlnovelas Mexico (Undefined)"])
 
     def test_name_selection_forces_genre(self):
         result = build({"nameMatches": "novela|drama", "genres": ["series"]})
@@ -80,6 +87,13 @@ class BuildTest(unittest.TestCase):
         self.assertEqual([c["id"] for c in result.channels], ["bbc-drama-uk", "tlnovelas-mexico-mx"])
         self.assertEqual(result.channels[0]["country"], "GB")
         self.assertTrue(all(c["genres"] == ["series"] for c in result.channels))
+
+    def test_animes_selection_matches_whole_words_only(self):
+        pattern = json.loads((TOOL / "config.json").read_text(encoding="utf-8"))["selections"]["animes"]["nameMatches"]
+        for name in ("Crunchyroll", "Pluto TV Anime", "MAX Anime (1080p)", "Mangas (720p)", "Animax Asia"):
+            self.assertRegex(name, re.compile(pattern, re.I))
+        for name in ("Mangalmay TV", "Animal Planet", "Animation Station"):
+            self.assertNotRegex(name, re.compile(pattern, re.I))
 
     def test_non_hls_and_missing_language_are_skipped(self):
         uk = build({"countries": ["GB"]})

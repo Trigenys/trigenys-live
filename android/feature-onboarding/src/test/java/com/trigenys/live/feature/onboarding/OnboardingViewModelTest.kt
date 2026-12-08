@@ -20,8 +20,8 @@ class OnboardingViewModelTest {
     private val step get() = vm.state.value.step
 
     @Test
-    fun `eight genres then languages then consent`() {
-        assertEquals(8, vm.state.value.genres.size)
+    fun `every genre then languages then consent`() {
+        assertEquals(Genre.entries, vm.state.value.genres)
         vm.start()
         assertEquals(OnboardingStep.GENRES, step)
         Genre.entries.forEachIndexed { i, _ -> vm.decide(like = i % 2 == 0) }
@@ -30,7 +30,7 @@ class OnboardingViewModelTest {
         assertEquals(Genre.entries.filterIndexed { i, _ -> i % 2 == 0 }, vm.state.value.liked)
 
         vm.decide(true) // ignoré : plus de genre à juger
-        assertEquals(8, vm.state.value.decisions.size)
+        assertEquals(Genre.entries.size, vm.state.value.decisions.size)
 
         vm.toLanguages()
         vm.toggleLanguage("en")
@@ -44,7 +44,7 @@ class OnboardingViewModelTest {
         vm.start()
         assertEquals(0f, vm.state.value.progress)
         vm.decide(true)
-        assertEquals(0.5f / 8, vm.state.value.progress)
+        assertEquals(0.5f / Genre.entries.size, vm.state.value.progress)
     }
 
     @Test

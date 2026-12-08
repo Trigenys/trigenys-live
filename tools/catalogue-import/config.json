@@ -29,7 +29,10 @@
       "Kids": "enfants", "Animation": "enfants", "Family": "enfants",
       "Documentary": "docs", "Science": "docs", "Travel": "docs", "Culture": "docs",
       "Education": "docs",
-      "Religious": "religion"
+      "Religious": "religion",
+      "General": "generaliste", "Public": "generaliste",
+      "Entertainment": "divertissement", "Comedy": "divertissement",
+      "Lifestyle": "divertissement", "Cooking": "divertissement"
     }
   },
   "selections": {
@@ -63,6 +66,11 @@
       "description": "dramas (coréens, turcs, arabes, britanniques…), repérés par le nom",
       "nameMatches": "drama|dizi",
       "genres": ["series"]
+    },
+    "animes": {
+      "description": "anime japonais (Crunchyroll, Animax, chaînes « Anime »…), repérés par le nom",
+      "nameMatches": "\\banim[eé]s?\\b|animax|aniplus|crunchyroll|hidive|toonami|otaku|\\bmangas?\\b",
+      "genres": ["animes"]
     }
   }
 }

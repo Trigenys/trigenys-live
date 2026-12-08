@@ -16,6 +16,9 @@ internal fun genreImage(genre: Genre): Int = when (genre) {
     Genre.ENFANTS -> R.drawable.genre_enfants
     Genre.DOCS -> R.drawable.genre_docs
     Genre.RELIGION -> R.drawable.genre_religion
+    Genre.GENERALISTE -> R.drawable.genre_generaliste
+    Genre.DIVERTISSEMENT -> R.drawable.genre_divertissement
+    Genre.ANIMES -> R.drawable.genre_animes
 }
 
 /** Religion : un livre ouvert, symbole neutre, aucune confession mise en avant. */
@@ -28,4 +31,7 @@ internal fun genreIcon(genre: Genre): ImageVector = when (genre) {
     Genre.ENFANTS -> LiveIcons.Smile
     Genre.DOCS -> LiveIcons.Globe
     Genre.RELIGION -> LiveIcons.BookOpen
+    Genre.GENERALISTE -> LiveIcons.RadioTower
+    Genre.DIVERTISSEMENT -> LiveIcons.Sparkles
+    Genre.ANIMES -> LiveIcons.Zap
 }

@@ -12,3 +12,6 @@ Images de fond des cartes de genre, domaine public ou CC0, recadrées et compres
 | genre_enfants.webp | Oyuncak Bisikletler, Büyükada 2015.jpg | Hamdigumus | CC0 | https://commons.wikimedia.org/wiki/File:Oyuncak_Bisikletler,_B%C3%BCy%C3%BCkada_2015.jpg |
 | genre_docs.webp | A hyena swiftly crosses a dirt road in an African wildlife reserve.jpg | Stanislav Stelmakhovich | CC0 | https://commons.wikimedia.org/wiki/File:A_hyena_swiftly_crosses_a_dirt_road_in_an_African_wildlife_reserve.jpg |
 | genre_religion.webp | Sunrise Over the Ocean.jpg | Hommie09 | CC0 | https://commons.wikimedia.org/wiki/File:Sunrise_Over_the_Ocean.jpg |
+| genre_generaliste.webp | Antennae on the roof of Gamla Strandgatan 12, Gamlestan, Lysekil.jpg | W.carter | CC0 | https://commons.wikimedia.org/wiki/File:Antennae_on_the_roof_of_Gamla_Strandgatan_12,_Gamlestan,_Lysekil.jpg |
+| genre_divertissement.webp | Disco Party akce confetti.jpg | Petrdolomicky | CC0 | https://commons.wikimedia.org/wiki/File:Disco_Party_akce_confetti.jpg |
+| genre_animes.webp | Sotokanda, Akihabara Electric Town at night 20231114.png | Phineyes | CC0 | https://commons.wikimedia.org/wiki/File:Sotokanda,_Akihabara_Electric_Town_at_night_20231114.png |
