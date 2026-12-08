@@ -6,11 +6,13 @@ on:
     paths:
       - "android/**"
       - ".github/workflows/android-ci.yml"
+      - ".github/ci/**"
   push:
     branches: [main]
     paths:
       - "android/**"
       - ".github/workflows/android-ci.yml"
+      - ".github/ci/**"
   workflow_dispatch:
 
 permissions:
@@ -27,6 +29,12 @@ jobs:
     defaults:
       run:
         working-directory: android
+    env:
+      # Maven Central répond 429 aux runners partagés : miroir Google pour Gradle et Robolectric.
+      GRADLE_CI_ARGS: >-
+        --no-daemon
+        --init-script ../.github/ci/maven-central-mirror.init.gradle
+        -ProbolectricRepoUrl=https://maven-central.storage-download.googleapis.com/maven2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -39,14 +47,20 @@ jobs:
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
+      # Jars Android de Robolectric (~100 Mo par niveau d'API), téléchargés dans ~/.m2.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('android/gradle/libs.versions.toml') }}
+
       - name: Tests unitaires et captures d'écran
-        run: ./gradlew --no-daemon testDebugUnitTest verifyRoborazziDebug
+        run: ./gradlew $GRADLE_CI_ARGS testDebugUnitTest verifyRoborazziDebug
 
       - name: Lint
-        run: ./gradlew --no-daemon lintDebug
+        run: ./gradlew $GRADLE_CI_ARGS lintDebug
 
       - name: Build debug
-        run: ./gradlew --no-daemon assembleDebug
+        run: ./gradlew $GRADLE_CI_ARGS assembleDebug
 
       - name: Rapports en cas d'échec
         if: failure()

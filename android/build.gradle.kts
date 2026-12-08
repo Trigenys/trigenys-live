@@ -28,5 +28,10 @@ subprojects {
     tasks.withType<Test>().configureEach {
         maxParallelForks = 1
         maxHeapSize = "1g"
+        // Dépôt d'où Robolectric télécharge ses jars Android (défaut : Maven Central).
+        // La CI passe un miroir, car Maven Central répond 429 aux runners partagés.
+        providers.gradleProperty("robolectricRepoUrl").orNull?.let {
+            systemProperty("robolectric.dependency.repo.url", it)
+        }
     }
 }
