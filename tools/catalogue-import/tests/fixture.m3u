@@ -1,0 +1,22 @@
+#EXTM3U x-tvg-url="https://example.invalid/guide.xml.gz"
+#EXTINF:-1 tvg-id="CRTVNews.cm" tvg-name="CRTV News" tvg-logo="https://example.invalid/crtv.png" tvg-country="CM" tvg-language="fra;eng" group-title="News",CRTV News (1080p)
+https://example.invalid/crtv/news.m3u8
+#EXTINF:-1 tvg-id="CRTVNews.cm@SD" tvg-name="CRTV News" tvg-country="CM" tvg-language="fra;eng" group-title="News",CRTV News (480p)
+https://example.invalid/crtv/news-sd.m3u8?token=1
+#EXTINF:-1 tvg-id="CAM10TV.cm" tvg-name="CAM 10 TV" tvg-country="CM" tvg-language="fra" group-title="General",CAM 10 TV (720p)
+https://example.invalid/cam10.m3u8
+#EXTINF:-1 tvg-id="ConnectikTV.cm" tvg-name="Connectik TV" tvg-country="CM" tvg-language="fra" group-title="Music",Connectik TV
+http://example.invalid/connectik.m3u8
+#EXTINF:-1 tvg-id="RefererTV.cm" tvg-name="Referer TV" tvg-country="CM" tvg-language="fra" group-title="Sports",Referer TV
+#EXTVLCOPT:http-referrer=https://example.invalid/
+https://example.invalid/referer.m3u8
+#EXTINF:-1 tvg-id="BBCDrama.uk" tvg-name="BBC Drama" tvg-country="UK" tvg-language="eng" group-title="Series",BBC Drama (1080p)
+https://example.invalid/bbc-drama.m3u8
+#EXTINF:-1 tvg-id="BBCNewsTS.uk" tvg-name="BBC News TS" tvg-country="UK" tvg-language="eng" group-title="News",BBC News TS
+https://example.invalid/bbc-news.ts
+#EXTINF:-1 tvg-id="TlnovelasMexico.mx" tvg-name="Tlnovelas Mexico" tvg-country="MX" tvg-language="spa" group-title="Undefined",Tlnovelas Mexico (1080p)
+https://example.invalid/tlnovelas.m3u8
+#EXTINF:-1 tvg-id="NoLang.fr" tvg-name="No Lang" tvg-country="FR" tvg-language="" group-title="News",No Lang
+https://example.invalid/nolang.m3u8
+#EXTINF:-1 tvg-id="SportDirect.cm" tvg-name="Sport Direct" tvg-country="CM" tvg-language="fra" group-title="Sports",Sport Direct
+https://example.invalid/already.m3u8
