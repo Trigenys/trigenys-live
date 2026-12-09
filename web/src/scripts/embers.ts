@@ -49,8 +49,17 @@ function start(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
 
   const target = () => (small() ? 30 : 64);
   let nextCrackle = performance.now() + rnd(900, 2200);
-  let px = -9999, py = -9999;
-  addEventListener("pointermove", (e) => { px = e.clientX; py = e.clientY; }, { passive: true });
+  // pointeur : un faisceau de poursuite le suit, les braises tournent autour, un geste vif fait jaillir des étincelles
+  let px = -9999, py = -9999, bx = -9999, by = -9999, beam = 0, pt = 0, nextFlick = 0;
+  addEventListener("pointermove", (e) => {
+    const now = performance.now();
+    if (px > -9999 && now > nextFlick && Math.hypot(e.clientX - px, e.clientY - py) / Math.max(8, now - pt) > 2.2) {
+      crackle(e.clientX, e.clientY, Math.round(rnd(4, 8)));
+      nextFlick = now + 140;
+    }
+    if (bx < -9000) { bx = e.clientX; by = e.clientY; }
+    px = e.clientX; py = e.clientY; pt = now;
+  }, { passive: true });
   document.addEventListener("pointerleave", () => { px = py = -9999; });
 
   document.querySelector(".hero")?.addEventListener("genre", () => {
@@ -78,6 +87,20 @@ function start(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
 
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = "lighter";
+
+    // faisceau : suit le pointeur avec retard, s'allume et s'éteint en douceur, plus discret hors du hero
+    beam += ((px > -9999 ? 1 : 0) - beam) * Math.min(1, dt * 4);
+    if (px > -9999) { bx += (px - bx) * Math.min(1, dt * 7); by += (py - by) * Math.min(1, dt * 7); }
+    if (beam > 0.01) {
+      const R = small() ? 180 : 300;
+      const b = ctx.createRadialGradient(bx, by, 0, bx, by, R);
+      const a0 = beam * (1 - 0.6 * Math.min(1, scrollY / H));
+      b.addColorStop(0, `rgba(255,214,160,${0.42 * a0})`);
+      b.addColorStop(0.35, `rgba(255,150,80,${0.18 * a0})`);
+      b.addColorStop(1, "rgba(255,106,43,0)");
+      ctx.fillStyle = b;
+      ctx.fillRect(bx - R, by - R, R * 2, R * 2);
+    }
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i];
       s.life += dt;
@@ -91,11 +114,14 @@ function start(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
         s.vx += Math.sin(t * 1.7 + s.ph) * 14 * dt;
         s.vx *= 0.99;
       }
+      // les braises sont aspirées par le faisceau et tournent autour du pointeur
       const dx = s.x - px, dy = s.y - py, d2 = dx * dx + dy * dy;
-      if (d2 < 140 * 140) {
-        const f = (1 - Math.sqrt(d2) / 140) * 520 * dt;
+      if (!s.hot && d2 < 220 * 220) {
         const d = Math.sqrt(d2) || 1;
-        s.vx += (dx / d) * f; s.vy += (dy / d) * f;
+        const w = (1 - d / 220) * dt;
+        s.vx += ((-dx / d) * 150 + (-dy / d) * 230) * w;
+        s.vy += ((-dy / d) * 150 + (dx / d) * 230) * w;
+        s.vx *= 0.985; s.vy *= 0.985;
       }
       s.x += s.vx * dt;
       s.y += s.vy * dt;

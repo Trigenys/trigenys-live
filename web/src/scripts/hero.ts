@@ -217,18 +217,19 @@ function init(stage: HTMLElement) {
       return;
     }
     canvas.style.opacity = Math.min(0.94, level * 1.5).toFixed(2);
-    // neige analogique, seulement dans l'écran : ~12 images par seconde, pas à chaque rafraîchissement
+    // neige analogique, seulement dans l'écran : ~7 images par seconde, lente et douce
     const now = performance.now();
-    if (now - noiseAt < 80) return;
+    if (now - noiseAt < 140) return;
     noiseAt = now;
     const d = img.data;
     const cw = canvas.width, ch = canvas.height;
-    const band = ((now / 1400) % 1.3) * ch; // barre de roulement qui descend
+    const band = ((now / 3600) % 1.3) * ch; // barre de roulement qui descend
     for (let y = 0; y < ch; y++) {
       const lift = Math.max(0, 1 - Math.abs(y - band) / 3) * 70;
       for (let x = 0; x < cw; x++) {
         const i = (y * cw + x) * 4;
-        const v = Math.min(255, Math.random() * 235 + lift) | 0;
+        // moitié de l'image précédente gardée : le grain coule au lieu de clignoter
+        const v = Math.min(255, d[i] * 0.5 + Math.random() * 118 + lift) | 0;
         d[i] = d[i + 1] = d[i + 2] = v;
         // quelques pixels teintés, comme un tube cathodique
         if (Math.random() < 0.025) d[i + ((Math.random() * 3) | 0)] = 255;

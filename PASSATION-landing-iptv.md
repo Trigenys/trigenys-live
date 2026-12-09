@@ -126,3 +126,25 @@
 - 5 : hero.ts coupe les clips en 2g/3g (effectiveType) en plus de saveData.
 - VERROU : les tests Android n'ont PAS pu tourner (la JVM Gradle plante, mémoire virtuelle libre ≈ 1,6 Go). À relancer quand la machine a de la marge : ./gradlew --max-workers=2 :data:testDebugUnitTest :player:testDebugUnitTest :feature-feed:testDebugUnitTest :feature-channels:testDebugUnitTest
 - Des serveurs « astro preview » (ports 4321 et un autre) tournent encore et verrouillent web/node_modules ; non arrêtés (action refusée).
+
+## 2026-12-09 19:00 — Fumée du hero (non commité)
+- global.css : isolation retirée de .hero (l'image .ambient passe sous la fumée). smoke.ts : intensité 1.7 dans le hero, fumée plus dense et plus blanche (seuils abaissés, mélange vers le blanc). Build OK, capture Playwright (Edge headless) : fumée bien visible.
+- Chez l'utilisateur (localhost:4321, Edge) : trame de points visible, donc classe smoke-on absente, donc WebGL n'a pas démarré dans son navigateur (contexte refusé ou GPU bloqué). À diagnostiquer avec lui (edge://gpu, console).
+- Prochaine étape : confirmer le diagnostic WebGL, puis commiter global.css + smoke.ts.
+
+## 2026-12-09 19:03 — Fumée de secours sans WebGL (non commité)
+- global.css .hero::after : la trame de points est remplacée par une fumée SVG feTurbulence (data URI, sans fichier), qui dérive avec transform pendant 40 s. Opacité 0,32 après le retour « trop épaisse ». Testé dans Playwright avec WebGL coupé, et chez l'utilisateur (son Chrome n'a pas WebGL).
+- Prochaine étape : valider le rendu avec l'utilisateur, puis commiter global.css + smoke.ts. Arrêter l'astro preview sur le port 4399 en fin de tâche.
+
+## 2026-12-09 19:12 — Effet au survol de la souris : propositions
+- L'utilisateur veut remplacer la déformation de la fumée au pointeur (smoke.ts : P[]/L[]) par un effet dans le thème « télé en direct ». Propositions envoyées, en attente de son choix. global.css + smoke.ts toujours non commités.
+
+## 2026-12-09 19:16 — Survol : faisceau + braises (non commité)
+- smoke.ts : déformation de la fumée au pointeur supprimée (le remous au changement de genre est gardé).
+- embers.ts : un faisceau de poursuite chaud suit le pointeur avec retard (dégradé radial en « lighter », plus discret sous le hero) ; les braises sont aspirées et tournent autour du pointeur ; un geste vif fait jaillir des étincelles (au plus une gerbe toutes les 140 ms).
+- Build OK, aucune erreur JS ; le faisceau est vérifié par lecture de pixels (les captures headless ne le montrent pas). À valider dans le navigateur de l'utilisateur, puis commiter global.css + smoke.ts + embers.ts.
+
+## 2026-12-09 19:44 — Neige TV plus lente, lettrage des panneaux (non commité)
+- hero.ts : neige à ~7 i/s (140 ms au lieu de 80), barre de roulement 2,5× plus lente, grain mêlé à l'image précédente (coule au lieu de clignoter).
+- global.css : noms verticaux plus fins et espacés (500, 0.26em, 0.68rem, ombre portée, nowrap) ; numéros en orange, chiffres tabulaires ; titre ouvert en 720 / -0.025em avec ombre.
+- Build OK. À valider dans le navigateur (rechargement forcé), puis commiter global.css + smoke.ts + embers.ts + hero.ts.
