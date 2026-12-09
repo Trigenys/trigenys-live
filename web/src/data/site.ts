@@ -2,7 +2,7 @@
 export const APK_URL = "https://github.com/Trigenys/trigenys-live/releases/latest";
 export const REPO_URL = "https://github.com/Trigenys/trigenys-live";
 export const CREDITS_URL =
-  "https://github.com/Trigenys/trigenys-live/blob/main/android/feature-onboarding/IMAGES-CREDITS.md";
+  "https://github.com/Trigenys/trigenys-live/blob/main/design/genre-images/PROMPTS.md";
 
 export interface Genre {
   slug: string;
