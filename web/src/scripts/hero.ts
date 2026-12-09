@@ -35,17 +35,55 @@ function init(stage: HTMLElement) {
   // ambilight : deux calques qui se relaient en fondu
   const amb = [...document.querySelectorAll<HTMLImageElement>(".ambient img")];
   let ambI = 0, ambT = 0 as unknown as ReturnType<typeof setTimeout>, ambK = -1;
+  // Ken Burns : l'image active dérive lentement, dans son cadran et en fond, du même mouvement.
+  // Propriétés individuelles scale/translate : elles se composent avec le transform CSS (parallaxe).
+  const KB_DELAY = 1100; // le cadran montre l'image, le fond apparaît, puis tout s'anime
+  const drift = (k: number) => {
+    const a = (k * 137.5 * Math.PI) / 180; // angle d'or : une direction différente par genre
+    return `${(Math.cos(a) * 4).toFixed(2)}% ${(Math.sin(a) * 3).toFixed(2)}%`;
+  };
+  function startKb(el: Element, k: number, delay: number) {
+    if (reduce) return;
+    const a = el.animate([{ scale: "1", translate: "0 0" }, { scale: "1.14", translate: drift(k) }], {
+      duration: 9000, delay, iterations: Infinity, direction: "alternate", easing: "ease-in-out",
+    });
+    a.id = "kb";
+  }
+  // arrêt sans saut : on repart de la position courante vers le repos
+  function stopKb(el: Element | null | undefined) {
+    const runs = el?.getAnimations().filter((a) => a.id === "kb") ?? [];
+    if (!el || !runs.length) return;
+    const cs = getComputedStyle(el);
+    const from: Keyframe = { scale: cs.scale, translate: cs.translate };
+    runs.forEach((a) => a.cancel());
+    el.animate([from, { scale: "1", translate: "0 0" }], { duration: 700, easing: "cubic-bezier(.2,.7,.2,1)" });
+  }
+  const panelImg = (k: number) => panels[k].querySelector("img")!;
+
   function ambient(k: number) {
+    if (!panelImg(k).getAnimations().some((a) => a.id === "kb")) startKb(panelImg(k), k, k === ambK ? 0 : KB_DELAY);
     if (k === ambK || amb.length < 2) return;
     ambK = k;
-    stage.closest(".hero")?.dispatchEvent(new CustomEvent("genre", { detail: panels[k].querySelector("img") }));
+    stage.closest(".hero")?.dispatchEvent(new CustomEvent("genre", { detail: panelImg(k) }));
+    const prev = amb[ambI];
     const next = amb[1 - ambI];
-    // le halo est flou : la petite version suffit
-    next.src = panels[k].querySelector("img")!.src.replace(/(-800)?\.webp$/, "-800.webp");
+    // le fond reste lisible : même résolution que le cadran
+    next.src = panelImg(k).currentSrc || panelImg(k).src;
     const show = () => {
+      next.getAnimations().forEach((a) => a.cancel());
+      if (!reduce) {
+        // l'image sort du cadran : elle grandit et se dessine derrière la fumée
+        const end = getComputedStyle(next);
+        next.animate(
+          [{ transform: "scale(1.24)", filter: "blur(40px) saturate(1.2) brightness(0.4)" }, { transform: end.transform, filter: end.filter }],
+          { duration: 1400, easing: "cubic-bezier(.2,.7,.2,1)" },
+        );
+        startKb(next, k, KB_DELAY - 140);
+      }
       next.classList.add("on");
-      amb[ambI].classList.remove("on");
+      prev.classList.remove("on");
       ambI = 1 - ambI;
+      setTimeout(() => { if (!prev.classList.contains("on")) prev.getAnimations().forEach((a) => a.cancel()); }, 1300);
     };
     next.decode().then(show, show);
   }
@@ -133,6 +171,7 @@ function init(stage: HTMLElement) {
     }
     const k = mod(Math.round(pos));
     if (k !== shown) {
+      if (shown >= 0) stopKb(panelImg(shown));
       shown = k;
       counter.innerHTML = `<b>${String(k + 1).padStart(2, "0")}</b> / ${N}`;
       live.textContent = names[k];
@@ -317,6 +356,6 @@ function init(stage: HTMLElement) {
     setInterval(() => {
       if (touched || !inView || document.hidden) return;
       go(snap(target) + 1, false);
-    }, 3800);
+    }, 6000);
   }
 }
