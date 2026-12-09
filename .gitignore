@@ -16,6 +16,12 @@ android/local.properties
 *.keystore
 *.jks
 
+# Secrets locaux (clés d'API) et dépendances des outils
+.env
+.env.local
+.env.*.local
+tools/**/node_modules/
+
 .DS_Store
 .idea/
 

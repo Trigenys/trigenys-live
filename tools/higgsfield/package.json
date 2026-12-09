@@ -1,0 +1,15 @@
+{
+  "name": "higgsfield-example",
+  "private": true,
+  "type": "module",
+  "description": "Exemple d'appel au modèle Seedance 2.5 (texte vers vidéo) via le SDK Higgsfield.",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "start": "node index.ts"
+  },
+  "dependencies": {
+    "@higgsfield/client": "^0.2.6"
+  }
+}

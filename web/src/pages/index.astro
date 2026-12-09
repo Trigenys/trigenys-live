@@ -95,7 +95,7 @@ const classic = [
         <div class="stage" id="ribbon">
           <div class="track">
             {GENRES.map((g, i) => (
-              <button class="panel" type="button" data-name={g.name} aria-label={`${g.name} — ${g.line}`}>
+              <button class="panel" type="button" data-name={g.name} data-slug={g.slug} aria-label={`${g.name} — ${g.line}`}>
                 <img src={`/genres/genre_${g.slug}.webp`} srcset={`/genres/genre_${g.slug}-800.webp 800w, /genres/genre_${g.slug}.webp 1600w`} sizes="(max-width: 640px) 80vw, 48vw" alt="" width="1600" height="1200" loading={i < 3 ? "eager" : "lazy"} draggable="false" />
                 <span class="vname" aria-hidden="true">{g.name}</span>
                 <span class="code tnum" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>

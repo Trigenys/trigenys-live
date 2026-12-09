@@ -60,6 +60,32 @@ function init(stage: HTMLElement) {
   }
   const panelImg = (k: number) => panels[k].querySelector("img")!;
 
+  // clip animé : créé à la demande, uniquement pour le genre actif
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  const clipOk = !reduce && !conn?.saveData;
+  const clipOf = (k: number) => panels[k].querySelector<HTMLVideoElement>("video.clip");
+  function startClip(k: number) {
+    if (!clipOk) return;
+    let v = clipOf(k);
+    if (!v) {
+      v = document.createElement("video");
+      v.className = "clip";
+      v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
+      v.setAttribute("aria-hidden", "true");
+      // un clip encore en chargement quand on quitte le genre ne doit pas se rallumer
+      v.addEventListener("playing", () => (shown === k ? v!.classList.add("on") : v!.pause()));
+      v.src = `/genres/genre_${panels[k].dataset.slug}.mp4`;
+      panelImg(k).after(v);
+    }
+    v.play().catch(() => {});
+  }
+  function stopClip(k: number) {
+    const v = clipOf(k);
+    if (!v) return;
+    v.classList.remove("on");
+    setTimeout(() => { if (!v.classList.contains("on")) v.pause(); }, 700);
+  }
+
   function ambient(k: number) {
     if (!panelImg(k).getAnimations().some((a) => a.id === "kb")) startKb(panelImg(k), k, k === ambK ? 0 : KB_DELAY);
     if (k === ambK || amb.length < 2) return;
@@ -171,7 +197,7 @@ function init(stage: HTMLElement) {
     }
     const k = mod(Math.round(pos));
     if (k !== shown) {
-      if (shown >= 0) stopKb(panelImg(shown));
+      if (shown >= 0) { stopKb(panelImg(shown)); stopClip(shown); }
       shown = k;
       counter.innerHTML = `<b>${String(k + 1).padStart(2, "0")}</b> / ${N}`;
       live.textContent = names[k];
@@ -179,7 +205,7 @@ function init(stage: HTMLElement) {
       dial.setAttribute("aria-valuenow", String(k));
       dial.setAttribute("aria-valuetext", names[k]);
       clearTimeout(ambT);
-      ambT = setTimeout(() => ambient(k), 140);
+      ambT = setTimeout(() => { ambient(k); startClip(k); }, 140);
     }
     drawNoise(clamp(Math.abs(target - pos) * 0.9, 0, 1));
   }

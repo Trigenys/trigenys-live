@@ -1,0 +1,107 @@
+# Passation
+
+## 2026-12-09 11:30 — landing web : images de genres en montage
+
+**Objectif en cours** — remplacer les 11 images de genres du site (`web/`) par des montages « key art » (plusieurs scènes fondues, profondeur, effets optiques) générés dans ChatGPT par l'utilisateur.
+
+**Fait**
+- Nav en pilule flottante au scroll : `web/src/scripts/nav.ts`, styles `.dock` dans `web/src/styles/global.css`.
+- Fumée ralentie (`SPEED = 0.4` dans `web/src/scripts/smoke.ts`), braises crépitantes (`web/src/scripts/embers.ts`).
+- Écran TV central (`.tv` + canvas `.noise` pixelisé, `PIX = 9`) : la neige n'apparaît que dans l'écran (`web/src/scripts/hero.ts`).
+- Ruban et cadran circulaires sans fin (helpers `mod`/`wrap`/`nearest` dans `hero.ts`), images HD en `srcset` 800w/1600w.
+- 6 montages intégrés : sport, info, films, series, musique, enfants → `web/public/genres/genre_<slug>.webp` (1600×1200) + `-800.webp` (800×600). Vérifié par capture Playwright, build OK, 0 erreur JS.
+- Sources PNG dans `design/genre-images/raw/` (ignoré par git) ; `reserve_sport-quartier.png` = première image écartée.
+- `design/genre-images/PROMPTS.md` (prompts photoréalistes, direction dépassée) et `generate.mjs` (API Higgsfield, jamais lancé : pas de clé).
+
+**Décisions**
+- Direction artistique : montage de plusieurs scènes du genre, étalonnage orange/sarcelle, bas gauche sombre pour le titre. Rejetées : photo unique, cadre de diffusion TV.
+- HeyGen refusé (plan Pro requis). Génération manuelle dans ChatGPT par l'utilisateur.
+- Conversion : Pillow `ImageOps.fit` (recadrage cover), webp q74 / q72. Lancer `python` sans `-I` (PIL est dans le site-packages utilisateur).
+
+**Reste à faire**
+1. Attendre les 5 montages restants (docs, religion, generaliste, divertissement, animes). Quand l'utilisateur dit « prêt », **regarder d'abord `design/genre-images/raw/`**. Fichiers ChatGPT nommés « Titre-N.png », N = ordre de la liste : 7 Docs, 8 Religion, 9 Généraliste, 10 Divertissement, 11 Animés. Renommer en `genre_<slug>.png`, convertir comme les 6 premiers.
+2. Mettre à jour `design/genre-images/PROMPTS.md` avec les prompts « montage ».
+3. Crédits : `android/feature-onboarding/IMAGES-CREDITS.md` et le pied de page du site (images générées, plus Commons CC0).
+4. Option : décliner les images pour Android (`android/feature-onboarding/src/main/res/drawable-nodpi/`, actuellement 540×960 portrait).
+5. Commit sur une branche dédiée (branche courante `feat/film-demo-landing`), sans aucune mention d'IA dans le message.
+6. Vérifier la vue mobile de l'écran TV et la pilule au-dessus de la section orange.
+
+**Pièges / contexte**
+- Serveur de dev Astro sur :4321 (PID 34596 au 2026-12-09) ; l'arrêter par son PID uniquement (`netstat -ano | grep :4321 | grep LISTEN`).
+- Scripts Playwright de capture dans le scratchpad de session (`hd.cjs`, `tv.cjs`) : capture écrite dans `.impeccable/review/hd.png`.
+- Clé Higgsfield éventuelle : `~/.higgsfield.env`, jamais dans le dépôt ni dans le chat.
+
+## 2026-12-09 11:35 — landing web : 11 montages intégrés, animés à refaire
+
+**Fait**
+- 5 derniers montages intégrés (docs, religion, generaliste, divertissement, animes), même conversion que les 6 premiers. Build OK, Playwright : 11 images en 200, 0 image cassée, 0 erreur JS.
+- Pied de page : plus de mention CC0 pour le site ; `CREDITS_URL` (`web/src/data/site.ts`) pointe vers `design/genre-images/PROMPTS.md`.
+- `PROMPTS.md` : section « Direction retenue : montage » (style commun + scènes par genre + règle « personnages inventés uniquement »).
+- Commit `2c80a92` sur la branche `feat/landing-genre-montages` (créée depuis `feat/film-demo-landing`). Non poussé.
+
+**Décision**
+- Montage animés « Montage anime au coucher du soleil » écarté : il reprend des personnages protégés (Demon Slayer, Jujutsu Kaisen, L'Attaque des Titans, Ranma, Oshi no Ko). Rangé en `raw/reserve_animes-personnages-proteges.png`. En place provisoirement : `genre_animes` = « Rêves africains en aventure » (proche de enfants).
+
+**Reste à faire**
+1. Nouveau montage animés avec personnages inventés (prompt donné à l'utilisateur), puis reconvertir et amender le commit.
+2. Vue mobile de l'écran TV et pilule au-dessus de la section orange.
+3. Option : images Android (540×960 portrait) et `IMAGES-CREDITS.md` si remplacées.
+4. Pousser la branche + PR avec section « RAIDER review ».
+
+## 2026-12-09 13:39 — montage animés final + renommage en Prisme
+
+**Fait**
+- Montage animés final intégré (« Épopée futuriste aux mille lueurs », personnages inventés) : commit `8829ae5`. Réserves dans `raw/` : `reserve_animes-reves.png`, `reserve_animes-personnages-proteges.png` (à ne jamais publier).
+- Produit renommé **Prisme** (« Vision Live » écarté, trop générique) : commit `ce091c0`, ADR-003. Textes visibles seulement ; `com.trigenys.live`, thèmes et dépôt inchangés. Build web OK, tests unitaires core-ui / feature-onboarding / feature-feed verts.
+
+**Reste à faire**
+1. Rendre de nouveau le film de démo (`design/film-demo/` → `web/public/demo/demo-960.mp4` + poster) : l'ancien affiche encore « Trigenys Live ».
+2. Captures Roborazzi : `recordRoborazziDebug` (écran d'accueil et chargement ont changé de texte), `--max-workers=2`, puis `./gradlew --stop`.
+3. Recherche d'antériorité de la marque Prisme (OAPI, INPI, Play Store, domaines) avant publication.
+4. Vue mobile de l'écran TV et de la pilule ; images Android (option).
+5. Pousser `feat/landing-genre-montages` + PR avec « RAIDER review ».
+
+## 2026-12-09 13:42 — film de démo Prisme
+
+- Film rendu de nouveau (`design/film-demo/prisme-demo.mp4`, 1920×1080, non versionné), décliné en `web/public/demo/demo-960.mp4` (x264 CRF 30, 189 Ko) et `demo-poster.webp` (image à 9,6 s). Commit sur `feat/landing-genre-montages`. Lecture vérifiée sur la page (Playwright, 0 erreur).
+- `hyperframes check` : mêmes signalements qu'au premier rendu (chevauchements, contraste 4,3:1, textes courts), aucun nouveau.
+- Le point 1 du « Reste à faire » précédent est fait ; les autres restent ouverts.
+
+## 2026-12-09 13:47 — landing : Ken Burns cadran + fond
+
+**État** : branche `feat/landing-genre-montages` (5 commits depuis `feat/film-demo-landing`, dernier = ce travail), non poussée, pas de PR. Serveur dev Astro :4321 (PID 34596) toujours lancé.
+
+**Fait**
+- `web/src/scripts/hero.ts` : au changement de genre, le cadran montre l'image ; le fond (`.ambient`) reprend la même image (résolution du cadran), entre en grandissant (scale 1.24 → 1.1, flou 40 → 10 px, 1,4 s) ; puis zoom-dérive synchronisé cadran + fond (`scale`/`translate` individuels, 9 s alterné, 1 → 1.14, direction par genre via angle d'or, départ à 1,1 s). Sortie du cadran : retour en douceur (700 ms). Rien si `prefers-reduced-motion`.
+- Autodéfilement passé de 3,8 s à 6 s par genre (pour laisser voir l'animation).
+- `global.css` : fond moins flou (10 px), masque élargi (95 % × 85 %), opacité 0,7 avec fumée.
+- Vérifié : build OK, Playwright 0 erreur, valeurs scale/translate cadran ≈ fond, captures.
+
+**Connu, hors périmètre** : `tsc --noEmit` signale des erreurs préexistantes dans `nav.ts` et `smoke.ts` (pas dans `hero.ts`).
+
+**Prochaine étape** : retour utilisateur sur l'intensité ; puis vue mobile, Roborazzi, recherche marque Prisme, push + PR (« RAIDER review »).
+
+## 2026-12-09 14:23 — Exemple Higgsfield Seedance 2.5
+
+- État : tools/higgsfield/ (package.json, index.ts, set-key.ps1) prêt, @higgsfield/client 0.2.6 installé ; .gitignore couvre .env, .env.local, .env.*.local et tools/**/node_modules. Non commité.
+- Verrou : la clé. L'utilisateur la saisit via tools/higgsfield/set-key.ps1 (saisie masquée, écrit .env.local) ; ne jamais lire/afficher .env.local.
+- Prochaine étape : une fois la clé saisie, `cd tools/higgsfield && npm start` (requête facturée), rapporter l'URL vidéo ou l'erreur ; puis commit (sans .env.local).
+- Toujours en attente : Roborazzi recordRoborazziDebug, vérification de marque Prisme, push + PR feat/landing-genre-montages.
+
+## 2026-12-09 14:33 — CLI Higgsfield
+
+- higgsfield CLI 1.2.2 installé en global, connecté (OAuth), workspace « Private » (ultra, 155 crédits) sélectionné ; 9 skills higgsfield-* installés dans ~/.claude/skills.
+- Seedance 2.5, 5 s 720p 16:9 = 35 crédits (higgsfield generate cost). L'exemple SDK (clé API, tools/higgsfield) reste bloqué par « Not enough credits » : le solde API semble distinct de celui de l'abonnement.
+
+## 2026-12-09 15:11 — Animation des montages de genres (Higgsfield MCP)
+
+- MCP higgsfield connecté (user scope). La CLI et la clé API sont refusées pendant l'essai, le MCP passe. Solde 120 crédits après le test texte → vidéo inutile (35 crédits).
+- Choix : seedance_2_0_mini, 4 s, 720p, 4:3, sans audio = 4 crédits/clip (Seedance 2.5 = 28, hors budget pour 11). Pilote : genre_sport (media 97ba7d60…, job 4c929cb0-7c54-433e-8ddc-f88e2d599b39).
+- Ensuite : si le pilote est bon, les 10 autres (~40 crédits), téléchargement dans web/public/genres/*.mp4 (ffmpeg, léger), lecture dans le cadran à la place du Ken Burns (hero.ts), image fixe en repli (reduced motion, data saver).
+
+## 2026-12-09 15:25 — clips animés des genres (Higgsfield) sur la landing
+- 11 photos de genres animées avec Higgsfield (seedance_2_0_mini, 4 s, 720p, caméra fixe, sans audio) : ~44 crédits.
+- Boucles sans couture encodées en H.264 (960x720, crf 27, sans audio) dans web/public/genres/genre_<slug>.mp4 : fondu enchaîné 3 s ; sport en aller-retour 5 s. 245-720 Ko chacune.
+- Intégration : web/src/scripts/hero.ts (startClip/stopClip, clip créé à la demande pour le seul genre actif, ignoré si reduced-motion ou saveData), index.astro (data-slug), global.css (video.clip superposé à l'image, mêmes filtres/transform). L'image reste le repli.
+- Vérifié : build Astro OK ; Edge/Playwright : un seul clip actif à la fois, pas d'erreur console. Correctif : un clip encore en chargement ne se rallume plus après avoir quitté son genre.
+- Reste : Roborazzi, vérification de la marque Prisme, push + PR (section « RAIDER review »).
