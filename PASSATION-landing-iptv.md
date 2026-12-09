@@ -117,3 +117,12 @@
 - Plus de ping-pong. Relecture des planches : scènes cohérentes sur toute la durée. Vérifié sous Edge : un seul clip actif, 0 erreur console.
 - Flou du fond ambiant réduit (blur 10px → 2px) dans global.css.
 - Reste : push + PR (accord utilisateur requis), vérif marque Prisme, Roborazzi. Crédits Higgsfield restants ≈ 32.
+
+## 2026-12-09 16:25 — Correctifs de l'audit (points 1 à 5)
+- 1 : flux de secours. LiveSource.fallbackUrls, ExoLivePlayer passe au flux suivant sur erreur (« reprendre » repart du premier), FeedViewModel les fournit. Test FeedViewModelTest ajouté.
+- 2 : ChannelsUiState.error + message dédié sur l'écran Chaînes ; test ajouté.
+- 3 : CatalogueParser.parseLenient (écarte et signale les chaînes invalides, structure du fichier toujours stricte) ; non branché, pour la future source réseau. Tests ajoutés.
+- 4 : .github/workflows/web-ci.yml (npm ci + build, limité à web/**, action épinglée par SHA).
+- 5 : hero.ts coupe les clips en 2g/3g (effectiveType) en plus de saveData.
+- VERROU : les tests Android n'ont PAS pu tourner (la JVM Gradle plante, mémoire virtuelle libre ≈ 1,6 Go). À relancer quand la machine a de la marge : ./gradlew --max-workers=2 :data:testDebugUnitTest :player:testDebugUnitTest :feature-feed:testDebugUnitTest :feature-channels:testDebugUnitTest
+- Des serveurs « astro preview » (ports 4321 et un autre) tournent encore et verrouillent web/node_modules ; non arrêtés (action refusée).

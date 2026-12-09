@@ -61,8 +61,9 @@ function init(stage: HTMLElement) {
   const panelImg = (k: number) => panels[k].querySelector("img")!;
 
   // clip animé : créé à la demande, uniquement pour le genre actif
-  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  const clipOk = !reduce && !conn?.saveData;
+  // pas de clip (1 Mo chacun) sur une connexion lente ou en mode économie de données
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  const clipOk = !reduce && !conn?.saveData && !/^(slow-2g|2g|3g)$/.test(conn?.effectiveType ?? "");
   const clipOf = (k: number) => panels[k].querySelector<HTMLVideoElement>("video.clip");
   function startClip(k: number) {
     if (!clipOk) return;
