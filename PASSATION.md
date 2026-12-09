@@ -33,3 +33,15 @@
 - Build local impossible de façon fiable (JVM à court de RAM pendant lint/assemble) : CI ajoutée, `android-ci.yml` (tests, Roborazzi, lint, assemble) et `catalogue-import-ci.yml`, déclenchées par chemins. Dépôt public : minutes gratuites.
 - Vérifié en local avant le crash : `testDebugUnitTest` + `verifyRoborazziDebug` verts. Lint et assemble : à lire dans la CI de la PR #4.
 - Si Roborazzi échoue en CI (rendu Linux ≠ Windows) : réenregistrer les captures depuis la CI.
+
+## 2026-12-09 09:08 — Film de démo 10 s (style living-screencast de lemo-opuscar)
+- Branche `feat/film-demo-landing`, rien de commité. Projet HyperFrames dans `design/film-demo/` (`index.html` + `compositions/demo.html`), police Onest et 6 images de genres copiées depuis `web/public`.
+- Trois temps : balayage des genres (0–3,4 s), fil vertical (3,4–6,5 s), lecteur qui tient en 3G avec une mascotte pixel qui étire le tampon (6,5–10 s). Sans son.
+- `npx hyperframes check` : 0 erreur, 0 avertissement. Images clés relues. Rendu local `design/film-demo/trigenys-live-demo.mp4` (1920×1080, 4,5 Mo), ignoré par git.
+- Pas branché sur la landing. Si on l'intègre : export WebM/MP4 compressé < 500 Ko, chargement au clic ou à l'apparition, image fixe à la place, jamais dans le héros (contrainte 3G de `PRODUCT.md`).
+- Licence lemo-opuscar : seul le guide de style a été suivi (code réécrit) ; les films produits sont libres d'usage, commercial compris.
+
+## 2026-12-09 09:17 — Démo intégrée à la landing (#interface)
+- `web/public/demo/` : `demo-960.mp4` (187 Ko, H.264 960×540, sans son) et `demo-poster.webp` (18 Ko).
+- `web/src/pages/index.astro` : bloc `figure.demo-film` après `.gest-grid` ; la vidéo n'est créée et téléchargée qu'au clic (vérifié : aucune requête avant le clic, lecture OK). Styles en fin de `web/src/styles/global.css`.
+- `npm run build` OK. Rien de commité, branche `feat/film-demo-landing`. Prochaine étape : relecture visuelle par le propriétaire puis commit/PR.

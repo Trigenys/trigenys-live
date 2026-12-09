@@ -1,0 +1,253 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Onest";
+      font-weight: 400 800;
+      src: url("assets/fonts/onest-latin.woff2") format("woff2");
+    }
+    #root {
+      position: absolute; inset: 0; overflow: hidden;
+      background: radial-gradient(1200px 800px at 30% 45%, #2a1710 0%, #0e0e10 62%);
+      font-family: "Onest", sans-serif; color: #f5f5f7;
+      --accent: #ff6a2b; --mascot: #2fe0c4;
+    }
+    #cam { position: absolute; inset: 0; transform-origin: 680px 760px; }
+
+    /* Phone */
+    #phone {
+      position: absolute; left: 480px; top: 110px; width: 400px; height: 860px;
+      border-radius: 56px; background: #050506; padding: 14px;
+      box-shadow: 0 0 0 2px #2a2a30, 0 50px 120px rgba(0,0,0,.65);
+    }
+    #screen { position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; background: #0e0e10; }
+    .status { position: absolute; top: 14px; left: 26px; right: 26px; display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; z-index: 20; }
+    .bars { display: flex; gap: 3px; align-items: flex-end; }
+    .bars i { display: block; width: 5px; background: #f5f5f7; border-radius: 1px; }
+    .bars i:nth-child(1){height:6px}.bars i:nth-child(2){height:9px}.bars i:nth-child(3){height:12px}.bars i:nth-child(4){height:15px}
+    .net { display: flex; gap: 8px; align-items: center; }
+    .scr { position: absolute; inset: 0; }
+
+    /* Onboarding */
+    .ob-head { position: absolute; top: 60px; left: 26px; right: 26px; }
+    .ob-head b { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+    .ob-head span { font-size: 15px; color: #a1a1aa; }
+    .card { position: absolute; left: 26px; top: 150px; width: 320px; height: 520px; border-radius: 28px; overflow: hidden; background: #1c1c21; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+    .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card .lbl { position: absolute; left: 20px; bottom: 22px; right: 20px; }
+    .card .lbl b { display: block; font-size: 34px; font-weight: 800; letter-spacing: -.02em; }
+    .card .lbl span { font-size: 15px; color: #d4d4d8; }
+    .card .shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,.8)); }
+    .stamp { position: absolute; top: 28px; padding: 6px 14px; border: 4px solid; border-radius: 10px; font-size: 26px; font-weight: 800; opacity: 0; }
+    .stamp.yes { left: 22px; color: var(--accent); border-color: var(--accent); transform: rotate(-12deg); }
+    .stamp.no { right: 22px; color: #a1a1aa; border-color: #a1a1aa; transform: rotate(12deg); }
+    .ob-dots { position: absolute; bottom: 70px; left: 0; right: 0; display: flex; justify-content: center; gap: 26px; }
+    .ob-dots i { width: 62px; height: 62px; border-radius: 50%; border: 2px solid #3a3a42; display: grid; place-items: center; font-style: normal; font-size: 26px; }
+
+    /* Feed */
+    #feedTrack { position: absolute; left: 0; right: 0; top: 0; }
+    .tile { position: relative; height: 832px; overflow: hidden; }
+    .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tile .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35), transparent 30%, transparent 55%, rgba(0,0,0,.85)); }
+    .tile .meta { position: absolute; left: 24px; bottom: 60px; }
+    .tile .meta b { display: block; font-size: 30px; font-weight: 800; }
+    .tile .meta span { font-size: 15px; color: #d4d4d8; }
+    .live { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: rgba(0,0,0,.55); font-size: 13px; font-weight: 700; letter-spacing: .06em; margin-bottom: 10px; }
+    .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+    /* Player */
+    #player img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    #player .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.4), transparent 30%, transparent 50%, rgba(0,0,0,.9)); }
+    .q { position: absolute; top: 56px; right: 24px; padding: 8px 12px; border-radius: 8px; background: rgba(0,0,0,.6); font-size: 14px; font-weight: 700; }
+    .pmeta { position: absolute; left: 24px; bottom: 150px; }
+    .pmeta b { display: block; font-size: 30px; font-weight: 800; }
+    .pmeta span { font-size: 15px; color: #d4d4d8; }
+    #buf { position: absolute; left: 24px; right: 24px; bottom: 96px; height: 8px; }
+    #buf .track { position: absolute; inset: 0; border-radius: 4px; background: rgba(255,255,255,.18); }
+    #bufFill { position: absolute; left: 0; top: 0; bottom: 0; width: 58%; border-radius: 4px; background: rgba(255,255,255,.45); transform-origin: left center; }
+    #playFill { position: absolute; left: 0; top: 0; bottom: 0; width: 46%; border-radius: 4px; background: var(--accent); }
+    .lag { position: absolute; left: 24px; bottom: 62px; font-size: 14px; color: #d4d4d8; font-weight: 600; }
+    #mascot { position: absolute; bottom: 100%; left: 0; width: 60px; height: 60px; transform-origin: 50% 100%; }
+    #mascot svg { width: 100%; height: 100%; display: block; shape-rendering: crispEdges; }
+
+    /* Finger */
+    #finger { position: absolute; left: 0; top: 0; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 0 0 8px rgba(255,255,255,.22), 0 8px 24px rgba(0,0,0,.4); z-index: 50; opacity: 0; }
+
+    /* Right column */
+    #copy { position: absolute; left: 1010px; top: 0; width: 760px; height: 100%; }
+    .pill { position: absolute; left: 0; top: 330px; display: inline-flex; gap: 12px; align-items: center; padding: 10px 20px; border-radius: 99px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); font-size: 24px; font-weight: 600; color: #d4d4d8; }
+    .pill em { font-style: normal; color: var(--accent); font-weight: 800; }
+    .cap { position: absolute; left: 0; top: 410px; width: 740px; font-size: 68px; line-height: 1.05; font-weight: 800; letter-spacing: -.03em; }
+    .cap small { display: block; margin-top: 22px; font-size: 30px; font-weight: 500; color: #a1a1aa; letter-spacing: 0; }
+    .brand { position: absolute; left: 0; top: 230px; font-size: 30px; font-weight: 800; letter-spacing: -.01em; }
+    .brand span { color: var(--accent); }
+  </style>
+
+  <div id="root" data-composition-id="demo" data-width="1920" data-height="1080">
+    <div id="cam">
+      <div id="phone">
+        <div id="screen">
+          <div class="status">
+            <span>20:45</span>
+            <span class="net"><span id="netLbl">4G</span><span class="bars"><i></i><i id="b2"></i><i id="b3"></i><i id="b4"></i></span></span>
+          </div>
+
+          <!-- 01 Onboarding -->
+          <div id="onboard" class="scr clip" data-start="0" data-duration="3.4" data-track-index="2">
+            <div id="obIn" class="scr">
+              <div class="ob-head"><b>Vos genres</b><span>Balayez à droite pour garder.</span></div>
+              <div id="c3" class="card"><img src="assets/genres/genre_musique.webp" alt="" /><div class="shade"></div><div class="lbl"><b>Musique</b><span>Le son avant l'image.</span></div><div class="stamp no" id="s3n">PASSER</div></div>
+              <div id="c2" class="card"><img src="assets/genres/genre_films.webp" alt="" /><div class="shade"></div><div class="lbl"><b>Films</b><span>Un film, tout de suite.</span></div><div class="stamp yes" id="s2y">J'AIME</div></div>
+              <div id="c1" class="card"><img src="assets/genres/genre_sport.webp" alt="" /><div class="shade"></div><div class="lbl"><b>Sport</b><span>Le direct, jusqu'au coup de sifflet final.</span></div><div class="stamp yes" id="s1y">J'AIME</div></div>
+              <div class="ob-dots"><i>✕</i><i style="border-color:var(--accent);color:var(--accent)">♥</i></div>
+            </div>
+          </div>
+
+          <!-- 02 Feed -->
+          <div id="feed" class="scr clip" data-start="3.4" data-duration="3.1" data-track-index="3">
+            <div id="feedIn" class="scr">
+              <div id="feedTrack">
+                <div class="tile"><img src="assets/genres/genre_info.webp" alt="" /><div class="shade"></div><div class="meta"><div class="live"><i></i>EN DIRECT</div><b>Info</b><span>Le monde, à l'heure.</span></div></div>
+                <div class="tile"><img src="assets/genres/genre_series.webp" alt="" /><div class="shade"></div><div class="meta"><div class="live"><i></i>EN DIRECT</div><b>Séries</b><span>L'épisode d'après.</span></div></div>
+                <div class="tile"><img src="assets/genres/genre_sport.webp" alt="" /><div class="shade"></div><div class="meta"><div class="live"><i></i>EN DIRECT</div><b>Sport</b><span>Le direct, jusqu'au coup de sifflet final.</span></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 03 Player -->
+          <div id="player" class="scr clip" data-start="6.5" data-duration="3.5" data-track-index="4">
+            <div id="plIn" class="scr">
+              <img class="bg" id="plBg" src="assets/genres/genre_sport.webp" alt="" />
+              <div class="shade"></div>
+              <div class="q"><span id="q720">720p</span><span id="q360" style="display:none">360p</span></div>
+              <div class="pmeta"><div class="live"><i id="liveDot"></i>EN DIRECT</div><b>Sport</b><span>Le direct, jusqu'au coup de sifflet final.</span></div>
+              <div id="buf">
+                <div class="track"></div>
+                <div id="bufFill"></div>
+                <div id="playFill"></div>
+                <div id="mascot">
+                  <svg viewBox="0 0 10 10">
+                    <g id="mBody" fill="#2fe0c4">
+                      <rect x="2" y="1" width="6" height="1" /><rect x="1" y="2" width="8" height="5" /><rect x="2" y="7" width="6" height="1" />
+                      <rect x="2" y="8" width="2" height="2" /><rect x="6" y="8" width="2" height="2" />
+                      <rect x="0" y="4" width="1" height="2" /><rect x="9" y="4" width="1" height="2" />
+                    </g>
+                    <g fill="#ffffff"><rect x="3" y="3" width="1" height="2" /><rect x="6" y="3" width="1" height="2" /></g>
+                    <g id="pupils" fill="#0e0e10"><rect x="3" y="4" width="1" height="1" /><rect x="6" y="4" width="1" height="1" /></g>
+                  </svg>
+                </div>
+              </div>
+              <div class="lag" id="lag">Direct · −2 s</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="finger"></div>
+    </div>
+
+    <div id="copy">
+      <div class="brand">Trigenys <span>Live</span></div>
+
+      <div id="k1" class="clip" data-start="0.2" data-duration="3.2" data-track-index="5">
+        <div id="k1in"><div class="pill"><em>01</em>Vos genres</div><div class="cap">Un balayage par genre.<small>Gardez ce que vous aimez, passez le reste.</small></div></div>
+      </div>
+      <div id="k2" class="clip" data-start="3.4" data-duration="3.1" data-track-index="6">
+        <div id="k2in"><div class="pill"><em>02</em>Le fil</div><div class="cap">Des chaînes en direct, d'un geste.<small>Faites défiler, ça joue tout de suite.</small></div></div>
+      </div>
+      <div id="k3" class="clip" data-start="6.5" data-duration="3.5" data-track-index="7">
+        <div id="k3in"><div class="pill"><em>03</em>Le direct tient</div><div class="cap" id="cap3a">Le réseau faiblit.<small>Le lecteur s'étire, l'image continue.</small></div></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const E = "power3.out", IO = "power2.inOut";
+
+    // Phone & copy entrance
+    tl.fromTo("#phone", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: E }, 0);
+    tl.fromTo(".brand", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: E }, 0.15);
+    ["#k1in", "#k2in", "#k3in"].forEach((s, i) => {
+      const t = [0.2, 3.4, 6.5][i];
+      tl.fromTo(s, { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.45, ease: E }, t);
+    });
+    tl.to("#k1in", { opacity: 0, duration: 0.2 }, 3.15);
+    tl.to("#k2in", { opacity: 0, duration: 0.2 }, 6.25);
+
+    // Finger: positions in #cam space. Card centre ≈ (680, 535).
+    const F = "#finger";
+    tl.set(F, { x: 680, y: 560 }, 0);
+    tl.to(F, { opacity: 1, duration: 0.25 }, 0.7);
+    // swipe 1: Sport -> right (keep)
+    tl.to(F, { x: 900, y: 520, duration: 0.5, ease: IO }, 0.95);
+    tl.to("#c1", { x: 420, rotation: 18, duration: 0.55, ease: "power2.in" }, 0.95);
+    tl.to("#s1y", { opacity: 1, duration: 0.15 }, 1.0);
+    tl.to(F, { x: 680, y: 560, duration: 0.35, ease: IO }, 1.5);
+    // swipe 2: Films -> right (keep)
+    tl.to(F, { x: 900, y: 520, duration: 0.5, ease: IO }, 1.9);
+    tl.to("#c2", { x: 420, rotation: 18, duration: 0.55, ease: "power2.in" }, 1.9);
+    tl.to("#s2y", { opacity: 1, duration: 0.15 }, 1.95);
+    tl.to(F, { x: 680, y: 560, duration: 0.35, ease: IO }, 2.45);
+    // swipe 3: Musique -> left (pass)
+    tl.to(F, { x: 460, y: 520, duration: 0.5, ease: IO }, 2.8);
+    tl.to("#c3", { x: -420, rotation: -18, duration: 0.55, ease: "power2.in" }, 2.8);
+    tl.to("#s3n", { opacity: 1, duration: 0.15 }, 2.85);
+    tl.to("#obIn", { opacity: 0, duration: 0.2 }, 3.2);
+
+    // Feed: two swipes up
+    tl.fromTo("#feedIn", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 3.4);
+    tl.set(F, { x: 680, y: 760 }, 3.6);
+    tl.to(F, { y: 340, duration: 0.5, ease: IO }, 3.8);
+    tl.to("#feedTrack", { y: -832, duration: 0.55, ease: E }, 3.85);
+    tl.set(F, { y: 760 }, 4.45);
+    tl.to(F, { y: 340, duration: 0.5, ease: IO }, 4.7);
+    tl.to("#feedTrack", { y: -1664, duration: 0.55, ease: E }, 4.75);
+    // tap on Sport
+    tl.set(F, { x: 680, y: 540 }, 5.4);
+    tl.to(F, { scale: 0.8, duration: 0.1 }, 5.9);
+    tl.to(F, { scale: 1, duration: 0.15 }, 6.0);
+    tl.to(F, { opacity: 0, duration: 0.25 }, 6.2);
+    tl.to("#feedIn", { opacity: 0, duration: 0.2 }, 6.3);
+
+    // Player
+    tl.fromTo("#plIn", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 6.5);
+    tl.to("#playFill", { width: "60%", duration: 3.4, ease: "none" }, 6.5);
+    tl.fromTo("#liveDot", { opacity: 1 }, { opacity: 0.25, duration: 0.4, yoyo: true, repeat: 7, ease: "sine.inOut" }, 6.5);
+    // network drops
+    tl.to("#b4", { opacity: 0.2, duration: 0.1 }, 6.75);
+    tl.to("#b3", { opacity: 0.2, duration: 0.1 }, 6.95);
+    tl.to("#b2", { opacity: 0.2, duration: 0.1 }, 7.15);
+    tl.set("#netLbl", { textContent: "3G" }, 7.15);
+    tl.to("#bufFill", { width: "50%", duration: 0.5, ease: E }, 6.9);
+    // quality steps down, no stall
+    tl.set("#q720", { display: "none" }, 7.4);
+    tl.set("#q360", { display: "inline" }, 7.4);
+    tl.fromTo(".q", { scale: 1.25 }, { scale: 1, duration: 0.3, ease: "back.out(3)" }, 7.4);
+
+    // Mascot: drops onto the bar's top edge, crouches, pulls the buffer end right
+    const M = "#mascot";
+    tl.set(M, { x: 180, y: -260, opacity: 0 }, 6.5);
+    tl.to(M, { opacity: 1, duration: 0.01 }, 7.0);
+    tl.to(M, { y: 0, duration: 0.35, ease: "power2.in" }, 7.0);
+    tl.to(M, { scaleY: 0.7, scaleX: 1.25, duration: 0.08 }, 7.35);
+    tl.to(M, { scaleY: 1, scaleX: 1, duration: 0.25, ease: "elastic.out(1.2,0.4)" }, 7.43);
+    tl.to("#pupils", { x: 1, duration: 0.01 }, 7.6);
+    // walk to the buffer end (step motion)
+    tl.to(M, { x: 145, duration: 0.3, ease: "steps(5)" }, 7.65);
+    // pull: lean back and drag right, buffer stretches with it
+    tl.to(M, { rotation: -12, duration: 0.12 }, 7.95);
+    tl.to(M, { x: 268, duration: 0.8, ease: "steps(12)" }, 8.05);
+    tl.to("#bufFill", { width: "92%", duration: 0.8, ease: "power2.out" }, 8.05);
+    tl.set("#lag", { textContent: "Direct · −6 s · tamponné" }, 8.3);
+    tl.to(M, { rotation: 0, duration: 0.15 }, 8.85);
+    // cheer hop
+    tl.to(M, { y: -26, duration: 0.18, ease: "power2.out" }, 9.0);
+    tl.to(M, { y: 0, duration: 0.18, ease: "power2.in" }, 9.18);
+    tl.to(M, { scaleY: 0.8, scaleX: 1.15, duration: 0.06 }, 9.36);
+    tl.to(M, { scaleY: 1, scaleX: 1, duration: 0.2, ease: "elastic.out(1.2,0.4)" }, 9.42);
+
+    // Camera: gentle push-in on the buffer bar for the promise
+    tl.to("#cam", { scale: 1.12, duration: 1.6, ease: IO }, 7.8);
+
+    window.__timelines["demo"] = tl;
+  </script>
+</template>
