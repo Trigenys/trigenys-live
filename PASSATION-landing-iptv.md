@@ -105,3 +105,9 @@
 - Intégration : web/src/scripts/hero.ts (startClip/stopClip, clip créé à la demande pour le seul genre actif, ignoré si reduced-motion ou saveData), index.astro (data-slug), global.css (video.clip superposé à l'image, mêmes filtres/transform). L'image reste le repli.
 - Vérifié : build Astro OK ; Edge/Playwright : un seul clip actif à la fois, pas d'erreur console. Correctif : un clip encore en chargement ne se rallume plus après avoir quitté son genre.
 - Reste : Roborazzi, vérification de la marque Prisme, push + PR (section « RAIDER review »).
+
+## 2026-12-09 15:37 — clips allongés à 8 s, état et suite
+- Retour utilisateur : 3 s trop court (défilement auto toutes les 6 s). Les 11 clips sont ré-encodés en aller-retour complet de la source de 4 s : 8 s, sans raccord, 0,47-1,5 Mo. Aucun crédit dépensé (reste ~72).
+- Option si encore trop court : régénérer plus long (≈1 crédit/s en mini), mais ~66 crédits pour 6 s x 11.
+- Commit 3e7c893 local (clips 3 s) ; les clips 8 s sont à recommitter. Rien n'est poussé, pas de PR. Une vérif de la branche distante a été interrompue par l'utilisateur : ne pas pousser sans accord.
+- Reste : revérifier dans Edge, commit, Roborazzi, marque Prisme, push + PR (section « RAIDER review »).
