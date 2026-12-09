@@ -47,7 +47,7 @@ const classic = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Trigenys Live — la télé en direct, même quand le réseau flanche</title>
+    <title>Prisme — la télé en direct, même quand le réseau flanche</title>
     <meta name="description" content="Application Android de télévision en direct : onze genres, un fil qu'on balaie, une lecture qui s'adapte à votre connexion." />
     <meta name="theme-color" content="#0E0E10" />
     <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -58,7 +58,7 @@ const classic = [
     <canvas class="smoke" aria-hidden="true"></canvas>
     <canvas class="embers" aria-hidden="true"></canvas>
     <header class="top">
-      <a class="mark" href="#" aria-label="Trigenys Live"><i aria-hidden="true"></i>Trigenys <span>Live</span></a>
+      <a class="mark" href="#" aria-label="Prisme"><i aria-hidden="true"></i>Prisme</a>
       <nav aria-label="Sections">
         <a href="#genres">Genres</a>
         <a href="#reseau">Réseau</a>
@@ -212,7 +212,7 @@ const classic = [
           </div>
           <figure class="demo-film reveal">
             <button class="demo-play" type="button" aria-label="Lire la démo de 10 secondes (vidéo, 190 Ko)">
-              <img src="/demo/demo-poster.webp" alt="Aperçu de la démo : le lecteur Trigenys Live tient en 3G" width="960" height="540" loading="lazy" />
+              <img src="/demo/demo-poster.webp" alt="Aperçu de la démo : le lecteur Prisme tient en 3G" width="960" height="540" loading="lazy" />
               <span class="demo-badge"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Voir la démo · 10 s</span>
             </button>
             <figcaption>Les deux gestes, puis le lecteur qui tient quand le réseau passe en 3G.</figcaption>
@@ -236,7 +236,7 @@ const classic = [
     </main>
 
     <footer>
-      <p>Les illustrations de genres sont des visuels originaux réalisés pour Trigenys Live, voir leur <a href={CREDITS_URL}>fiche de création</a>. Aucune chaîne n'est affichée sur cette page.</p>
+      <p>Les illustrations de genres sont des visuels originaux réalisés pour Prisme, voir leur <a href={CREDITS_URL}>fiche de création</a>. Aucune chaîne n'est affichée sur cette page.</p>
       <a href={REPO_URL}>Code source sur GitHub</a>
     </footer>
 
@@ -249,7 +249,7 @@ const classic = [
           v.poster = "/demo/demo-poster.webp";
           v.width = 960; v.height = 540;
           v.controls = true; v.playsInline = true; v.muted = true; v.autoplay = true;
-          v.setAttribute("aria-label", "Démo de Trigenys Live, 10 secondes, sans son");
+          v.setAttribute("aria-label", "Démo de Prisme, 10 secondes, sans son");
           btn.replaceWith(v);
           v.focus();
         }, { once: true });

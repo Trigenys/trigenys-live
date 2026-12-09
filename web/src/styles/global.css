@@ -141,7 +141,6 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 400px) { .dock a:not(.btn) { padding: 9px 10px; } .dock .btn { padding: 8px 12px; } }
 @media (prefers-reduced-motion: reduce) { .top, .dock, .dock::after, .dock a { transition: opacity 0.2s !important; } .dock a:not(.btn):hover { transform: none; } }
 .mark { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 700; letter-spacing: -0.015em; font-size: 1rem; }
-.mark span { color: var(--orange); }
 .mark i { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
 .mark b { font-size: 0.7rem; letter-spacing: 0.14em; padding: 3px 7px; border-radius: 5px; background: var(--orange); color: var(--ink); }
 .top .btn { padding: 6px 15px; font-size: 0.8rem; }

@@ -127,7 +127,7 @@ internal fun WelcomeStep(onStart: () -> Unit) {
                 .background(VideoScrimBrush),
         )
         Text(
-            text = "Trigenys Live",
+            text = "Prisme",
             style = MaterialTheme.typography.titleLarge,
             color = LiveColors.On,
             modifier = Modifier

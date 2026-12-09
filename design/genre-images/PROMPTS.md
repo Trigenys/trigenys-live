@@ -24,7 +24,7 @@ Cinematic key-art montage blending several scenes into one composition, like a m
 | `genre_religion` | fidèles en prière, lumière d'église par les vitraux, lever du soleil, bougies |
 | `genre_generaliste` | famille devant la télé, au-dessus d'elle le sport, l'info, le concert et le film |
 | `genre_divertissement` | animateur sur un plateau, danseurs, jury, public qui rit et applaudit, confettis |
-| `genre_animes` | enfants qui rêvent et dessinent, personnages animés (lion, girafe, éléphant), montgolfières, arc-en-ciel |
+| `genre_animes` | style anime, personnages inventés : épéiste à la lame de feu, mage aux éclairs, chanteuse sur scène, robot géant, cité futuriste africaine, cerisiers |
 
 Pour les animés (et partout) : **uniquement des personnages inventés**. Une image qui reprend des personnages de séries existantes (*Demon Slayer*, *Jujutsu Kaisen*, *L'Attaque des Titans*…) est écartée, même si elle est réussie : droits d'auteur. Ajouter au prompt : `original characters only, not resembling any existing anime, manga or franchise character`.
 

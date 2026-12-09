@@ -1,10 +1,10 @@
-# Charte et base de référence — Trigenys Live
+# Charte et base de référence — Prisme
 
 Méthode : TEOS Adaptive Project Lifecycle v0.1 (référence épinglée `56d6ec647c0c2cdd061483d0aad0b5a9f6d1214d`), modèle A. Les inconnues restent inconnues. Aucune validation n'est déduite d'un silence.
 
 | Champ | Valeur |
 |---|---|
-| Projet | Trigenys Live (`Trigenys/trigenys-live`) |
+| Projet | Prisme (`Trigenys/trigenys-live`) |
 | Version de la base de référence | v0 — **proposition**, non approuvée |
 | Responsable produit (accepte valeur, périmètre, budget, recette) | **À désigner** |
 | Responsable de la livraison | À désigner |

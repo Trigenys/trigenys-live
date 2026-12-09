@@ -1,4 +1,4 @@
-# Registre RAID — Trigenys Live
+# Registre RAID — Prisme
 
 Risques, hypothèses, problèmes et dépendances (TEOS APL v0.1, modèle C). Probabilité et impact sont estimés à dire d'expert (Faible / Moyen / Élevé) tant que des mesures n'existent pas. Les responsables sont à désigner en G1.
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trigenys.github.io/trigenys-live/channels.schema.json",
-  "title": "Catalogue Trigenys Live",
+  "title": "Catalogue Prisme",
   "type": "object",
   "required": [
     "schemaVersion",
