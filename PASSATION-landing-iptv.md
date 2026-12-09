@@ -111,3 +111,9 @@
 - Option si encore trop court : régénérer plus long (≈1 crédit/s en mini), mais ~66 crédits pour 6 s x 11.
 - Commit 3e7c893 local (clips 3 s) ; les clips 8 s sont à recommitter. Rien n'est poussé, pas de PR. Une vérif de la branche distante a été interrompue par l'utilisateur : ne pas pousser sans accord.
 - Reste : revérifier dans Edge, commit, Roborazzi, marque Prisme, push + PR (section « RAIDER review »).
+
+## 2026-12-09 16:07 — Clips de genres prolongés (8 s, scène qui continue)
+- 11 clips = clip original 4 s + continuation Higgsfield 4 s (départ = dernière image), fondu enchaîné de 1 s intégré pour la boucle ; encodés 960x720, 24 fps, sans audio, 11 Mo au total, dans web/public/genres.
+- Plus de ping-pong. Relecture des planches : scènes cohérentes sur toute la durée. Vérifié sous Edge : un seul clip actif, 0 erreur console.
+- Flou du fond ambiant réduit (blur 10px → 2px) dans global.css.
+- Reste : push + PR (accord utilisateur requis), vérif marque Prisme, Roborazzi. Crédits Higgsfield restants ≈ 32.
