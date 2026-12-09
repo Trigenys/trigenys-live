@@ -30,11 +30,13 @@ class FakeLivePlayer : LivePlayer {
     override val state: StateFlow<PlayerState> = _state.asStateFlow()
 
     val calls = mutableListOf<String>()
+    val sources = mutableListOf<LiveSource>()
     var released = false
         private set
 
     override fun play(source: LiveSource) {
         calls += "play:${source.id}"
+        sources += source
         _state.update { it.copy(sourceId = source.id, status = PlaybackStatus.Loading) }
     }
 
@@ -112,6 +114,7 @@ object TestChannels {
         genres: List<String> = listOf("info"),
         languages: List<String> = listOf("fr"),
         active: Boolean = true,
+        backupStreams: Int = 0,
     ) = Channel(
         id = id,
         name = name,
@@ -120,7 +123,8 @@ object TestChannels {
         country = "CM",
         languages = languages,
         genres = genres,
-        streams = listOf(Stream(url = "https://streams.invalid/$id/index.m3u8")),
+        streams = listOf(Stream(url = "https://streams.invalid/$id/index.m3u8")) +
+            (1..backupStreams).map { Stream(url = "https://streams.invalid/$id/backup$it/index.m3u8") },
         active = active,
         nowPlaying = "Programme de $name",
         next = "Suite de $name",

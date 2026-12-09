@@ -31,6 +31,8 @@ class ExoLivePlayer(context: Context) : LivePlayer {
 
     private var firstFrameRendered = false
     private var error: String? = null
+    private var current: LiveSource? = null
+    private val fallbacks = ArrayDeque<String>()
 
     private val listener = object : Player.Listener {
         override fun onPlaybackStateChanged(playbackState: Int) = publish()
@@ -43,6 +45,14 @@ class ExoLivePlayer(context: Context) : LivePlayer {
         }
 
         override fun onPlayerError(e: PlaybackException) {
+            // Flux mort : on passe au flux de secours de la chaîne avant de montrer une erreur.
+            val next = fallbacks.removeFirstOrNull()
+            val source = current
+            if (next != null && source != null) {
+                firstFrameRendered = false
+                load(source.id, next)
+                return
+            }
             error = e.errorCodeName
             publish()
         }
@@ -59,9 +69,16 @@ class ExoLivePlayer(context: Context) : LivePlayer {
     override fun play(source: LiveSource) {
         firstFrameRendered = false
         error = null
+        current = source
+        fallbacks.clear()
+        fallbacks.addAll(source.fallbackUrls)
         _state.update { it.copy(sourceId = source.id, videoHeight = null) }
+        load(source.id, source.url)
+    }
+
+    private fun load(id: String, url: String) {
         exo.setMediaItem(
-            MediaItem.Builder().setMediaId(source.id).setUri(source.url).setMimeType(MimeTypes.APPLICATION_M3U8).build(),
+            MediaItem.Builder().setMediaId(id).setUri(url).setMimeType(MimeTypes.APPLICATION_M3U8).build(),
         )
         exo.prepare()
         exo.playWhenReady = true
@@ -73,10 +90,11 @@ class ExoLivePlayer(context: Context) : LivePlayer {
     }
 
     override fun resume() {
-        if (error != null) {
-            // Après une erreur, « reprendre » relance la préparation du même flux.
-            error = null
-            exo.prepare()
+        val failed = current
+        if (error != null && failed != null) {
+            // Après une erreur, « reprendre » repart du premier flux de la chaîne.
+            play(failed)
+            return
         }
         exo.playWhenReady = true
     }
@@ -84,6 +102,8 @@ class ExoLivePlayer(context: Context) : LivePlayer {
     override fun stop() {
         exo.stop()
         exo.clearMediaItems()
+        current = null
+        fallbacks.clear()
         firstFrameRendered = false
         error = null
         _state.update { it.copy(sourceId = null, videoHeight = null) }

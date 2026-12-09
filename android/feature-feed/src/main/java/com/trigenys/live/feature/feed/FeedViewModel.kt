@@ -139,7 +139,7 @@ class FeedViewModel(
             }
             !r.online -> Unit // le tampon continue ; la reprise se fait au retour du réseau
             channel.id != lastPlayedId -> {
-                player.play(LiveSource(channel.id, channel.primaryStream.url))
+                player.play(LiveSource(channel.id, channel.primaryStream.url, channel.streams.drop(1).map { it.url }))
                 lastPlayedId = channel.id
             }
             else -> player.resume()
