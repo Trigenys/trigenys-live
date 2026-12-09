@@ -1,6 +1,6 @@
 ---
 import "../styles/global.css";
-import { GENRES, APK_URL, REPO_URL, CREDITS_URL } from "../data/site";
+import { GENRES, APK_URL, REPO_URL, CREDITS_URL, NET, levelOf } from "../data/site";
 
 const N = GENRES.length;
 const STEP = 9;
@@ -23,24 +23,29 @@ const dialLabels = GENRES.map((g, i) => {
   return { x, y, deg: i * STEP, name: g.name };
 });
 
-// Schéma simulé : débit qui varie, lecture classique (blocages) et lecture élastique (sans trou)
+// Démo simulée : débit normalisé tous les 20 px ; les deux lectures en découlent (mêmes seuils que le script)
 let seed = 7;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-const bwPts: [number, number][] = [];
+const bw: number[] = [];
 for (let x = 0; x <= 800; x += 20) {
   const dip = Math.exp(-Math.pow((x - 330) / 70, 2)) * 0.8 + Math.exp(-Math.pow((x - 600) / 55, 2)) * 0.65;
-  const v = 0.82 - dip + (rnd() - 0.5) * 0.12;
-  bwPts.push([x, 150 - Math.max(0.06, Math.min(0.95, v)) * 120]);
+  bw.push(+Math.max(0.06, Math.min(0.95, 0.82 - dip + (rnd() - 0.5) * 0.12)).toFixed(3));
 }
-const bwLine = bwPts.map(([x, y]) => `${x},${y.toFixed(1)}`).join(" ");
+const bwLine = bw.map((v, i) => `${i * 20},${(150 - v * 120).toFixed(1)}`).join(" ");
 const bwArea = `0,150 ${bwLine} 800,150`;
-const classic = [
-  { x: 0, w: 280, ok: true },
-  { x: 280, w: 110, ok: false },
-  { x: 390, w: 170, ok: true },
-  { x: 560, w: 90, ok: false },
-  { x: 650, w: 150, ok: true },
-];
+// tronçons consécutifs de même état, pour les deux pistes sous la courbe
+const runs = (f: (v: number) => number) => {
+  const out: { x: number; w: number; k: number }[] = [];
+  for (let i = 0; i < bw.length - 1; i++) {
+    const k = f((bw[i] + bw[i + 1]) / 2);
+    const last = out.at(-1);
+    if (last && last.k === k) last.w += 20;
+    else out.push({ x: i * 20, w: 20, k });
+  }
+  return out;
+};
+const classic = runs((v) => (v < NET.stall ? 1 : 0));
+const elastic = runs(levelOf);
 ---
 <!doctype html>
 <html lang="fr">
@@ -123,35 +128,62 @@ const classic = [
       </section>
 
       <section class="net" id="reseau">
-        <div class="wrap net-grid">
-          <div class="reveal">
+        <div class="wrap">
+          <div class="net-head reveal">
             <h2 class="lede">Un direct qui <em>plie</em> sans casser.</h2>
-            <ul class="facts">
-              <li><strong>La qualité s'ajuste en cours de route</strong><span>Quand le débit baisse, l'image descend d'un cran au lieu de se figer.</span></li>
-              <li><strong>Un segment faible se remplace</strong><span>Si un morceau arrive trop mal, il est remplacé au lieu d'être subi.</span></li>
-              <li><strong>Un mode économie de données</strong><span>Pour les forfaits serrés et les réseaux capricieux.</span></li>
-            </ul>
+            <p class="sub">Le même match, le même réseau qui flanche. À gauche une lecture classique, à droite Prisme. Prenez le curseur et coupez le débit vous-même.</p>
+          </div>
+          <div class="duel" data-bw={JSON.stringify(bw)}>
+            <figure class="set classic">
+              <div class="tube">
+                <canvas width="480" height="270"></canvas>
+                <span class="spin" aria-hidden="true"></span>
+                <span class="badge">Chargement…</span>
+              </div>
+              <figcaption><b>Lecture classique</b><span class="state"><i></i><em>En direct</em></span></figcaption>
+            </figure>
+            <figure class="set prisme">
+              <div class="tube">
+                <canvas width="480" height="270"></canvas>
+                <span class="badge q">1080p</span>
+              </div>
+              <figcaption><b>Prisme</b><span class="state"><i></i><em>En direct</em></span></figcaption>
+            </figure>
           </div>
           <figure class="chart" aria-labelledby="chart-cap">
-            <svg viewBox="0 0 800 340" role="img" aria-label="Schéma comparant une lecture classique, qui s'interrompt quand le débit chute, et une lecture élastique, qui continue.">
-              <text class="lane" x="0" y="14">Débit du réseau</text>
-              <g class="reveal-mask">
-                <polygon class="bw" points={bwArea} style="stroke:none" />
-                <polyline class="bw" points={bwLine} style="fill:none" />
-              </g>
-              <text class="lane" x="0" y="196">Lecture classique</text>
-              <g class="reveal-mask d2">
-                {classic.map((s) => (
-                  <rect class={s.ok ? "seg-classic" : "seg-stall"} x={s.x + 2} y="206" width={s.w - 4} height="30" rx="4" />
-                ))}
-              </g>
-              <text class="lane" x="0" y="278">Lecture élastique</text>
-              <g class="reveal-mask d3">
-                <rect class="seg-ok" x="2" y="288" width="796" height="30" rx="4" />
-              </g>
-            </svg>
-            <figcaption id="chart-cap">Schéma simulé pour illustrer le principe, non mesuré.</figcaption>
+            <div class="scrub">
+              <svg viewBox="0 0 800 252" aria-hidden="true">
+                <text class="lane" x="0" y="14">Débit du réseau</text>
+                <g class="reveal-mask">
+                  <polygon class="bw" points={bwArea} style="stroke:none" />
+                  <polyline class="bw" points={bwLine} style="fill:none" />
+                </g>
+                <text class="lane" x="0" y="180">Classique</text>
+                <g class="reveal-mask d2">
+                  {classic.map((s) => (
+                    <rect class={s.k ? "seg-stall" : "seg-classic"} x={s.x + 1} y="188" width={s.w - 2} height="14" rx="3" />
+                  ))}
+                </g>
+                <text class="lane" x="0" y="228">Prisme</text>
+                <g class="reveal-mask d3">
+                  {elastic.map((s) => (
+                    <rect class={`seg-ok l${s.k}`} x={s.x + 1} y="236" width={s.w - 2} height="14" rx="3" />
+                  ))}
+                </g>
+                <g class="head">
+                  <line x1="0" x2="0" y1="22" y2="252" />
+                  <circle r="7" cx="0" cy="0" />
+                </g>
+              </svg>
+              <input type="range" min="0" max="800" step="1" value="0" aria-label="Moment de la démonstration : faites glisser pour faire varier le débit" />
+            </div>
+            <figcaption id="chart-cap">Démonstration simulée pour illustrer le principe, non mesurée.</figcaption>
           </figure>
+          <ul class="facts reveal">
+            <li><strong>La qualité s'ajuste en cours de route</strong><span>Quand le débit baisse, l'image descend d'un cran au lieu de se figer.</span></li>
+            <li><strong>Un segment faible se remplace</strong><span>Si un morceau arrive trop mal, il est remplacé au lieu d'être subi.</span></li>
+            <li><strong>Un mode économie de données</strong><span>Pour les forfaits serrés et les réseaux capricieux.</span></li>
+          </ul>
         </div>
       </section>
 
@@ -258,6 +290,7 @@ const classic = [
       import "../scripts/embers.ts";
       import "../scripts/hero.ts";
       import "../scripts/swipe.ts";
+      import "../scripts/net.ts";
       import "../scripts/nav.ts";
     </script>
   </body>

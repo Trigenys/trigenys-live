@@ -148,3 +148,11 @@
 - hero.ts : neige à ~7 i/s (140 ms au lieu de 80), barre de roulement 2,5× plus lente, grain mêlé à l'image précédente (coule au lieu de clignoter).
 - global.css : noms verticaux plus fins et espacés (500, 0.26em, 0.68rem, ombre portée, nowrap) ; numéros en orange, chiffres tabulaires ; titre ouvert en 720 / -0.025em avec ombre.
 - Build OK. À valider dans le navigateur (rechargement forcé), puis commiter global.css + smoke.ts + embers.ts + hero.ts.
+
+## 2026-12-09 20:10 — Section réseau refaite en démo interactive (non commité)
+- Hero validé par l'utilisateur et commité (fff2cc1).
+- Section #reseau : deux télés (lecture classique / Prisme) alimentées par le clip sport ; la courbe de débit simulée a une tête de lecture qui avance seule (16 s) ou qu'on fait glisser (input range transparent, clavier OK).
+- Sous le seuil (NET.stall dans data/site.ts), le classique se fige (« Figé », spinner) puis affiche son retard sur le direct ; Prisme descend de palier (1080p/480p/240p : rendu flou à basse résolution) et reste en direct. Les pistes sous la courbe sont calculées depuis la même courbe et les mêmes seuils.
+- Pas de clip en 2g/3g, en économie de données ou en mouvement réduit (image fixe) ; boucle de rendu seulement quand la section est visible.
+- Piège : .screen existe déjà (téléphones, avec encoche) → classe .tube pour les télés.
+- Build OK, aucune erreur JS, vérifié en 1440 et 390 px. À valider, puis commiter site.ts + index.astro + global.css + net.ts.
