@@ -81,7 +81,8 @@ internal fun FeedSkeleton(modifier: Modifier = Modifier) {
 @Composable
 internal fun LoadingState(modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier.padding(32.dp).testTag("feed-loading").semantics { liveRegion = LiveRegionMode.Polite },
+        // Padding réduit : doit tenir dans le lecteur 16:9 du portrait.
+        modifier = modifier.padding(16.dp).testTag("feed-loading").semantics { liveRegion = LiveRegionMode.Polite },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

@@ -288,6 +288,11 @@
 - Correctif (branche fix/lecteur-video-entiere) : le Direct affiche la vidéo entière (Fit), comme TikTok pour les vidéos horizontales ; plein écran (bouton ou rotation si rotation auto active) pour la voir en grand.
 - Vérifié : tests + Roborazzi feature-feed, assemble app. Prochaine étape : PR, fusion, release 0.2.1.
 
+## 2026-12-10 17:52 — Direct vertical : lecteur en haut, chaînes en dessous
+
+- PR #17 (vidéo entière, Fit) fusionnée dans main ; release 0.2.1 PAS encore faite (Release Please doit avoir ouvert la PR de release).
+- L'utilisateur a validé la maquette (artefact « Prisme — Direct en vertical », version de droite) : en portrait, lecteur 16:9 en haut pleine largeur, nom de la chaîne, puis liste des autres chaînes à toucher ; plein écran par rotation ou bouton.
+- Branche feat/direct-vertical-lecteur-haut. Prochaine étape : implémenter dans feature-feed (FeedScreen), tests + Roborazzi, PR, montrer, puis fusion + release sur accord.
 ## 2026-12-10 19:31 — Landing institutionnelle et partenariats (PR feat/landing-institutionnelle)
 
 - Worktree séparé `../trigenys-live-inst`, branche `feat/landing-institutionnelle` depuis main (pour ne pas toucher aux fichiers non suivis de l'autre session).
