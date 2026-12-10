@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.1](https://github.com/Trigenys/trigenys-live/compare/v0.1.0...v0.1.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **android:** onboarding plus vivant et nouvelles images de genres ([a51354a](https://github.com/Trigenys/trigenys-live/commit/a51354a0dde41ea1e1efb360358ee22b1b93e067))
+* onboarding animé, images de genres et vidéos du site ([deb0bc7](https://github.com/Trigenys/trigenys-live/commit/deb0bc78c372aa9ef23f346522d0c9d3f1fb6689))
+* **web:** le QR code et les boutons téléchargent directement l'APK ([2c1032c](https://github.com/Trigenys/trigenys-live/commit/2c1032ca0b51b968fb5fe245727b5fe15396358f))
+* **web:** le QR code et les boutons téléchargent directement l'APK ([f582c13](https://github.com/Trigenys/trigenys-live/commit/f582c13c13a7ea5c19768eac8b17a14d470ba8fa))
+* **web:** vidéos lisibles malgré l'absence de requêtes Range sur Pages ([11367c9](https://github.com/Trigenys/trigenys-live/commit/11367c9ea66b8b453e2b09cb84d543d77268c913))
+
 ## 0.1.0 (2026-12-10)
 
 
