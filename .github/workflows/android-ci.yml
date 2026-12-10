@@ -1,0 +1,73 @@
+name: Android CI
+
+# Change-scoped : ne tourne que si l'app Android ou ce workflow change.
+on:
+  pull_request:
+    paths:
+      - "android/**"
+      - ".github/workflows/android-ci.yml"
+      - ".github/ci/**"
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - ".github/workflows/android-ci.yml"
+      - ".github/ci/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: android
+    env:
+      # Maven Central répond 429 aux runners partagés : miroir Google pour Gradle et Robolectric.
+      GRADLE_CI_ARGS: >-
+        --no-daemon
+        --init-script ../.github/ci/maven-central-mirror.init.gradle
+        -ProbolectricRepoUrl=https://maven-central.storage-download.googleapis.com/maven2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      # Jars Android de Robolectric (~100 Mo par niveau d'API), téléchargés dans ~/.m2.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('android/gradle/libs.versions.toml') }}
+
+      - name: Tests unitaires et captures d'écran
+        run: ./gradlew $GRADLE_CI_ARGS testDebugUnitTest verifyRoborazziDebug
+
+      - name: Lint
+        run: ./gradlew $GRADLE_CI_ARGS lintDebug
+
+      - name: Build debug
+        run: ./gradlew $GRADLE_CI_ARGS assembleDebug
+
+      - name: Rapports en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-reports
+          path: |
+            android/**/build/reports/
+            android/**/build/outputs/roborazzi/
+          retention-days: 7

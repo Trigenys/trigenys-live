@@ -18,3 +18,10 @@ android/local.properties
 
 .DS_Store
 .idea/
+
+# Candidats générés par tools/catalogue-import (fichiers de travail, non publiés)
+catalogue/candidates/
+
+# Journaux de crash JVM (manque de RAM pendant un build Gradle)
+hs_err_pid*.log
+replay_pid*.log

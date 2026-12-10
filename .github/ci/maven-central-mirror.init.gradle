@@ -1,0 +1,21 @@
+// CI uniquement (gradle --init-script). Maven Central répond 429 aux runners GitHub partagés :
+// le miroir Google de Maven Central est interrogé en premier, les dépôts du projet restent en repli.
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+def addMirror = { repos ->
+    repos.maven {
+        name = 'MavenCentralMirror'
+        url = mirror
+        // Les artefacts Google (AGP, AndroidX) ne sont pas sur Maven Central.
+        content {
+            excludeGroupByRegex 'androidx\\..*'
+            excludeGroupByRegex 'com\\.android(\\..*)?'
+            excludeGroupByRegex 'com\\.google\\.android\\..*'
+        }
+    }
+}
+
+beforeSettings { settings ->
+    addMirror(settings.pluginManagement.repositories)
+    addMirror(settings.dependencyResolutionManagement.repositories)
+}

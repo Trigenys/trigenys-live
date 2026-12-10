@@ -10,6 +10,9 @@ enum class Genre(val id: String, val label: String, val description: String) {
     ENFANTS("enfants", "Enfants", "Dessins animés et programmes jeunesse."),
     DOCS("docs", "Docs", "Nature, histoire, science, voyages."),
     RELIGION("religion", "Religion", "Cultes, prêches et chants."),
+    GENERALISTE("generaliste", "Généraliste", "Les grandes chaînes : un peu de tout, toute la journée."),
+    DIVERTISSEMENT("divertissement", "Divertissement", "Jeux, humour, talk-shows, téléréalité."),
+    ANIMES("animes", "Animés", "Anime japonais : séries, films, shōnen et classiques."),
     ;
 
     companion object {

@@ -80,7 +80,10 @@
               "musique",
               "enfants",
               "docs",
-              "religion"
+              "religion",
+              "generaliste",
+              "divertissement",
+              "animes"
             ]
           },
           "minItems": 1

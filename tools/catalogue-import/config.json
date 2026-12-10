@@ -1,0 +1,76 @@
+{
+  "sources": [
+    {
+      "id": "dearbulut-online",
+      "format": "m3u",
+      "url": "https://dearbulut.github.io/iptv/playlists/online.m3u",
+      "label": "dearbulut/iptv online.m3u (flux vérifiés chaque nuit, Unlicense)"
+    }
+  ],
+  "outputDir": "../../catalogue/candidates",
+  "schema": "../../android/data/schema/channels.schema.json",
+  "publishedCatalogue": "../../android/data/src/main/assets/catalogue/channels.json",
+  "mappings": {
+    "countries": { "UK": "GB" },
+    "languages": {
+      "fra": "fr", "fre": "fr", "eng": "en", "spa": "es", "por": "pt", "ara": "ar",
+      "hau": "ha", "ful": "ff", "fuf": "ff", "fub": "ff", "dua": "du", "ewo": "ew",
+      "wes": "pg", "pcm": "pg", "deu": "de", "ger": "de", "ita": "it", "zho": "zh",
+      "chi": "zh", "cmn": "zh", "yue": "zh", "jpn": "ja", "kor": "ko", "tur": "tr",
+      "hin": "hi", "rus": "ru", "lin": "ln", "swa": "sw", "wol": "wo", "yor": "yo",
+      "ibo": "ig"
+    },
+    "genres": {
+      "News": "info", "Weather": "info", "Business": "info", "Legislative": "info",
+      "Sports": "sport", "Outdoor": "sport",
+      "Movies": "films", "Classic": "films",
+      "Series": "series",
+      "Music": "musique",
+      "Kids": "enfants", "Animation": "enfants", "Family": "enfants",
+      "Documentary": "docs", "Science": "docs", "Travel": "docs", "Culture": "docs",
+      "Education": "docs",
+      "Religious": "religion",
+      "General": "generaliste", "Public": "generaliste",
+      "Entertainment": "divertissement", "Comedy": "divertissement",
+      "Lifestyle": "divertissement", "Cooking": "divertissement"
+    }
+  },
+  "selections": {
+    "cameroun": {
+      "description": "chaînes enregistrées au Cameroun",
+      "countries": ["CM"]
+    },
+    "afrique-centrale": {
+      "description": "RD Congo, Congo, Gabon, Tchad, Centrafrique, Guinée équatoriale",
+      "countries": ["CD", "CG", "GA", "TD", "CF", "GQ"]
+    },
+    "afrique-ouest-francophone": {
+      "description": "Côte d'Ivoire, Sénégal, Bénin, Togo, Burkina Faso, Mali, Niger, Guinée",
+      "countries": ["CI", "SN", "BJ", "TG", "BF", "ML", "NE", "GN"]
+    },
+    "nigeria-ghana": {
+      "description": "Nigeria et Ghana (Nollywood, anglophone)",
+      "countries": ["NG", "GH"]
+    },
+    "france": { "description": "chaînes françaises", "countries": ["FR"] },
+    "etats-unis": { "description": "chaînes américaines", "countries": ["US"] },
+    "royaume-uni": { "description": "chaînes britanniques", "countries": ["GB"] },
+    "chine": { "description": "chaînes chinoises", "countries": ["CN", "HK", "TW"] },
+    "japon": { "description": "chaînes japonaises", "countries": ["JP"] },
+    "telenovelas": {
+      "description": "télénovelas, tous pays, repérées par le nom",
+      "nameMatches": "novela",
+      "genres": ["series"]
+    },
+    "dramas": {
+      "description": "dramas (coréens, turcs, arabes, britanniques…), repérés par le nom",
+      "nameMatches": "drama|dizi",
+      "genres": ["series"]
+    },
+    "animes": {
+      "description": "anime japonais (Crunchyroll, Animax, chaînes « Anime »…), repérés par le nom",
+      "nameMatches": "\\banim[eé]s?\\b|animax|aniplus|crunchyroll|hidive|toonami|otaku|\\bmangas?\\b",
+      "genres": ["animes"]
+    }
+  }
+}
