@@ -197,3 +197,7 @@
 - Section `.close` : fond transparent (fumée visible) + dégradé, scène `.crt-stage` (perspective), sol + affiches de genres en profondeur (parallaxe au scroll via `--p`), télé épaisse (4 faces + plaque arrière), orbite souris et entrée en rotateX (`crt.ts`, rAF borné par IntersectionObserver).
 - Mobile : épaisseur réduite, sol et affiches 4+ masqués, QR masqué. Build OK, 0 erreur page, QR décodé = APK_URL.
 - Non commité : en attente de validation utilisateur (interface 3D, rail horizontal, télé + QR).
+
+## 2026-12-10 06:03 — APK : release signée, workflow, mise à jour dans Réglages (EN COURS)
+- Branche `feat/android-release-update` (depuis feat/landing-genre-montages, site déjà commité 7671bc5). Fait : signingConfig release par variables PRISME_*, R8, versions via -PappVersionName/-PappVersionCode, module `update/` (manifeste latest.json, téléchargement + SHA-256, FileProvider), section Mise à jour dans Réglages, `.github/workflows/release.yml` (Release Please AppFactory + job android local, contournement documenté), tests UpdateTest.
+- Reste : build release avec clé jetable + apksigner verify, docs/android-release.md, vérifier lint/verifyRoborazzi, commit. Secrets à créer par l’utilisateur : PRISME_KEYSTORE_B64, PRISME_KEYSTORE_PASSWORD, PRISME_KEY_ALIAS, PRISME_KEY_PASSWORD. Dépôt futur privé : héberger latest.json + APK publiquement (updateManifestUrl).

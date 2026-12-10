@@ -9,6 +9,9 @@ import com.trigenys.live.data.prefs.DataStorePreferencesRepository
 import com.trigenys.live.data.prefs.PreferencesRepository
 import com.trigenys.live.player.ExoLivePlayer
 import com.trigenys.live.player.LivePlayer
+import com.trigenys.live.update.HttpUpdateSource
+import com.trigenys.live.update.UpdateSource
+import java.io.File
 
 /** Injection manuelle : une seule instance de chaque dépendance pour tout le processus. */
 class AppContainer(context: Context) {
@@ -17,6 +20,8 @@ class AppContainer(context: Context) {
     val preferences: PreferencesRepository by lazy { DataStorePreferencesRepository.create(appContext) }
     val catalogue: CatalogueRepository by lazy { AssetCatalogueRepository(appContext) }
     val connectivity: ConnectivityMonitor by lazy { AndroidConnectivityMonitor(appContext) }
+
+    val updates: UpdateSource by lazy { HttpUpdateSource(BuildConfig.UPDATE_MANIFEST_URL, File(appContext.cacheDir, "updates")) }
 
     /** Le lecteur appartient au fil (créé et libéré avec lui), d'où une fabrique plutôt qu'une instance. */
     fun newPlayer(): LivePlayer = ExoLivePlayer(appContext)

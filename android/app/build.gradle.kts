@@ -12,12 +12,44 @@ android {
         applicationId = "com.trigenys.live"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        // Le workflow de release injecte la version du tag ; en local on garde 0.1.0.
+        versionCode = (findProperty("appVersionCode") as String?)?.toInt() ?: 1
+        versionName = (findProperty("appVersionName") as String?) ?: "0.1.0"
+        // Source des mises à jour : publiée par le workflow de release. Si le dépôt devient privé,
+        // la pointer vers un hébergement public (voir docs/android-release.md).
+        buildConfigField(
+            "String",
+            "UPDATE_MANIFEST_URL",
+            "\"${findProperty("updateManifestUrl") ?: "https://github.com/Trigenys/trigenys-live/releases/latest/download/latest.json"}\"",
+        )
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    // Clé de release lue dans l'environnement (jamais dans le dépôt) ; absente, la release reste non signée.
+    signingConfigs {
+        System.getenv("PRISME_KEYSTORE_FILE")?.let { store ->
+            create("release") {
+                storeFile = file(store)
+                storePassword = System.getenv("PRISME_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("PRISME_KEY_ALIAS")
+                keyPassword = System.getenv("PRISME_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("release")
+        }
+    }
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
