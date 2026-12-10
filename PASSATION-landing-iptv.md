@@ -238,3 +238,7 @@
 - Release Please avait proposé 1.0.0 ; relancé avec release_as=0.1.0, PR #8 fusionnée, tag v0.1.0.
 - Vérifié : latest.json servi par le miroir VPS et par GitHub, SHA-256 de l APK du miroir conforme, certificat fa47de7d…7103.
 - Non testé : installation et mise à jour sur un appareil réel. Entrée non commitée (push direct sur main refusé).
+
+## 2026-12-10 12:24 — README produit
+- README réécrit sur le modèle de trigenys-commerce-factory (hero, parcours, architecture, maturité, démarrage, feuille de route). Branche docs/readme, PR puis fusion dans main.
+- À faire : mettre à jour docs/project/ROADMAP.md (WP-04 à WP-06 encore PLANNED alors que l app existe).
