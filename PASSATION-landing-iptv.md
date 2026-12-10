@@ -228,3 +228,7 @@
 ## 2026-12-10 07:38 — Empreinte du certificat consignée
 - SHA-256 FA:47:DE:…:71:03 dans docs/android-release.md ; le workflow vérifie cette empreinte (apksigner) avant publication.
 - En attente : accord pour pousser feat/landing-genre-montages et feat/android-release-update + 2 PR empilées (montages → feat/film-demo-landing, APK → montages). Puis fusion dans main dans l ordre (#4, #5, …) et Release release_as=0.1.0.
+
+## 2026-12-10 09:54 — Branches poussées, PR ouvertes
+- #6 feat/landing-genre-montages → feat/film-demo-landing ; #7 feat/android-release-update → feat/landing-genre-montages.
+- Suite (utilisateur) : fusion dans l ordre #4 → #5 → #6 → #7, puis workflow Release avec release_as=0.1.0, puis vérifier curl https://sync.flux.trigenys.com/releases/prisme/latest.json.
