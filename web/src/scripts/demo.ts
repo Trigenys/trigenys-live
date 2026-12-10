@@ -1,5 +1,6 @@
 // Interface : le scroll vertical fait glisser les téléphones vers la gauche, amène la démo, puis fait avancer le film.
 // Même requête média que le CSS ; ailleurs (mobile, animations réduites) la démo garde ses contrôles.
+import { loadVideo } from "./media";
 const wrap = document.querySelector<HTMLElement>("[data-demo]");
 if (wrap && matchMedia("(min-width: 761px) and (prefers-reduced-motion: no-preference)").matches) {
   const pin = wrap.querySelector<HTMLElement>(".demo-pin")!;
@@ -39,7 +40,7 @@ if (wrap && matchMedia("(min-width: 761px) and (prefers-reduced-motion: no-prefe
   // la vidéo (≈ 400 Ko) ne se charge qu'à l'approche de la section
   new IntersectionObserver(([en]) => {
     on = en.isIntersecting;
-    if (on && !loaded) { loaded = true; v.preload = "auto"; v.load(); }
+    if (on && !loaded) { loaded = true; v.preload = "auto"; loadVideo(v, v.getAttribute("src")!); }
     if (on && !raf) raf = requestAnimationFrame(tick);
   }, { rootMargin: "100% 0px" }).observe(wrap);
 
@@ -49,4 +50,11 @@ if (wrap && matchMedia("(min-width: 761px) and (prefers-reduced-motion: no-prefe
       scrollTo({ top: scrollY + wrap.getBoundingClientRect().top + P * range() + 2, behavior: "smooth" });
     }),
   );
+}
+else if (wrap) {
+  // mobile / animations réduites : contrôles natifs, mais source en blob pour que la lecture marche sur Safari
+  const v = wrap.querySelector<HTMLVideoElement>("video")!;
+  new IntersectionObserver(([en], io) => {
+    if (en.isIntersecting) { io.disconnect(); loadVideo(v, v.getAttribute("src")!); }
+  }, { rootMargin: "100% 0px" }).observe(wrap);
 }
