@@ -4,7 +4,7 @@
 1. Commits conventionnels sur `main` → Release Please (réutilisable AppFactory `reusable-release.yml`) ouvre la PR de version.
 2. Fusion de la PR → tag `vX.Y.Z` + GitHub Release.
 3. Le job `android` de `.github/workflows/release.yml` construit l'APK **signé** du SHA exact du tag (R8 activé), vérifie la signature avec `apksigner`, puis joint à la release :
-   `Prisme-vX.Y.Z.apk`, `Prisme-vX.Y.Z.apk.sha256`, `latest.json`.
+   `Prisme-vX.Y.Z.apk`, `Prisme-vX.Y.Z.apk.sha256`, `latest.json`, et `Prisme.apk` (copie à nom stable : lien direct du site et du QR code, `releases/latest/download/Prisme.apk`).
 4. L'appli lit `latest.json` (Réglages → Mise à jour) sur le premier miroir qui répond, télécharge l'APK (avec repli sur les autres miroirs), vérifie le SHA-256, puis l'installe **par-dessus** l'ancienne version par une session `PackageInstaller` (données conservées). Android 12+ : confirmation système à la première mise à jour intégrée, silencieuse ensuite (Prisme devient l'installeur). La signature doit être identique : d'où la clé stable ci-dessous.
 
 `versionCode = major*10000 + minor*100 + patch` (calculé par le workflow) ; en local : 0.1.0 / 1.

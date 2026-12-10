@@ -1,5 +1,5 @@
 // Réglages de la landing : un seul endroit à modifier avant la mise en ligne.
-export const APK_URL = "https://github.com/Trigenys/trigenys-live/releases/latest";
+export const APK_URL = "https://github.com/Trigenys/trigenys-live/releases/latest/download/Prisme.apk";
 export const REPO_URL = "https://github.com/Trigenys/trigenys-live";
 export const CREDITS_URL =
   "https://github.com/Trigenys/trigenys-live/blob/main/design/genre-images/PROMPTS.md";

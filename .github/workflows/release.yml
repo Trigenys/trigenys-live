@@ -96,6 +96,8 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/out/$APK"
           (cd "$RUNNER_TEMP/out" && sha256sum "$APK" > "$APK.sha256")
           SHA="$(cut -d' ' -f1 "$RUNNER_TEMP/out/$APK.sha256")"
+          # Nom stable pour le lien direct du site : releases/latest/download/Prisme.apk.
+          cp "$RUNNER_TEMP/out/$APK" "$RUNNER_TEMP/out/Prisme.apk"
           jq -n --arg n "$VERSION" --argjson c "$CODE" \
             --arg u "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${APK}" --arg s "$SHA" \
             '{versionName:$n, versionCode:$c, apkUrl:$u, sha256:$s, notes:("Prisme " + $n)}' > "$RUNNER_TEMP/out/latest.json"
