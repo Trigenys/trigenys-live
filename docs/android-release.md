@@ -19,6 +19,10 @@ powershell -ExecutionPolicy Bypass -File tools\android\new-release-key.ps1
 Crée `%USERPROFILE%\.keystores\prisme-release.jks` (mot de passe aléatoire affiché une seule fois),
 pose les 4 secrets ci-dessous par `gh` et affiche l'empreinte SHA-256 du certificat. Relancé, il ne
 régénère jamais une clé existante : il redemande le mot de passe et repose les secrets.
+Certificat de la clé `prisme` (`%USERPROFILE%\.keystores\prisme-release.jks`), SHA-256 :
+`FA:47:DE:7D:3D:90:87:D4:40:66:AC:65:16:21:20:EB:C8:AE:C6:7A:45:A9:85:FC:4E:5D:BA:06:19:EC:71:03`
+Le workflow refuse de publier un APK signé par un autre certificat.
+
 Secrets du dépôt : `PRISME_KEYSTORE_B64`, `PRISME_KEYSTORE_PASSWORD`, `PRISME_KEY_ALIAS`, `PRISME_KEY_PASSWORD`.
 **Sauvegarder `prisme-release.jks` hors dépôt (gestionnaire de mots de passe)** : perdue, plus aucune mise à jour n'est possible, il faut désinstaller. Ne jamais la committer. Sans ces secrets, le job échoue volontairement (pas de release non signée).
 

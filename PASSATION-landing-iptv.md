@@ -224,3 +224,7 @@
 ## 2026-12-10 06:49 — Secrets de signature posés
 - L utilisateur a lancé new-release-key.ps1 : PRISME_KEYSTORE_B64 / _PASSWORD / PRISME_KEY_ALIAS / PRISME_KEY_PASSWORD posés (8 secrets/variables release + miroir en place).
 - Prochaine étape : push de feat/android-release-update + PR vers main (accord demandé), puis workflow Release avec release_as=0.1.0 et vérification du miroir (curl sync.flux.trigenys.com/releases/prisme/latest.json). Empreinte du certificat à consigner dans docs/android-release.md quand l utilisateur la fournit.
+
+## 2026-12-10 07:38 — Empreinte du certificat consignée
+- SHA-256 FA:47:DE:…:71:03 dans docs/android-release.md ; le workflow vérifie cette empreinte (apksigner) avant publication.
+- En attente : accord pour pousser feat/landing-genre-montages et feat/android-release-update + 2 PR empilées (montages → feat/film-demo-landing, APK → montages). Puis fusion dans main dans l ordre (#4, #5, …) et Release release_as=0.1.0.

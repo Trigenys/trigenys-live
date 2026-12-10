@@ -87,7 +87,10 @@ jobs:
       - name: Vérifier la signature et préparer les fichiers
         run: |
           APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
-          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk
+          # Empreinte de la clé de release (docs/android-release.md) : une autre clé casserait les mises à jour.
+          EXPECTED="fa47de7d3d9087d44066ac65162120ebc8aec67a45a985fc4e5dba0619ec7103"
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk | tee "$RUNNER_TEMP/certs.txt"
+          grep -q "certificate SHA-256 digest: $EXPECTED" "$RUNNER_TEMP/certs.txt" || { echo "APK signé par un certificat inattendu." >&2; exit 1; }
           mkdir -p "$RUNNER_TEMP/out"
           APK="Prisme-v${VERSION}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/out/$APK"
