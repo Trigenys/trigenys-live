@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.0](https://github.com/Trigenys/trigenys-live/compare/v0.1.1...v0.2.0) (2026-12-10)
+
+
+### Features
+
+* **android:** barre de navigation en bas (Direct, Chaînes, Réglages) ([e8dc8e6](https://github.com/Trigenys/trigenys-live/commit/e8dc8e605b8a96ab9f271d56db312a2180d71e96))
+* **android:** barre de navigation en bas et plein écran à la rotation ([45c3707](https://github.com/Trigenys/trigenys-live/commit/45c37071bcca35b6a80fb7834d4df4fd86c73383))
+* **android:** le Direct passe en plein écran quand on tourne le téléphone ([85fd7a2](https://github.com/Trigenys/trigenys-live/commit/85fd7a2de7f2978a84da4083c92bb2801f60aa46))
+
 ## [0.1.1](https://github.com/Trigenys/trigenys-live/compare/v0.1.0...v0.1.1) (2026-12-10)
 
 
