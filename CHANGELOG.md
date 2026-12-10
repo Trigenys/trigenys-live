@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.3.0](https://github.com/Trigenys/trigenys-live/compare/v0.2.0...v0.3.0) (2026-12-10)
+
+
+### Features
+
+* **android:** Direct vertical, lecteur en haut et chaînes en dessous ([5b2164c](https://github.com/Trigenys/trigenys-live/commit/5b2164cfb27dc7571ce335ea8a75c67bbd2a7b76))
+* **android:** en portrait, lecteur 16:9 en haut et chaînes en dessous ([eb7abf2](https://github.com/Trigenys/trigenys-live/commit/eb7abf28186216f5e1058ff69c70529b92ac574a))
+* **web:** finitions visuelles des pages partenaires, légales et du pied de page ([70e2cbd](https://github.com/Trigenys/trigenys-live/commit/70e2cbd29d67ec6dbafb90e6d134dc96dffc544e))
+* **web:** finitions visuelles des pages partenaires, légales et du pied de page ([3ad233e](https://github.com/Trigenys/trigenys-live/commit/3ad233e1e19671ae575d48bb6216e6691dd2ca5c))
+* **web:** pages partenaires et informations légales FR/EN, SEO et pied de page éditeur ([2b79c92](https://github.com/Trigenys/trigenys-live/commit/2b79c927bf679bf1c58d641413c6c5c6db7cb560))
+* **web:** pages partenaires et informations légales FR/EN, SEO et pied de page éditeur ([8d4a77c](https://github.com/Trigenys/trigenys-live/commit/8d4a77c91928d036d1aa47d34b34c8d4f02a922d))
+
+
+### Bug Fixes
+
+* **android:** le Direct affiche la vidéo entière au lieu de la rogner ([4aec85a](https://github.com/Trigenys/trigenys-live/commit/4aec85a173533996990eae4969533c2b35e864af))
+* **android:** vidéo entière dans le Direct ([cdd38ff](https://github.com/Trigenys/trigenys-live/commit/cdd38ff3aa2ac2af359d56011404381492f15b60))
+
 ## [0.2.0](https://github.com/Trigenys/trigenys-live/compare/v0.1.1...v0.2.0) (2026-12-10)
 
 
