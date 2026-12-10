@@ -242,3 +242,8 @@
 ## 2026-12-10 12:24 — README produit
 - README réécrit sur le modèle de trigenys-commerce-factory (hero, parcours, architecture, maturité, démarrage, feuille de route). Branche docs/readme, PR puis fusion dans main.
 - À faire : mettre à jour docs/project/ROADMAP.md (WP-04 à WP-06 encore PLANNED alors que l app existe).
+
+## 2026-12-10 12:33 — Landing déployée (Cloudflare Pages)
+- PR #10 : .appfactory/pages.json + workflow appfactory-infrastructure.yml (OIDC, chemin canonique AppFactory). Provisionné : projet trigenys-live, https://trigenys-live.pages.dev (200, titre Prisme, vidéo OK).
+- En attente (utilisateur) : CNAME prisme.trigenys.com -> trigenys-live.pages.dev chez Spaceship (DNS externe, non géré par AppFactory). Le domaine est en statut initializing côté Pages.
+- Ensuite : vérifier https://prisme.trigenys.com ; envisager de pointer APK_URL du site vers le miroir.

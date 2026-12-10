@@ -64,7 +64,7 @@ Modules Android : `app`, `feature-onboarding`, `feature-feed`, `feature-channels
 | Release signée et mise à jour intégrée | Publié (`v0.1.0`), non testé sur appareil réel | [Release](docs/android-release.md) |
 | Algorithme de lecture v6 | Validé en simulation et sur banc, **pas encore dans l'app** | [Spécification](docs/algorithme/ALGORITHME_V6.md), [décisions](docs/algorithme/DECISIONS.md), [rd/](rd/README.md) |
 | Catalogue | Exemple embarqué ; import de chaînes candidates outillé | [catalogue-import](tools/catalogue-import/README.md) |
-| Site de présentation | Construit en CI, pas encore déployé | [web/](web/) |
+| Site de présentation | En ligne sur Cloudflare Pages via AppFactory : [trigenys-live.pages.dev](https://trigenys-live.pages.dev) ; domaine `prisme.trigenys.com` en attente du DNS | [web/](web/), [.appfactory/pages.json](.appfactory/pages.json) |
 | Mesures terrain, bêta, Play Store | Planifié | [Feuille de route](docs/project/ROADMAP.md) |
 
 Une release publiée n'est ni une acceptation produit, ni une preuve d'usage, ni un catalogue licencié.
