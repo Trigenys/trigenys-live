@@ -216,3 +216,7 @@
 ## 2026-12-10 06:41 — Miroir configuré dans le dépôt
 - Secret PRISME_MIRROR_SSH_KEY et variables PRISME_MIRROR_URL / _TARGET / _KNOWN_HOSTS posés sur Trigenys/trigenys-live ; clé locale supprimée (seule copie : le secret GitHub, la clé publique reste sur le VPS).
 - Reste : secrets de signature PRISME_KEYSTORE_B64 / _PASSWORD / PRISME_KEY_ALIAS / PRISME_KEY_PASSWORD, pousser feat/android-release-update (accord requis), première release release_as=0.1.0.
+
+## 2026-12-10 06:46 — Script de clé de signature
+- `tools/android/new-release-key.ps1` : crée la clé release hors dépôt (jamais régénérée si présente), pose les 4 secrets PRISME_KEYSTORE_* via `gh secret set -f` (fichier temporaire supprimé), affiche l empreinte SHA-256. Testé en local avec -NoUpload (clé jetable supprimée).
+- Reste : l utilisateur lance le script, sauvegarde mot de passe + .jks ; puis push de la branche (accord requis) et release_as=0.1.0.

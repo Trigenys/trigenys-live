@@ -14,9 +14,11 @@ Lancer le workflow « Release » à la main avec `release_as = 0.1.0`, puis fusi
 
 ## Clé de signature (à faire une fois, en local)
 ```
-keytool -genkeypair -v -keystore prisme-release.jks -alias prisme -keyalg RSA -keysize 4096 -validity 10000
-base64 -w0 prisme-release.jks   # valeur de PRISME_KEYSTORE_B64
+powershell -ExecutionPolicy Bypass -File tools\android\new-release-key.ps1
 ```
+Crée `%USERPROFILE%\.keystores\prisme-release.jks` (mot de passe aléatoire affiché une seule fois),
+pose les 4 secrets ci-dessous par `gh` et affiche l'empreinte SHA-256 du certificat. Relancé, il ne
+régénère jamais une clé existante : il redemande le mot de passe et repose les secrets.
 Secrets du dépôt : `PRISME_KEYSTORE_B64`, `PRISME_KEYSTORE_PASSWORD`, `PRISME_KEY_ALIAS`, `PRISME_KEY_PASSWORD`.
 **Sauvegarder `prisme-release.jks` hors dépôt (gestionnaire de mots de passe)** : perdue, plus aucune mise à jour n'est possible, il faut désinstaller. Ne jamais la committer. Sans ces secrets, le job échoue volontairement (pas de release non signée).
 
