@@ -1,0 +1,51 @@
+---
+import { PUBLISHER } from "../data/institutional";
+
+interface Props {
+  title: string;
+  description: string;
+  lang: "fr" | "en";
+  path: string;
+  // page équivalente dans l'autre langue, s'il y en a une
+  alt?: { lang: "fr" | "en"; path: string };
+}
+const { title, description, lang, path, alt } = Astro.props;
+const site = Astro.site!;
+const url = new URL(path, site).href;
+const image = new URL("/demo/demo-poster.webp", site).href;
+
+// Éditeur relié à la fiche canonique de www.trigenys.com (même @id)
+const jsonld = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": PUBLISHER.orgId, name: PUBLISHER.name, url: PUBLISHER.url, email: PUBLISHER.email },
+    {
+      "@type": "MobileApplication",
+      "@id": new URL("/#app", site).href,
+      name: "Prisme",
+      url: new URL("/", site).href,
+      operatingSystem: "Android 8+",
+      applicationCategory: "MultimediaApplication",
+      inLanguage: ["fr", "en"],
+      publisher: { "@id": PUBLISHER.orgId },
+    },
+    { "@type": "WebPage", "@id": url, url, name: title, description, inLanguage: lang, about: { "@id": new URL("/#app", site).href } },
+  ],
+};
+---
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={url} />
+{alt && <link rel="alternate" hreflang={lang} href={url} />}
+{alt && <link rel="alternate" hreflang={alt.lang} href={new URL(alt.path, site).href} />}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Prisme" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="960" />
+<meta property="og:image:height" content="540" />
+<meta property="og:locale" content={lang === "fr" ? "fr_FR" : "en_US"} />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json" set:html={JSON.stringify(jsonld)} />

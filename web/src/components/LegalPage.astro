@@ -1,0 +1,39 @@
+---
+import Layout from "../layouts/Institutional.astro";
+import { LEGAL, LEGAL_FIELDS, ROUTES, UI, UPDATED, type Lang } from "../data/institutional";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = LEGAL[lang];
+const other: Lang = lang === "fr" ? "en" : "fr";
+// identité légale officielle : seuls les champs renseignés s'affichent
+const identity = LEGAL_FIELDS.filter((f) => f.value).map((f) => [f[lang], f.value!] as [string, string]);
+const missing = LEGAL_FIELDS.filter((f) => !f.value).map((f) => f.fr);
+if (missing.length && lang === "fr") console.warn(`[mentions légales] à compléter dans src/data/institutional.ts : ${missing.join(", ")}`);
+const nav = c.sections.map((s) => [`#${s.id}`, s.h] as [string, string]);
+---
+<Layout lang={lang} title={c.title} description={c.description} path={ROUTES.legal[lang]} altPath={ROUTES.legal[other]} nav={[]}>
+  <section class="i-hero slim">
+    <div class="i-wrap">
+      <h1>{c.h1}</h1>
+      <p class="i-lead">{c.lead}</p>
+      <nav class="toc" aria-label={lang === "fr" ? "Sur cette page" : "On this page"}>
+        {nav.map(([h, l], i) => <a href={h}><b class="tnum">{String(i + 1).padStart(2, "0")}</b>{l}</a>)}
+      </nav>
+    </div>
+  </section>
+  <div class="i-wrap legal">
+    {c.sections.map((s, i) => (
+      <section id={s.id} class="legal-sec">
+        <h2><span class="tnum">{String(i + 1).padStart(2, "0")}</span>{s.h}</h2>
+        {i === 0 && identity.length > 0 && <dl>{identity.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+        {s.blocks.map((b) =>
+          "p" in b ? <p>{b.p}</p>
+          : "ul" in b ? <ul>{b.ul.map((x) => <li>{x}</li>)}</ul>
+          : <dl>{b.dl.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        )}
+      </section>
+    ))}
+    <p class="updated">{UI[lang].updated} {UPDATED[lang]}</p>
+  </div>
+</Layout>

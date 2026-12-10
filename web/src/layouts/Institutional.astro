@@ -1,0 +1,50 @@
+---
+import "../styles/global.css";
+import "../styles/institutional.css";
+import Seo from "../components/Seo.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import { UI, mailto, PARTNERS, type Lang } from "../data/institutional";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  path: string;
+  altPath: string;
+  nav: [string, string][];
+}
+const { lang, title, description, path, altPath, nav } = Astro.props;
+const other: Lang = lang === "fr" ? "en" : "fr";
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Seo title={title} description={description} lang={lang} path={path} alt={{ lang: other, path: altPath }} />
+    <meta name="theme-color" content="#0E0E10" />
+    <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E0E10'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23FF6A2B'/%3E%3C/svg%3E" />
+  </head>
+  <body class="inst">
+    <canvas class="embers" aria-hidden="true"></canvas>
+    <a class="skip" href="#contenu">{lang === "fr" ? "Aller au contenu" : "Skip to content"}</a>
+    <header class="top">
+      <a class="mark" href="/" aria-label={UI[lang].back}><i aria-hidden="true"></i>Prisme</a>
+      <nav aria-label="Sections">
+        {nav.map(([href, label]) => <a href={href}>{label}</a>)}
+      </nav>
+      <div class="top-end">
+        <a class="lang" href={altPath} hreflang={other} lang={other}>{other.toUpperCase()}<span class="sr"> — {UI[lang].switchLabel}</span></a>
+        <a class="btn" href={mailto(lang)}>{PARTNERS[lang].cta}</a>
+      </div>
+    </header>
+    <main id="contenu">
+      <slot />
+    </main>
+    <SiteFooter lang={lang} />
+    <script>
+      import "../scripts/embers.ts";
+    </script>
+  </body>
+</html>
