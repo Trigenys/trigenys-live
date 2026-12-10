@@ -156,3 +156,44 @@
 - Pas de clip en 2g/3g, en économie de données ou en mouvement réduit (image fixe) ; boucle de rendu seulement quand la section est visible.
 - Piège : .screen existe déjà (téléphones, avec encoche) → classe .tube pour les télés.
 - Build OK, aucune erreur JS, vérifié en 1440 et 390 px. À valider, puis commiter site.ts + index.astro + global.css + net.ts.
+
+## 2026-12-09 20:26 — section « Deux gestes » (#interface) reliée
+
+- Les deux téléphones sont reliés : un like envoie la carte en vol (fantôme WAAPI 650 ms) dans le fil du second téléphone, où elle est ajoutée en tête (« Ajouté à l'instant ») ; les points du fil se recalculent. Recommencer retire les ajouts.
+- Le fil démarre sur d'autres genres (GENRES 6–10) au lieu de dupliquer le paquet ; connecteur orange en pointillés animés entre les téléphones (masqué sous 760 px) ; grille resserrée (max 980 px) ; badge « Voir la démo » déplacé en bas à gauche.
+- Vérifié (build + Playwright 1440/390) : like → fil 4→5→6, points synchronisés, reset → 4, aucune erreur de page. Mouvement réduit : vol sauté.
+- Non commité, en attente de validation de l'utilisateur.
+
+## 2026-12-09 21:33 — Section « Deux gestes » en vraie 3D (non commité)
+- Scène : `.scene` (perspective 1000px) > `.gest-grid` (preserve-3d, orbite caméra `--tx/--ty` pilotée par la souris + entrée au scroll, rAF seulement si la section est visible).
+- Téléphones en diptyque (rotateY ±24°), dos à translateZ(-22px), reflet qui suit la souris (`--gx`), sol en grille orange, 7 affiches de genres floutées en profondeur (`DEPTH` dans index.astro).
+- Cartes du deck empilées en Z, vol 3D de la carte aimée vers le fil (WAAPI).
+- Piège : une animation `transform` remplie (`rise … both`) sur un ancêtre aplatit la 3D dans Chromium → `.reveal.in.done { animation: none }` posé sur `animationend` (swipe.ts).
+- Mobile : sol, lien et affiches 6+ masqués, téléphones à plat. Build OK, 0 erreur page (Playwright msedge).
+- Reste : validation utilisateur puis commit.
+
+## 2026-12-09 22:31 — Démo pilotée par le scroll (non commité)
+- Le bouton « Voir la démo » est remplacé par une scène épinglée (`.demo-scroll` 320vh, `.demo-pin` sticky) : à l'entrée l'écran se redresse en 3D, puis le défilement fait avancer le film (`src/scripts/demo.ts`), avec trois chapitres cliquables qui se remplissent (01 genres, 02 fil, 03 3G).
+- `public/demo/demo-960.mp4` ré-encodé depuis `design/film-demo/prisme-demo.mp4` avec une image clé toutes les 10 images (seek fluide) : 398 Ko au lieu de 190 Ko, chargé seulement à l'approche de la section.
+- Animations réduites ou sans JS : lecteur vidéo classique avec contrôles. Vérifié Playwright (msedge) : temps vidéo suit le scroll (0 → 1,5 → 5 → 8,5 s), 0 erreur.
+
+## 2026-12-09 23:39 — Interface : défilement horizontal téléphones → démo (non commité)
+- Correction de l'entrée précédente : la démo n'est plus une scène verticale à part. Téléphones et démo forment un seul rail horizontal épinglé (`.hscroll` 480vh > `.demo-pin` sticky > `.htrack` 200vw, deux `.hpanel`).
+- Phases (`src/scripts/demo.ts`) : pause sur les téléphones (0–15 %), glissement vers la gauche avec rotation 3D (15–42 %), puis le film avance avec le scroll (47–95 %), démarrage à 0,5 s pour sauter le fondu au noir.
+- Mobile (< 761px) et animations réduites : tout reste empilé, vidéo avec contrôles. Vérifié Playwright (msedge) : like → fil OK dans le panneau épinglé, temps vidéo suit le scroll, 0 erreur.
+
+## 2026-12-10 05:09 — État de reprise
+- Branche feat/landing-genre-montages. Commités : hero, section réseau. NON commités (à valider par l'utilisateur) : section Interface en 3D + rail horizontal téléphones → démo scroll-scrubbée (index.astro, global.css, swipe.ts, scripts/demo.ts, public/demo/demo-960.mp4 ré-encodé).
+- Serveur de dev lancé sur localhost:4321 (PID 15936) pour la relecture ; ne pas commiter .claude/, tools/higgsfield/package-lock.json, web/nogl.png.
+- Prochaine étape : l'utilisateur valide Interface/démo → commit, puis section de fermeture « Allumez la télé. » (+ footer).
+
+## 2026-12-10 05:21 — Fermeture : télé qui s'allume + QR (non commité)
+- Section `.close` refaite : cadre de télé (`.crt`, pas `.tv` qui est déjà pris par la section réseau) avec écran orange ; éteinte puis allumée en tube cathodique quand elle atteint 50 % de l'écran (`src/scripts/crt.ts`, état `armed`/`on`). Bouton APK qui pulse.
+- QR vers APK_URL généré à la compilation (dépendance `qrcode`, SVG injecté, aucun JS visiteur). Masqué sur écrans tactiles / < 761px. Décodé avec jsQR : renvoie bien APK_URL.
+- Piège : classes `.tv*` déjà utilisées plus haut (display:none) → préfixe `crt-`.
+- Animations réduites : télé directement allumée. Serveur de dev sur 4321 (PID 15936) toujours actif.
+
+## 2026-12-10 05:49 — télé de clôture en 3D + fond parallaxe
+- Section `.close` : fond transparent (fumée visible) + dégradé, scène `.crt-stage` (perspective), sol + affiches de genres en profondeur (parallaxe au scroll via `--p`), télé épaisse (4 faces + plaque arrière), orbite souris et entrée en rotateX (`crt.ts`, rAF borné par IntersectionObserver).
+- Mobile : épaisseur réduite, sol et affiches 4+ masqués, QR masqué. Build OK, 0 erreur page, QR décodé = APK_URL.
+- Non commité : en attente de validation utilisateur (interface 3D, rail horizontal, télé + QR).

@@ -1,6 +1,10 @@
 ---
 import "../styles/global.css";
+import QRCode from "qrcode";
 import { GENRES, APK_URL, REPO_URL, CREDITS_URL, NET, levelOf } from "../data/site";
+
+// QR de téléchargement généré à la compilation : aucun script côté visiteur
+const qr = (await QRCode.toString(APK_URL, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#0e0e10", light: "#ffffff" } })).replace("<svg", '<svg role="img" aria-label="QR code vers la page de téléchargement de l\'APK"');
 
 const N = GENRES.length;
 const STEP = 9;
@@ -46,6 +50,16 @@ const runs = (f: (v: number) => number) => {
 };
 const classic = runs((v) => (v < NET.stall ? 1 : 0));
 const elastic = runs(levelOf);
+// affiches autour de la télé finale : [genre, x %, y px, z px, parallaxe au scroll]
+const CRT_DEPTH: [string, number, number, number, number][] = [
+  ["sport", -8, 40, -520, 70], ["films", 104, 20, -640, 90], ["docs", 6, 330, -300, 40],
+  ["musique", 96, 360, -380, 50], ["series", 50, -150, -900, 120], ["enfants", 24, -120, -760, 100], ["animes", 78, -110, -700, 95],
+];
+// affiches en profondeur derrière les téléphones : [genre, x % de la grille, y px, z px]
+const DEPTH: [string, number, number, number][] = [
+  ["animes", -14, 30, -700], ["info", 16, -90, -420], ["musique", 50, -150, -950], ["enfants", 86, -70, -520],
+  ["religion", 112, 110, -760], ["generaliste", -6, 360, -360], ["divertissement", 104, 400, -320],
+];
 ---
 <!doctype html>
 <html lang="fr">
@@ -191,7 +205,16 @@ const elastic = runs(levelOf);
         <div class="wrap">
           <h2 class="lede reveal">Deux gestes, <em>rien d'autre.</em></h2>
           <p class="sub reveal">Un aperçu de l'interface : balayer pour composer son fil, faire défiler pour changer de chaîne.</p>
+          <div class="hscroll" data-demo><div class="demo-pin"><div class="htrack">
+          <div class="hpanel hp-gest">
+          <div class="scene">
           <div class="gest-grid">
+            <div class="floor" aria-hidden="true"></div>
+            <div class="depth" aria-hidden="true">
+              {DEPTH.map(([slug, x, y, z]) => (
+                <i style={`--x:${x}%;--y:${y}px;--z:${z}px;--b:${(-z / 260).toFixed(1)}px`}><img src={`/genres/genre_${slug}-800.webp`} alt="" width="800" height="600" loading="lazy" /></i>
+              ))}
+            </div>
             <div class="gest reveal" id="swipe">
               <div class="phone">
                 <div class="screen">
@@ -220,14 +243,18 @@ const elastic = runs(levelOf);
               <h3><span>1</span>Balayez vos genres</h3>
               <p>Tirez une carte à droite pour garder, à gauche pour passer. Essayez.</p>
             </div>
+            <div class="link reveal" aria-hidden="true">
+              <svg viewBox="0 0 120 40"><path d="M4 30 C 40 2, 80 2, 112 22" /><path d="M102 14 L113 23 L100 27" /></svg>
+              <span>Ce que vous gardez<br />arrive dans le fil</span>
+            </div>
             <div class="gest reveal">
               <div class="phone">
                 <div class="screen">
                   <div class="feed" tabindex="0" aria-label="Aperçu du fil vertical">
-                    {GENRES.slice(0, 4).map((g, i) => (
+                    {GENRES.slice(6, 10).map((g, i) => (
                       <div class="slide">
                         <img src={`/genres/genre_${g.slug}-800.webp`} alt="" width="800" height="600" loading="lazy" draggable="false" />
-                        <span class="tag">Genre {String(i + 1).padStart(2, "0")}</span>
+                        <span class="tag">Genre {String(i + 7).padStart(2, "0")}</span>
                         <h4>{g.name}</h4>
                         <span class="q"><i aria-hidden="true"><s style="height:4px"></s><s style="height:7px"></s><s style="height:10px"></s><s style="height:12px"></s></i>Qualité : auto</span>
                       </div>
@@ -242,28 +269,57 @@ const elastic = runs(levelOf);
               <p>Une chaîne par écran. Glissez vers le haut pour passer à la suivante.</p>
             </div>
           </div>
-          <figure class="demo-film reveal">
-            <button class="demo-play" type="button" aria-label="Lire la démo de 10 secondes (vidéo, 190 Ko)">
-              <img src="/demo/demo-poster.webp" alt="Aperçu de la démo : le lecteur Prisme tient en 3G" width="960" height="540" loading="lazy" />
-              <span class="demo-badge"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Voir la démo · 10 s</span>
-            </button>
-            <figcaption>Les deux gestes, puis le lecteur qui tient quand le réseau passe en 3G.</figcaption>
-          </figure>
+          </div>
+          </div>
+            <div class="hpanel hp-demo">
+              <p class="demo-kicker">La démo, au rythme de votre défilement</p>
+              <figure class="demo-film">
+                <div class="demo-screen">
+                  <video src="/demo/demo-960.mp4" poster="/demo/demo-poster.webp" width="960" height="540" muted playsinline controls preload="none" aria-label="Démo de Prisme, 10 secondes, sans son"></video>
+                </div>
+                <ol class="demo-steps">
+                  {[["01", "Balayez vos genres", 0, 0.34], ["02", "Une chaîne par geste", 0.34, 0.65], ["03", "Le direct tient en 3G", 0.65, 1]].map(([n, t, a, b]) => (
+                    <li style={`--a:${a};--b:${b}`}><button type="button" data-at={a}><i></i><b>{n}</b> {t}</button></li>
+                  ))}
+                </ol>
+              </figure>
+            </div>
+          </div></div></div>
         </div>
       </section>
 
       <section class="close">
         <div class="wrap">
-          <h2 class="reveal">Allumez la télé.</h2>
-          <div class="close-row reveal">
-            <a class="btn ink" href={APK_URL}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
-              Télécharger l'APK
-            </a>
-            <p>Version de test, à installer à la main : l'APK se trouve sur la page des versions du dépôt.</p>
+          <div class="crt-stage">
+          <div class="crt-world">
+            <div class="floor" aria-hidden="true"></div>
+            <div class="depth" aria-hidden="true">
+              {CRT_DEPTH.map(([slug, x, y, z, k]) => (
+                <i style={`--x:${x}%;--y:${y}px;--z:${z}px;--k:${k};--b:${(-z / 260).toFixed(1)}px`}><img src={`/genres/genre_${slug}-800.webp`} alt="" width="800" height="600" loading="lazy" /></i>
+              ))}
+            </div>
+          <div class="crt" data-crt>
+            <div class="crt-screen">
+              <div class="crt-on">
+                <h2>Allumez la télé.</h2>
+                <div class="close-row">
+                  <a class="btn ink pulse" href={APK_URL}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
+                    Télécharger l'APK
+                  </a>
+                  <p>Version de test, à installer à la main : l'APK se trouve sur la page des versions du dépôt.</p>
+                </div>
+              </div>
+              <figure class="crt-qr crt-on">
+                <div class="qr" set:html={qr} />
+                <figcaption>Sur un autre écran ? Scannez pour télécharger.</figcaption>
+              </figure>
+            </div>
+            <i class="crt-led" aria-hidden="true"></i>
+            <b class="crt-face l" aria-hidden="true"></b><b class="crt-face r" aria-hidden="true"></b><b class="crt-face t" aria-hidden="true"></b><b class="crt-face b" aria-hidden="true"></b>
           </div>
+          </div></div>
         </div>
-        <span class="ghost-tv" aria-hidden="true">TV</span>
       </section>
     </main>
 
@@ -273,25 +329,14 @@ const elastic = runs(levelOf);
     </footer>
 
     <script>
-      // Démo : la vidéo n'est téléchargée qu'au clic (page légère en 3G).
-      document.querySelectorAll<HTMLButtonElement>(".demo-play").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const v = document.createElement("video");
-          v.src = "/demo/demo-960.mp4";
-          v.poster = "/demo/demo-poster.webp";
-          v.width = 960; v.height = 540;
-          v.controls = true; v.playsInline = true; v.muted = true; v.autoplay = true;
-          v.setAttribute("aria-label", "Démo de Prisme, 10 secondes, sans son");
-          btn.replaceWith(v);
-          v.focus();
-        }, { once: true });
-      });
       import "../scripts/smoke.ts";
       import "../scripts/embers.ts";
       import "../scripts/hero.ts";
       import "../scripts/swipe.ts";
       import "../scripts/net.ts";
       import "../scripts/nav.ts";
+      import "../scripts/demo.ts";
+      import "../scripts/crt.ts";
     </script>
   </body>
 </html>
