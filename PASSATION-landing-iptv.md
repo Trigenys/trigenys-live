@@ -275,3 +275,15 @@
 - Même branche/PR #15. OrientationEffect (feature-feed/SystemUi.kt) remplace LandscapeEffect : Direct verrouillé en portrait, plein écran en paysage ; tourner le téléphone entre/sort du plein écran si la rotation auto est active (OrientationEventListener, réaction au geste, pas à la tenue). Test heldLandscape.
 - Vérifié : tests, Roborazzi, lint feature-feed, assemble app au vert. Non vérifié sur appareil.
 - Prochaine étape : fusion PR #15 (accord utilisateur requis), puis release 0.2.0 via Release Please.
+
+## 2026-12-10 16:44 — Release 0.2.0
+
+- PR #15 et #16 fusionnées ; v0.2.0 publiée (APK, sha256, latest.json, Prisme.apk), signature fa47de7d…7103 vérifiée.
+- Cette entrée n'est pas encore commitée (pas de push direct sur main) : à joindre à la prochaine PR.
+- Reste : test sur appareil (barre du bas, rotation) ; police système qui remplace celle de l'app sur certains téléphones.
+
+## 2026-12-10 17:44 — Vidéo entière dans le Direct
+
+- Constat sur téléphone : en portrait le lecteur rognait (Crop) les chaînes 16:9, on ne voyait que le milieu de l'image.
+- Correctif (branche fix/lecteur-video-entiere) : le Direct affiche la vidéo entière (Fit), comme TikTok pour les vidéos horizontales ; plein écran (bouton ou rotation si rotation auto active) pour la voir en grand.
+- Vérifié : tests + Roborazzi feature-feed, assemble app. Prochaine étape : PR, fusion, release 0.2.1.
