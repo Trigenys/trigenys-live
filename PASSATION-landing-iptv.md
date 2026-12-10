@@ -232,3 +232,9 @@
 ## 2026-12-10 09:54 — Branches poussées, PR ouvertes
 - #6 feat/landing-genre-montages → feat/film-demo-landing ; #7 feat/android-release-update → feat/landing-genre-montages.
 - Suite (utilisateur) : fusion dans l ordre #4 → #5 → #6 → #7, puis workflow Release avec release_as=0.1.0, puis vérifier curl https://sync.flux.trigenys.com/releases/prisme/latest.json.
+
+## 2026-12-10 11:45 — Release 0.1.0 publiée
+- PR #4, #5, #6, #7 fusionnées (commits de fusion). Correctif : captures Roborazzi régénérées au nom Prisme (281a171).
+- Release Please avait proposé 1.0.0 ; relancé avec release_as=0.1.0, PR #8 fusionnée, tag v0.1.0.
+- Vérifié : latest.json servi par le miroir VPS et par GitHub, SHA-256 de l APK du miroir conforme, certificat fa47de7d…7103.
+- Non testé : installation et mise à jour sur un appareil réel. Entrée non commitée (push direct sur main refusé).
