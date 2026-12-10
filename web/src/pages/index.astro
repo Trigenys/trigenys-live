@@ -1,7 +1,9 @@
 ---
 import "../styles/global.css";
 import QRCode from "qrcode";
-import { GENRES, APK_URL, REPO_URL, CREDITS_URL, NET, levelOf } from "../data/site";
+import { GENRES, APK_URL, CREDITS_URL, NET, levelOf } from "../data/site";
+import Seo from "../components/Seo.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 
 // QR de téléchargement généré à la compilation : aucun script côté visiteur
 const qr = (await QRCode.toString(APK_URL, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#0e0e10", light: "#ffffff" } })).replace("<svg", '<svg role="img" aria-label="QR code de téléchargement direct de l\'APK"');
@@ -66,24 +68,27 @@ const DEPTH: [string, number, number, number][] = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Prisme — la télé en direct, même quand le réseau flanche</title>
-    <meta name="description" content="Application Android de télévision en direct : onze genres, un fil qu'on balaie, une lecture qui s'adapte à votre connexion." />
+    <Seo title="Prisme — la télé en direct, même quand le réseau flanche" description="Application Android de télévision en direct éditée par Trigenys : onze genres, un fil qu'on balaie, une lecture qui s'adapte à votre connexion. Version bêta, Cameroun." lang="fr" path="/" />
     <meta name="theme-color" content="#0E0E10" />
     <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E0E10'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23FF6A2B'/%3E%3C/svg%3E" />
+    <link rel="icon" type="image/png" href="/brand/favicon.png" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <script is:inline>document.documentElement.classList.add("js");</script>
   </head>
   <body>
     <canvas class="smoke" aria-hidden="true"></canvas>
     <canvas class="embers" aria-hidden="true"></canvas>
     <header class="top">
-      <a class="mark" href="#" aria-label="Prisme"><i aria-hidden="true"></i>Prisme</a>
+      <a class="mark" href="#" aria-label="Prisme"><img class="mark-ico" src="/brand/prisme-icon.webp" alt="" width="24" height="24" />Prisme</a>
       <nav aria-label="Sections">
-        <a href="#genres">Genres</a>
-        <a href="#reseau">Réseau</a>
-        <a href="#interface">Interface</a>
+        <a href="#genres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="13" width="7" height="7" rx="1.5"/><rect x="14" y="13" width="7" height="7" rx="1.5"/></svg>Genres</a>
+        <a href="#reseau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>Réseau</a>
+        <a href="#interface"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>Interface</a>
       </nav>
-      <a class="btn" href={APK_URL}>Télécharger</a>
+      <a class="btn" href={APK_URL}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
+        Télécharger
+      </a>
     </header>
     <nav class="dock" aria-label="Navigation rapide">
       <a href="#genres" data-s="genres">Genres</a>
@@ -96,18 +101,31 @@ const DEPTH: [string, number, number, number][] = [
         <div class="ambient" aria-hidden="true"><img class="on" src={`/genres/genre_${GENRES[0].slug}-800.webp`} alt="" /><img src={`/genres/genre_${GENRES[0].slug}-800.webp`} alt="" /></div>
 
         <div class="pitch">
+          <span class="hero-badge">
+            <svg class="hero-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="8" height="16" fill="#007A5E"/><rect x="8" width="8" height="16" fill="#CE1126"/><rect x="16" width="8" height="16" fill="#FCD116"/><path d="m12 5.1.7 2.1h2.2l-1.8 1.3.7 2.1-1.8-1.3-1.8 1.3.7-2.1-1.8-1.3h2.2z" fill="#FCD116"/></svg>
+            Douala & Yaoundé · TV Mobile 3G/4G
+          </span>
           <h1>La télé en direct, <em>même quand le réseau flanche.</em></h1>
-          <p class="pitch-sub">Onze genres, un fil qu'on balaie, une lecture qui suit votre connexion.</p>
-          <div class="pitch-row">
-            <a class="btn" href={APK_URL}>Télécharger l'APK</a>
+          <p class="pitch-sub">Un geste pour choisir, zéro coupure pour gâcher le moment.</p>
+          <div class="hero-actions">
+            <a class="btn" href={APK_URL}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
+              Télécharger l'APK
+            </a>
             <a class="more" href="#reseau">Comment ça marche<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></a>
           </div>
-          <small class="pitch-note">Android 8 et plus · version de test</small>
+          <small class="pitch-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>
+            Conçu pour les téléphones Android 8+ et les forfaits 3G/4G · Version bêta
+          </small>
         </div>
 
         <div class="rail" aria-hidden="true">
-          <span>Tournez le cadran</span>
-          <span class="tnum" id="counter"><b>01</b> / {N}</span>
+          <span class="rail-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-4"/></svg>
+            Tournez le cadran
+          </span>
+          <span class="rail-pill tnum" id="counter"><b>01</b> / {N}</span>
         </div>
         <p class="sr" id="live" aria-live="polite"></p>
 
@@ -127,7 +145,17 @@ const DEPTH: [string, number, number, number][] = [
         </div>
 
         <div class="dialwrap">
-          <svg id="dial" class="dial" viewBox="0 78 1200 116" role="slider" tabindex="0" aria-label="Genre" aria-valuemin="0" aria-valuemax={N - 1} aria-valuenow="0" aria-valuetext={GENRES[0].name}>
+          <svg id="dial" class="dial" viewBox="0 74 1200 122" role="slider" tabindex="0" aria-label="Genre" aria-valuemin="0" aria-valuemax={N - 1} aria-valuenow="0" aria-valuetext={GENRES[0].name}>
+            <defs>
+              <linearGradient id="dialRim" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="rgba(255,255,255,0)" />
+                <stop offset="20%" stop-color="rgba(255,255,255,0.16)" />
+                <stop offset="50%" stop-color="rgba(255,106,43,0.55)" />
+                <stop offset="80%" stop-color="rgba(255,255,255,0.16)" />
+                <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+              </linearGradient>
+            </defs>
+            <path class="dial-arc" d="M 60 252 A 1000 1000 0 0 1 1140 252" fill="none" stroke="url(#dialRim)" stroke-width="2" />
             <g id="dial-rot">
               {ticks.map((t) => (
                 <line class={t.major ? "tick major" : "tick"} x1={t.x1.toFixed(1)} y1={t.y1.toFixed(1)} x2={t.x2.toFixed(1)} y2={t.y2.toFixed(1)} />
@@ -136,7 +164,8 @@ const DEPTH: [string, number, number, number][] = [
                 <text class="dl" x={l.x.toFixed(1)} y={l.y.toFixed(1)} transform={`rotate(${l.deg} ${l.x.toFixed(1)} ${l.y.toFixed(1)})`}>{l.name}</text>
               ))}
             </g>
-            <polygon class="needle" points="588,78 612,78 600,98" />
+            <rect class="needle-stem" x="598.5" y="76" width="3" height="26" rx="1.5" />
+            <polygon class="needle" points="591,76 609,76 600,90" />
           </svg>
         </div>
       </section>
@@ -195,7 +224,7 @@ const DEPTH: [string, number, number, number][] = [
           </figure>
           <ul class="facts reveal">
             <li><strong>La qualité s'ajuste en cours de route</strong><span>Quand le débit baisse, l'image descend d'un cran au lieu de se figer.</span></li>
-            <li><strong>Un segment faible se remplace</strong><span>Si un morceau arrive trop mal, il est remplacé au lieu d'être subi.</span></li>
+            <li><strong>Un flux de secours prend le relais</strong><span>Si l'adresse d'une chaîne tombe, la lecture passe à son adresse de secours.</span></li>
             <li><strong>Un mode économie de données</strong><span>Pour les forfaits serrés et les réseaux capricieux.</span></li>
           </ul>
         </div>
@@ -272,15 +301,49 @@ const DEPTH: [string, number, number, number][] = [
           </div>
           </div>
             <div class="hpanel hp-demo">
-              <p class="demo-kicker">La démo, au rythme de votre défilement</p>
+              <div class="demo-head">
+                <span class="demo-kicker">
+                  <i class="demo-dot" aria-hidden="true"></i>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                  La démo, au rythme de votre défilement
+                </span>
+              </div>
               <figure class="demo-film">
                 <div class="demo-screen">
+                  <span class="demo-badge" aria-hidden="true">
+                    <svg class="hero-flag" viewBox="0 0 24 16"><rect width="8" height="16" fill="#007A5E"/><rect x="8" width="8" height="16" fill="#CE1126"/><rect x="16" width="8" height="16" fill="#FCD116"/><path d="m12 5.1.7 2.1h2.2l-1.8 1.3.7 2.1-1.8-1.3-1.8 1.3.7-2.1-1.8-1.3h2.2z" fill="#FCD116"/></svg>
+                    Prisme · 10 s
+                  </span>
                   <video src="/demo/demo-960.mp4" poster="/demo/demo-poster.webp" width="960" height="540" muted playsinline controls preload="none" aria-label="Démo de Prisme, 10 secondes, sans son"></video>
                 </div>
                 <ol class="demo-steps">
-                  {[["01", "Balayez vos genres", 0, 0.34], ["02", "Une chaîne par geste", 0.34, 0.65], ["03", "Le direct tient en 3G", 0.65, 1]].map(([n, t, a, b]) => (
-                    <li style={`--a:${a};--b:${b}`}><button type="button" data-at={a}><i></i><b>{n}</b> {t}</button></li>
-                  ))}
+                  <li style="--a:0;--b:0.34">
+                    <button type="button" data-at="0">
+                      <i></i>
+                      <span class="step-row">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="m9 11 2 2 4-4"/></svg>
+                        <b>01</b> Balayez vos genres
+                      </span>
+                    </button>
+                  </li>
+                  <li style="--a:0.34;--b:0.65">
+                    <button type="button" data-at="0.34">
+                      <i></i>
+                      <span class="step-row">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M7 10l5-5 5 5"/></svg>
+                        <b>02</b> Une chaîne par geste
+                      </span>
+                    </button>
+                  </li>
+                  <li style="--a:0.65;--b:1">
+                    <button type="button" data-at="0.65">
+                      <i></i>
+                      <span class="step-row">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+                        <b>03</b> Le direct tient en 3G
+                      </span>
+                    </button>
+                  </li>
                 </ol>
               </figure>
             </div>
@@ -323,10 +386,9 @@ const DEPTH: [string, number, number, number][] = [
       </section>
     </main>
 
-    <footer>
-      <p>Les illustrations de genres sont des visuels originaux réalisés pour Prisme, voir leur <a href={CREDITS_URL}>fiche de création</a>. Aucune chaîne n'est affichée sur cette page.</p>
-      <a href={REPO_URL}>Code source sur GitHub</a>
-    </footer>
+    <SiteFooter lang="fr" dock>
+      <p class="foot-note">Les illustrations de genres sont des visuels originaux réalisés pour Prisme, voir leur <a href={CREDITS_URL}>fiche de création</a>. Aucune chaîne n'est affichée sur cette page.</p>
+    </SiteFooter>
 
     <script>
       import "../scripts/smoke.ts";

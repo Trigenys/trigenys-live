@@ -293,3 +293,17 @@
 - PR #17 (vidéo entière, Fit) fusionnée dans main ; release 0.2.1 PAS encore faite (Release Please doit avoir ouvert la PR de release).
 - L'utilisateur a validé la maquette (artefact « Prisme — Direct en vertical », version de droite) : en portrait, lecteur 16:9 en haut pleine largeur, nom de la chaîne, puis liste des autres chaînes à toucher ; plein écran par rotation ou bouton.
 - Branche feat/direct-vertical-lecteur-haut. Prochaine étape : implémenter dans feature-feed (FeedScreen), tests + Roborazzi, PR, montrer, puis fusion + release sur accord.
+## 2026-12-10 19:31 — Landing institutionnelle et partenariats (PR feat/landing-institutionnelle)
+
+- Worktree séparé `../trigenys-live-inst`, branche `feat/landing-institutionnelle` depuis main (pour ne pas toucher aux fichiers non suivis de l'autre session).
+- Ajouté : pages /partenaires/, /en/partners/, /informations-legales/, /en/legal/ (mentions, confidentialité, CGU bêta, droits audiovisuels), pied de page commun, SEO (canonical, OG, hreflang, JSON-LD), sitemap.xml, robots.txt. Données dans web/src/data/institutional.ts.
+- Corrigé : affirmation fausse « un segment faible se remplace » (remplacée par le flux de secours réel) ; dock qui recouvrait le pied de page.
+- Bloquants : identité légale (raison sociale, forme, RCCM, NIU, directeur de publication) absente partout, champs null masqués ; pas d'adresse partners@ ; CGU sans droit applicable (revue juridique) ; source d'import dearbulut sans preuve de droits (à désactiver ou conditionner).
+- Pas de fusion ni de déploiement prod avant validation de l'utilisateur. PR #19 (Direct vertical) attend toujours son accord pour fusion + release 0.2.1.
+
+## 2026-12-10 19:46 — PR #20 fusionnée, checkout local sur main
+
+- PR #20 (pages partenaires / informations légales FR+EN, SEO) fusionnée (2b79c92) et en ligne sur trigenys-live.pages.dev (vérifié : /, /partenaires/, /en/legal/, robots.txt, sitemap.xml en 200).
+- Checkout local repassé sur main ; fichiers non commités de l'autre session (prisme.*, nogl.png, server.mjs, package*.json) laissés intacts.
+- En attente : PR #19 (Direct vertical, branche feat/direct-vertical-lecteur-haut) → fusion + release 0.2.1 sur accord de l'utilisateur.
+- Bloquants légaux : identité Trigenys Group (raison sociale, RCCM, NIU, directeur de publication) à saisir dans web/src/data/institutional.ts (LEGAL_FIELDS) ; source d'import dearbulut à désactiver ou conditionner.

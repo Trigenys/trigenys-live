@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://trigenys-live.pages.dev/sitemap.xml

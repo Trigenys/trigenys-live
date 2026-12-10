@@ -1,0 +1,209 @@
+---
+import Layout from "../layouts/Institutional.astro";
+import { PARTNERS, PUBLISHER, ROUTES, mailto, type Lang } from "../data/institutional";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = PARTNERS[lang];
+const other: Lang = lang === "fr" ? "en" : "fr";
+const [aboutId, partnersId] = c.nav.map(([h]) => h.slice(1));
+const rightsAnchor = lang === "fr" ? "#droits" : "#content-rights";
+const factIcons = [
+  `<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M9 13h1M14 9h1M14 13h1"/>`,
+  `<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>`,
+  `<circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>`,
+  `<path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>`,
+  `<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>`,
+];
+const whatIcons = [
+  `<circle cx="12" cy="12" r="9"/><path d="m12 3 2.5 5.5L20 12l-5.5 3.5L12 21l-2.5-5.5L4 12l5.5-3.5L12 3Z"/>`,
+  `<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 12h18"/>`,
+  `<rect x="2" y="6" width="20" height="14" rx="3"/><path d="m10 10 5 3-5 3v-6Z"/>`,
+  `<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2M18 14h-8M15 18h-5M10 6h8v4h-8V6Z"/>`,
+  `<path d="M12 3a4 4 0 0 0-4 4v2H6a2 2 0 0 0-2 2v7a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-7a2 2 0 0 0-2-2h-2V7a4 4 0 0 0-4-4Z"/><circle cx="9.5" cy="14" r="1"/><circle cx="14.5" cy="14" r="1"/>`,
+  `<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>`,
+  `<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>`,
+  `<path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7L12 3Z"/>`,
+];
+const modelIcons = [
+  `<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>`,
+  `<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3l-4 4-4-4"/>`,
+  `<rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>`,
+  `<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>`,
+];
+const stateIcons = [
+  `<path d="M12 18h.01M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/>`,
+  `<rect x="2" y="6" width="20" height="14" rx="3"/><path d="m10 10 5 3-5 3v-6Z"/>`,
+  `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>`,
+];
+---
+<Layout lang={lang} title={c.title} description={c.description} path={ROUTES.partners[lang]} altPath={ROUTES.partners[other]} nav={c.nav as [string, string][]}>
+  <section class="i-hero">
+    <div class="i-wrap">
+      <p class="kicker">
+        <svg class="flag-svg" viewBox="0 0 24 16" aria-hidden="true"><rect width="8" height="16" fill="#007A5E"/><rect x="8" width="8" height="16" fill="#CE1126"/><rect x="16" width="8" height="16" fill="#FCD116"/><path d="m12 5.1.7 2.1h2.2l-1.8 1.3.7 2.1-1.8-1.3-1.8 1.3.7-2.1-1.8-1.3h2.2z" fill="#FCD116"/></svg>
+        {c.kicker}
+      </p>
+      <h1>{c.h1[0]}<em>{c.h1[1]}</em></h1>
+      <p class="i-lead">{c.lead}</p>
+      <div class="pitch-row">
+        <a class="btn" href={mailto(lang)}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          {c.cta}
+        </a>
+        <a class="more" href={`#${aboutId}`}>{c.about.h}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></a>
+      </div>
+      <dl class="facts-strip">
+        {c.facts.map(([k, v], i) => (
+          <div class="fact-card">
+            <dt>
+              <span class="svg-badge sm" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={factIcons[i % factIcons.length]} />
+              </span>
+              {k}
+            </dt>
+            <dd>
+              {i === 1 && (
+                <svg class="flag-svg" viewBox="0 0 24 16" aria-hidden="true"><rect width="8" height="16" fill="#007A5E"/><rect x="8" width="8" height="16" fill="#CE1126"/><rect x="16" width="8" height="16" fill="#FCD116"/><path d="m12 5.1.7 2.1h2.2l-1.8 1.3.7 2.1-1.8-1.3-1.8 1.3.7-2.1-1.8-1.3h2.2z" fill="#FCD116"/></svg>
+              )}
+              {i === 3 && <i class="fact-dot" aria-hidden="true"></i>}
+              {i === 4 && (
+                <span class="flag-pair" aria-hidden="true">
+                  <svg class="flag-svg" viewBox="0 0 24 16"><rect width="8" height="16" fill="#002395"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#ED2939"/></svg>
+                  <svg class="flag-svg" viewBox="0 0 24 16"><rect width="24" height="16" rx="2" fill="#012169"/><path d="M0 0l24 16M24 0L0 16" stroke="#fff" stroke-width="2.6"/><path d="M0 0l24 16M24 0L0 16" stroke="#C8102E" stroke-width="1.3"/><path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="4.2"/><path d="M12 0v16M0 8h24" stroke="#C8102E" stroke-width="2.4"/></svg>
+                </span>
+              )}
+              <span>{v}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <figure class="brand-banner-card">
+        <img src="/brand/prisme-banner.webp" alt={lang === "fr" ? "Prisme — La télé en direct, sans limites" : "Prisme — Live TV without limits"} width="1280" height="640" loading="lazy" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="i-sec" id={aboutId}>
+    <div class="i-wrap i-split">
+      <div>
+        <h2 class="lede">{c.about.h}</h2>
+        {c.about.p.map((p) => <p class="sub">{p}</p>)}
+        <div class="about-pillars">
+          <div class="pillar-card">
+            <div class="sig-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div>
+              <strong>{lang === "fr" ? "Lecture adaptative 3G/4G" : "Adaptive 3G/4G playback"}</strong>
+              <span>{lang === "fr" ? "Qualité ajustée au débit & mode économie de data" : "Bitrate matched to signal & data-saver mode"}</span>
+            </div>
+          </div>
+          <div class="pillar-card">
+            <svg class="flag-svg" style="width:24px;height:16px" viewBox="0 0 24 16" aria-hidden="true"><rect width="8" height="16" fill="#007A5E"/><rect x="8" width="8" height="16" fill="#CE1126"/><rect x="16" width="8" height="16" fill="#FCD116"/><path d="m12 5.1.7 2.1h2.2l-1.8 1.3.7 2.1-1.8-1.3-1.8 1.3.7-2.1-1.8-1.3h2.2z" fill="#FCD116"/></svg>
+            <div>
+              <strong>Trigenys Group</strong>
+              <span>Douala & Yaoundé · Android</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside class="state">
+        <div class="state-top">
+          <h3><i aria-hidden="true"></i>{c.about.stateH}</h3>
+          <span class="state-pill">{lang === "fr" ? "BÊTA" : "BETA"}</span>
+        </div>
+        <ul>
+          {c.about.state.map((s, i) => (
+            <li>
+              <span class="svg-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={stateIcons[i % stateIcons.length]} />
+              </span>
+              <span>{s}</span>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="i-sec" id={partnersId}>
+    <div class="i-wrap">
+      <h2 class="lede">{c.partners.h}</h2>
+      <p class="sub">{c.partners.lead}</p>
+      <div class="cols">
+        <div class="col">
+          <div class="col-head">
+            <span class="svg-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M19.1 4.9c3.9 3.9 3.9 10.3 0 14.2M8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7"/><circle cx="12" cy="12" r="2"/></svg></span>
+            <h3>{c.partners.whoH}</h3>
+          </div>
+          <ul class="ticks">{c.partners.who.map((w) => <li>{w}</li>)}</ul>
+        </div>
+        <div class="col">
+          <div class="col-head">
+            <span class="svg-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M8 2l4 4 4-4M10 11l5 2.5-5 2.5v-5Z"/></svg></span>
+            <h3>{c.partners.whatH}</h3>
+          </div>
+          <ul class="chips">
+            {c.partners.what.map((w, i) => (
+              <li>
+                <svg class="chip-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={whatIcons[i % whatIcons.length]} />
+                {w}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="col">
+          <div class="col-head">
+            <span class="svg-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+            <h3>{c.partners.modelsH}</h3>
+          </div>
+          <ul class="chips models">
+            {["FAST", "AVOD", "SVOD", lang === "fr" ? "Partage de revenus" : "Revenue share"].map((m, i) => (
+              <li>
+                <svg class="chip-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={modelIcons[i % modelIcons.length]} />
+                {m}
+              </li>
+            ))}
+          </ul>
+          <p>{c.partners.models}</p>
+        </div>
+      </div>
+      <div class="rights">
+        <h3>
+          <span class="svg-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          {c.rights.h}
+        </h3>
+        <p>{c.rights.p}</p>
+        <a href={ROUTES.legal[lang] + rightsAnchor}>{c.rights.link}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="i-sec" id="contact">
+    <div class="i-wrap">
+      <div class="contact-card">
+        <div>
+          <h2 class="lede">{c.contact.h}</h2>
+          <p class="sub">{c.contact.p}</p>
+          <a class="btn ink" href={mailto(lang)}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            {c.cta}
+          </a>
+        </div>
+        <dl>
+          <div>
+            <dt><svg class="inline-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>{c.contact.email}</dt>
+            <dd><a href={mailto(lang)}>{PUBLISHER.email}</a></dd>
+          </div>
+          <div>
+            <dt><svg class="inline-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>{c.contact.phone}</dt>
+            <dd><a href={PUBLISHER.phoneHref}>{PUBLISHER.phone}</a> · <a href={PUBLISHER.whatsapp}>WhatsApp</a></dd>
+          </div>
+          <div>
+            <dt><svg class="flag-svg" viewBox="0 0 24 16" aria-hidden="true"><rect width="8" height="16" fill="#007A5E"/><rect x="8" width="8" height="16" fill="#CE1126"/><rect x="16" width="8" height="16" fill="#FCD116"/><path d="m12 5.1.7 2.1h2.2l-1.8 1.3.7 2.1-1.8-1.3-1.8 1.3.7-2.1-1.8-1.3h2.2z" fill="#FCD116"/></svg>{c.contact.where}</dt>
+            <dd>{c.contact.whereV}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</Layout>
