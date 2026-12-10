@@ -1,14 +1,8 @@
 package com.trigenys.live.feature.feed
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,34 +12,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -57,16 +40,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.trigenys.live.coreui.components.IconActionButton
 import com.trigenys.live.coreui.components.LiveBadge
 import com.trigenys.live.coreui.components.RailAction
-import com.trigenys.live.coreui.components.TopScrim
-import com.trigenys.live.coreui.components.VideoScrim
 import com.trigenys.live.coreui.components.dotPattern
 import com.trigenys.live.coreui.components.focusRing
 import com.trigenys.live.coreui.icons.LiveIcons
-import com.trigenys.live.coreui.motion.COMMIT_DISTANCE_FRACTION
-import com.trigenys.live.coreui.motion.edgeAwareDrag
-import com.trigenys.live.coreui.motion.liveSpring
-import com.trigenys.live.coreui.motion.rememberAnimatorScale
-import com.trigenys.live.coreui.motion.shouldCommit
 import com.trigenys.live.coreui.theme.LiveColors
 import com.trigenys.live.coreui.theme.LiveShapes
 import com.trigenys.live.coreui.theme.TextOnVideoStyle
@@ -76,8 +52,6 @@ import com.trigenys.live.data.catalogue.Genre
 import com.trigenys.live.data.catalogue.Languages
 import com.trigenys.live.player.LivePlayer
 import com.trigenys.live.player.PlaybackStatus
-import kotlinx.coroutines.launch
-import kotlin.math.abs
 
 /** Point d'entrée du flux : lecture active tant que l'écran est démarré et affiché. */
 @Composable
@@ -99,8 +73,8 @@ fun FeedRoute(viewModel: FeedViewModel) {
 
 @Composable
 fun FeedScreen(state: FeedUiState, player: LivePlayer, viewModel: FeedViewModel) {
-    val controlsShown = state.controlsVisible || state.status != PlaybackStatus.Playing || state.channels.isEmpty()
-    SystemBarsEffect(hidden = !controlsShown)
+    // En portrait les barres système restent visibles : le plein écran est l'affaire de FullscreenPlayer.
+    SystemBarsEffect(hidden = false)
 
     // Pas de vidéo à l'écran (chargement, erreur, liste vide) : fond plein, donc motif de points.
     val solidBackground = state.loading || state.catalogueError || state.channels.isEmpty()
@@ -110,156 +84,124 @@ fun FeedScreen(state: FeedUiState, player: LivePlayer, viewModel: FeedViewModel)
             .background(LiveColors.Background)
             .then(if (solidBackground) Modifier.dotPattern() else Modifier),
     ) {
-        when {
-            state.loading -> FeedSkeleton()
-            state.catalogueError -> MessageState(
-                title = "Impossible de charger les chaînes",
-                body = "Redémarre l'application. Si le problème continue, mets-la à jour.",
-                modifier = Modifier.align(Alignment.Center),
-            )
-            state.channels.isEmpty() -> MessageState(
-                title = "Aucune chaîne ici pour l'instant.",
-                body = "Touche le cœur d'une chaîne pour l'ajouter à tes favoris.",
-                modifier = Modifier.align(Alignment.Center),
-            )
-            else -> ChannelPager(state, player, viewModel, controlsShown)
-        }
-        AnimatedVisibility(
-            visible = controlsShown,
-            enter = fadeIn(),
-            exit = fadeOut(),
-            modifier = Modifier.align(Alignment.TopCenter),
-        ) {
+        Column(Modifier.fillMaxSize()) {
             FeedTopBar(
                 tab = state.tab,
                 muted = state.player.muted,
                 onTab = viewModel::selectTab,
                 onToggleMute = viewModel::toggleMute,
             )
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                when {
+                    state.loading -> FeedSkeleton()
+                    state.catalogueError -> MessageState(
+                        title = "Impossible de charger les chaînes",
+                        body = "Redémarre l'application. Si le problème continue, mets-la à jour.",
+                        modifier = Modifier.align(Alignment.Center),
+                    )
+                    state.channels.isEmpty() -> MessageState(
+                        title = "Aucune chaîne ici pour l'instant.",
+                        body = "Touche le cœur d'une chaîne pour l'ajouter à tes favoris.",
+                        modifier = Modifier.align(Alignment.Center),
+                    )
+                    else -> PortraitPlayer(state, player, viewModel)
+                }
+            }
         }
         if (!state.online) OfflineOverlay()
     }
 }
 
-/** État du geste hors de Compose : la position est lue dans graphicsLayer, sans recomposition par image. */
-private class PagerHolder {
-    var heightPx = 1f
-    var busy = false
-}
-
+/** Portrait façon applis de direct : lecteur 16:9 en haut, la chaîne, puis les autres chaînes à toucher. */
 @Composable
-private fun ChannelPager(state: FeedUiState, player: LivePlayer, viewModel: FeedViewModel, controlsShown: Boolean) {
-    val scope = rememberCoroutineScope()
-    val offset = remember { Animatable(0f) }
-    val holder = remember { PagerHolder() }
-    val haptic = LocalHapticFeedback.current
-    val density = LocalDensity.current.density
-    val animatorScale = rememberAnimatorScale()
-
-    // Chaîne visée par le dernier glissement, affichée dès la fin de l'animation sans attendre le ViewModel.
-    var pendingId by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(state.current?.id) { if (state.current?.id == pendingId) pendingId = null }
+private fun PortraitPlayer(state: FeedUiState, player: LivePlayer, viewModel: FeedViewModel) {
     val channels = state.channels
-    val shownIndex = pendingId?.let { id -> channels.indexOfFirst { it.id == id }.takeIf { it >= 0 } } ?: state.index
-    val current = channels[shownIndex]
-    val previous = channels[Math.floorMod(shownIndex - 1, channels.size)]
-    val next = channels[Math.floorMod(shownIndex + 1, channels.size)]
-    val canSwipe = channels.size > 1
+    val current = channels[state.index]
+    val playing = state.player.sourceId == current.id
+    val status = if (playing) state.player.status else PlaybackStatus.Loading
+    fun next() = viewModel.selectChannel(channels[Math.floorMod(state.index + 1, channels.size)].id)
 
-    fun commit(step: Int, velocity: Float = 0f) {
-        if (holder.busy || !canSwipe) return
-        holder.busy = true
-        val target = if (step > 0) next else previous
-        scope.launch {
-            offset.animateTo(-step * holder.heightPx, liveSpring(animatorScale), velocity)
-            haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-            pendingId = target.id
-            offset.snapTo(0f)
-            viewModel.selectChannel(target.id)
-            holder.busy = false
-        }
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .testTag("feed-pager")
-            .onSizeChanged { holder.heightPx = it.height.toFloat().coerceAtLeast(1f) }
-            .semantics {
-                customActions = listOf(
-                    CustomAccessibilityAction("Chaîne suivante") { commit(1); true },
-                    CustomAccessibilityAction("Chaîne précédente") { commit(-1); true },
-                )
-            }
-            .pointerInput(Unit) { detectTapGestures(onTap = { viewModel.toggleControls() }) }
-            .edgeAwareDrag(
-                orientation = Orientation.Vertical,
-                enabled = canSwipe,
-                onDrag = { delta ->
-                    if (!holder.busy) {
-                        val before = offset.value
-                        val after = before + delta
-                        val threshold = holder.heightPx * COMMIT_DISTANCE_FRACTION
-                        if ((abs(before) < threshold) != (abs(after) < threshold)) {
-                            haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
-                        }
-                        scope.launch { offset.snapTo(after) }
-                    }
-                },
-                onDragEnd = { velocity ->
-                    val value = offset.value
-                    if (!holder.busy) {
-                        if (shouldCommit(value, velocity, holder.heightPx, density)) {
-                            val up = if (value != 0f) value < 0f else velocity < 0f
-                            commit(if (up) 1 else -1, velocity)
-                        } else {
-                            scope.launch { offset.animateTo(0f, liveSpring(animatorScale), velocity) }
-                        }
-                    }
-                },
-            ),
-    ) {
-        if (canSwipe) {
-            ChannelPoster(previous, Modifier.graphicsLayer { translationY = offset.value - holder.heightPx })
-            ChannelPoster(next, Modifier.graphicsLayer { translationY = offset.value + holder.heightPx })
-        }
-        Box(
-            Modifier
-                .fillMaxSize()
-                .graphicsLayer { translationY = offset.value },
-        ) {
-            val playing = state.player.sourceId == current.id
-            val status = if (playing) state.player.status else PlaybackStatus.Loading
+    Column(Modifier.fillMaxSize().testTag("feed-player")) {
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
             ChannelPoster(current, Modifier, showName = false)
-            // Vidéo entière, jamais rognée : une chaîne 16:9 se lit en bandeau, le plein écran sert à la voir en grand.
             if (playing) player.VideoContent(Modifier.fillMaxSize(), fill = false)
-            TopScrim(Modifier.align(Alignment.TopCenter).fillMaxWidth())
-            VideoScrim(Modifier.align(Alignment.BottomCenter).fillMaxWidth())
-            // Hors ligne, OfflineOverlay occupe le centre : pas de second message en dessous.
             if (state.online) {
                 when (status) {
                     PlaybackStatus.Loading, PlaybackStatus.Idle -> LoadingState(Modifier.align(Alignment.Center))
                     PlaybackStatus.Buffering -> BufferingState(Modifier.align(Alignment.Center))
-                    is PlaybackStatus.Error -> ErrorState(current, onNext = { commit(1) }, modifier = Modifier.align(Alignment.Center))
                     else -> Unit
                 }
             }
-            AnimatedVisibility(
-                visible = controlsShown,
-                enter = fadeIn(),
-                exit = fadeOut(),
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                Box(Modifier.fillMaxSize()) {
-                    ChannelInfo(current, Modifier.align(Alignment.BottomStart))
-                    FeedRail(
-                        favorite = current.id in state.favorites,
-                        onFavorite = viewModel::toggleFavorite,
-                        onFullscreen = { viewModel.setFullscreen(true) },
-                        channel = current,
-                        modifier = Modifier.align(Alignment.BottomEnd),
+            IconActionButton(
+                icon = LiveIcons.Maximize,
+                contentDescription = "Plein écran",
+                onClick = { viewModel.setFullscreen(true) },
+                background = LiveColors.OverlayButton,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).testTag("fullscreen"),
+            )
+        }
+        val others = channels.filter { it.id != current.id }
+        LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+            item {
+                if (state.online && status is PlaybackStatus.Error) {
+                    ErrorState(current, onNext = ::next, modifier = Modifier.fillMaxWidth())
+                } else {
+                    ChannelInfo(current)
+                }
+            }
+            item {
+                FeedActions(
+                    favorite = current.id in state.favorites,
+                    onFavorite = viewModel::toggleFavorite,
+                    channel = current,
+                )
+            }
+            if (others.isNotEmpty()) {
+                item {
+                    Text(
+                        "Autres chaînes",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = LiveColors.Muted,
+                        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp).semantics { heading() },
                     )
                 }
+            }
+            items(others, key = { it.id }) { channel ->
+                ChannelRow(channel, onClick = { viewModel.selectChannel(channel.id) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChannelRow(channel: Channel, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .focusRing(LiveShapes.Badge)
+            .clickable(onClickLabel = "Regarder", onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .testTag("channel-row-${channel.id}"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            Modifier.width(80.dp).aspectRatio(16f / 9f).background(hexColor(channel.color), LiveShapes.Badge),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(channel.mono, style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.6f))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                channel.name,
+                style = MaterialTheme.typography.titleMedium,
+                color = LiveColors.On,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            channel.nowPlaying?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = LiveColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -343,20 +285,15 @@ private fun TabLabel(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun FeedRail(
+private fun FeedActions(
     favorite: Boolean,
     onFavorite: () -> Unit,
-    onFullscreen: () -> Unit,
     channel: Channel,
-    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    Column(
-        modifier = modifier
-            .navigationBarsPadding()
-            .padding(end = 8.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    Row(
+        modifier = Modifier.padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         RailAction(
             icon = if (favorite) LiveIcons.HeartFilled else LiveIcons.Heart,
@@ -365,12 +302,6 @@ private fun FeedRail(
             onClick = onFavorite,
             tint = if (favorite) LiveColors.Accent else LiveColors.On,
             modifier = Modifier.testTag("favorite"),
-        )
-        RailAction(
-            icon = LiveIcons.Maximize,
-            label = "Plein écran",
-            contentDescription = "Plein écran",
-            onClick = onFullscreen,
         )
         RailAction(
             icon = LiveIcons.Share,
@@ -389,8 +320,7 @@ private fun ChannelInfo(channel: Channel, modifier: Modifier = Modifier) {
     }.joinToString(" · ")
     Column(
         modifier = modifier
-            .navigationBarsPadding()
-            .padding(start = 16.dp, end = 96.dp, bottom = 24.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         LiveBadge()

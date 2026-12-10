@@ -6,10 +6,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeDown
-import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.trigenys.live.coreui.theme.TrigenysTheme
@@ -50,43 +46,22 @@ class FeedScreenTest {
     private fun currentId() = vm.state.value.current?.id
 
     @Test
-    fun swipeUpGoesToNextChannelAndDownComesBack() {
+    fun tappingAChannelInTheListPlaysIt() {
         launch()
         assertEquals("alpha", currentId())
-
-        // Départ loin des bords : le geste système garde les 24 dp du bord.
-        compose.onNodeWithTag("feed-pager").performTouchInput {
-            swipeUp(startY = height * 0.75f, endY = height * 0.30f, durationMillis = 200)
-        }
+        compose.onNodeWithTag("channel-row-alpha").assertDoesNotExist()
+        compose.onNodeWithTag("channel-row-bravo").performClick()
         compose.waitForIdle()
         assertEquals("bravo", currentId())
-
-        compose.onNodeWithTag("feed-pager").performTouchInput {
-            swipeDown(startY = height * 0.25f, endY = height * 0.70f, durationMillis = 200)
-        }
-        compose.waitForIdle()
-        assertEquals("alpha", currentId())
+        compose.onNodeWithTag("channel-row-alpha").assertExists()
     }
 
     @Test
-    fun shortSlowDragSnapsBack() {
+    fun fullscreenButtonOpensFullscreen() {
         launch()
-        compose.onNodeWithTag("feed-pager").performTouchInput {
-            swipeUp(startY = height * 0.60f, endY = height * 0.50f, durationMillis = 1_500)
-        }
+        compose.onNodeWithTag("fullscreen").performClick()
         compose.waitForIdle()
-        assertEquals("alpha", currentId())
-    }
-
-    @Test
-    fun talkBackActionsChangeChannel() {
-        launch()
-        compose.onNodeWithTag("feed-pager").performCustomAccessibilityActionWithLabel("Chaîne suivante")
-        compose.waitForIdle()
-        assertEquals("bravo", currentId())
-        compose.onNodeWithTag("feed-pager").performCustomAccessibilityActionWithLabel("Chaîne précédente")
-        compose.waitForIdle()
-        assertEquals("alpha", currentId())
+        assertEquals(true, vm.state.value.fullscreen)
     }
 
     @Test
@@ -151,7 +126,7 @@ class FeedScreenTest {
     }
 
     @Test
-    fun skeletonWhileCatalogueLoadsThenPager() {
+    fun skeletonWhileCatalogueLoadsThenPlayer() {
         val gate = CompletableDeferred<Unit>()
         val slow = CatalogueRepository {
             gate.await()
@@ -160,13 +135,13 @@ class FeedScreenTest {
         vm = FeedViewModel(slow, prefs, network, player)
         compose.setContent { TrigenysTheme { FeedRoute(vm) } }
         compose.onNodeWithTag("feed-skeleton").assertExists()
-        compose.onNodeWithTag("feed-pager").assertDoesNotExist()
+        compose.onNodeWithTag("feed-player").assertDoesNotExist()
         compose.onRoot().captureRoboImage("feed_skeleton.png")
 
         gate.complete(Unit)
         compose.waitForIdle()
         compose.onNodeWithTag("feed-skeleton").assertDoesNotExist()
-        compose.onNodeWithTag("feed-pager").assertExists()
+        compose.onNodeWithTag("feed-player").assertExists()
     }
 
     @Test
