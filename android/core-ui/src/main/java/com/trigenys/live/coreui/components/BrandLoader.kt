@@ -41,7 +41,7 @@ private const val TURN_MILLIS = 1100
 @Composable
 fun BrandLoader(
     modifier: Modifier = Modifier,
-    label: String = "Trigenys Live",
+    label: String = "Prisme",
     contentDescription: String = "Chargement de $label",
 ) {
     val rotation: State<Float>? = if (rememberReducedMotion()) {

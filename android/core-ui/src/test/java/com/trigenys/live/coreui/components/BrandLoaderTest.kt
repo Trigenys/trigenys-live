@@ -45,7 +45,7 @@ class BrandLoaderTest {
     fun brandLoaderIsAnnouncedOnce() {
         show()
         compose.onNodeWithTag("brand-loader").assert(
-            SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Chargement de Trigenys Live")),
+            SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Chargement de Prisme")),
         )
         compose.onRoot().captureRoboImage("brand_loader.png")
     }

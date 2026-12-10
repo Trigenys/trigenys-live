@@ -23,6 +23,8 @@ import java.text.Normalizer
 
 data class ChannelsUiState(
     val loading: Boolean = true,
+    /** Le catalogue n'a pas pu être lu : la liste vide ne veut pas dire « aucune chaîne ». */
+    val error: Boolean = false,
     val query: String = "",
     val genre: Genre? = null,
     /** Nombre total de chaînes actives, sans filtre. */
@@ -39,8 +41,9 @@ class ChannelsViewModel(
     private val query = MutableStateFlow("")
     private val genre = MutableStateFlow<Genre?>(null)
 
-    private val all = flow { emit(runCatching { catalogueRepository.load().activeChannels }.getOrDefault(emptyList())) }
-        .map<List<Channel>, List<Channel>?> { it }
+    /** Chaînes actives et indicateur d'erreur ; `null` tant que le catalogue charge. */
+    private val all = flow { emit(runCatching { catalogueRepository.load().activeChannels }) }
+        .map<Result<List<Channel>>, Result<List<Channel>>?> { it }
         .onStart { emit(null) }
 
     val state: StateFlow<ChannelsUiState> = combine(
@@ -49,9 +52,10 @@ class ChannelsViewModel(
         query,
         genre,
     ) { channels, favorites, q, g ->
-        val list = channels.orEmpty()
+        val list = channels?.getOrNull().orEmpty()
         ChannelsUiState(
             loading = channels == null,
+            error = channels?.isFailure == true,
             query = q,
             genre = g,
             total = list.size,

@@ -27,11 +27,11 @@ void main(){
   }
   vec2 F=layer((a+disp*.05+vec2(0.,S*.3-t*.03))*1.1,t*.7);
   vec2 N=layer((a+disp*.16+vec2(3.7,S*.75-t*.045))*2.,t);
-  float df=smoothstep(.4,.95,F.x)*.6;
-  float dn=smoothstep(.5,.95,N.x)+min(add,1.)*smoothstep(.4,.85,N.x)*.3;
+  float df=smoothstep(.28,.8,F.x)*.8;
+  float dn=smoothstep(.36,.85,N.x)+min(add,1.)*smoothstep(.4,.85,N.x)*.3;
   float v=smoothstep(0.,.2,uv.x)*smoothstep(1.,.8,uv.x)*.5+.5;
-  vec3 cf=mix(c1,c2,clamp(F.y*.9-.1,0.,1.))*.7;
-  vec3 cn=mix(c1,c2,clamp(N.y*.9-.1+add*.1,0.,1.));
+  vec3 cf=mix(mix(c1,c2,clamp(F.y*.9-.1,0.,1.)),vec3(.93),.55)*.8;
+  vec3 cn=mix(mix(c1,c2,clamp(N.y*.9-.1+add*.1,0.,1.)),vec3(.96),.65);
   gl_FragColor=vec4((cf*df+cn*dn*.7)*v*I*.6,1.);
 }`;
   const sh = (type: number, src: string) => {
@@ -109,32 +109,11 @@ void main(){
     stir(x + 0.12, y, 0.6, 0.3, 0.4);
   });
 
-  let lx = 0, ly = 0, lt = 0, has = false;
-  if (!reduce) {
-    addEventListener("pointermove", (e) => {
-      const [x, y] = toShader(e.clientX, e.clientY);
-      const now = performance.now();
-      if (!has) {
-        has = true;
-        lx = x; ly = y; lt = now;
-        return;
-      }
-      const dt = Math.max(16, now - lt) / 1000;
-      if (Math.hypot(x - lx, y - ly) < 0.025 && now - lt < 90) return;
-      let vx = (x - lx) / dt, vy = (y - ly) / dt;
-      const sp = Math.hypot(vx, vy);
-      if (sp > 3) { vx *= 3 / sp; vy *= 3 / sp; }
-      stir(x, y, vx, vy, Math.min(0.6, 0.2 + sp * 0.2));
-      lx = x; ly = y; lt = now;
-    }, { passive: true });
-    document.addEventListener("pointerleave", () => (has = false));
-  }
-
   function draw(t: number) {
     const s = scrollY / innerHeight;
     gl.uniform1f(uT, t);
     gl.uniform1f(uS, s);
-    gl.uniform1f(uI, 1 - 0.4 * Math.min(1, s)); // plus discrète sous le hero, pour la lecture
+    gl.uniform1f(uI, 1.7 - 1.1 * Math.min(1, s)); // forte dans le hero, au-dessus de l'image du genre ; discrète dessous, pour la lecture
     gl.uniform3f(uC1, orange[0], orange[1], orange[2]);
     gl.uniform3f(uC2, col[0], col[1], col[2]);
     gl.uniform4fv(uP, P);

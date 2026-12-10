@@ -45,7 +45,7 @@ private fun Activity.insetsController(): WindowInsetsControllerCompat =
 internal fun shareChannel(context: Context, channel: Channel) {
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, "Je regarde ${channel.name} en direct sur Trigenys Live.")
+        putExtra(Intent.EXTRA_TEXT, "Je regarde ${channel.name} en direct sur Prisme.")
     }
     context.startActivity(Intent.createChooser(send, "Partager la chaîne").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }

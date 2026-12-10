@@ -127,7 +127,7 @@ fun ChannelsScreen(
         when {
             state.loading -> ChannelListSkeleton()
             state.channels.isEmpty() -> Text(
-                "Aucune chaîne ne correspond à ta recherche.",
+                if (state.error) "Le catalogue n'a pas pu être chargé. Réessaie plus tard." else "Aucune chaîne ne correspond à ta recherche.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = LiveColors.Muted,
                 textAlign = TextAlign.Center,

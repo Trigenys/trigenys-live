@@ -41,7 +41,7 @@ Regarder la télé en direct sur téléphone malgré un réseau faible. La déco
 
 ## Brand Commitments
 
-- Nom : Trigenys Live.
+- Nom : Prisme (anciennement Trigenys Live, renommé le 2026-12-09 ; identifiants techniques inchangés, voir ADR).
 - Application sombre, avec un accent orange `#FF6A2B` et la police Onest.
 
 ## Evidence on Hand

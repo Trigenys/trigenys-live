@@ -4,8 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.flow.StateFlow
 
-/** Flux à lire : identifiant de chaîne et URL HLS. */
-data class LiveSource(val id: String, val url: String)
+/**
+ * Flux à lire : identifiant de chaîne et URL HLS. [fallbackUrls] sont essayées dans l'ordre
+ * quand la lecture de [url] échoue, avant que l'erreur soit montrée.
+ */
+data class LiveSource(val id: String, val url: String, val fallbackUrls: List<String> = emptyList())
 
 /** État visible par l'interface : jamais de type Media3 au-delà de ce module. */
 sealed interface PlaybackStatus {

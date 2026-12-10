@@ -58,6 +58,30 @@ class CatalogueParserTest {
         expectError("""{"schemaVersion":1,"channels":[""", "illisible")
     }
 
+    @Test
+    fun `le mode tolérant écarte les chaînes invalides et garde les autres`() {
+        val good = """{"id":"a","name":"A","mono":"A","color":"#000000","country":"CM","languages":["fr"],"genres":["info"],"streams":[{"url":"https://x/a.m3u8"}]}"""
+        val http = good.replace("\"a\",\"name", "\"b\",\"name").replace("https://x/a", "http://x/b")
+        val missingField = """{"id":"c"}"""
+        val duplicate = good.replace("https://x/a", "https://x/dup")
+        val result = CatalogueParser.parseLenient(catalogue("$good,$http,$missingField,$duplicate"))
+
+        assertEquals(listOf("a"), result.catalogue.channels.map { it.id })
+        assertEquals(3, result.skipped.size)
+        assertTrue(result.skipped.joinToString(), result.skipped.any { it.contains("HTTPS") })
+        assertTrue(result.skipped.any { it.contains("en double") })
+    }
+
+    @Test
+    fun `le mode tolérant reste strict sur la structure du fichier`() {
+        try {
+            CatalogueParser.parseLenient("""{"schemaVersion":2,"channels":[]}""")
+            fail("CatalogueException attendue")
+        } catch (e: CatalogueException) {
+            assertTrue(e.message, e.message!!.contains("schemaVersion"))
+        }
+    }
+
     private fun catalogue(channels: String) = """{"schemaVersion":1,"channels":[$channels]}"""
 
     private fun expectError(json: String, fragment: String) {

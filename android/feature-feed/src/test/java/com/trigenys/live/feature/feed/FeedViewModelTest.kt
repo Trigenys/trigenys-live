@@ -116,6 +116,19 @@ class FeedViewModelTest {
     }
 
     @Test
+    fun `backup streams are handed to the player as fallbacks`() {
+        val vm = viewModel(TestChannels.repository(listOf(TestChannels.channel("alpha", backupStreams = 2))))
+        vm.setActive(true)
+
+        val source = player.sources.single()
+        assertEquals("https://streams.invalid/alpha/index.m3u8", source.url)
+        assertEquals(
+            listOf("https://streams.invalid/alpha/backup1/index.m3u8", "https://streams.invalid/alpha/backup2/index.m3u8"),
+            source.fallbackUrls,
+        )
+    }
+
+    @Test
     fun `catalogue failure shows an error and plays nothing`() {
         val vm = viewModel(TestChannels.failingRepository())
         vm.setActive(true)

@@ -1,4 +1,4 @@
-# Feuille de route — Trigenys Live
+# Feuille de route — Prisme
 
 **Proposition de base de référence v0, non approuvée** (voir la [charte](CHARTE.md), jalons G0 et G1). Méthode : TEOS APL v0.1. Aucune date n'est fixée : les fourchettes d'effort seront établies et approuvées en G1, à partir des lots ci-dessous.
 

@@ -35,17 +35,82 @@ function init(stage: HTMLElement) {
   // ambilight : deux calques qui se relaient en fondu
   const amb = [...document.querySelectorAll<HTMLImageElement>(".ambient img")];
   let ambI = 0, ambT = 0 as unknown as ReturnType<typeof setTimeout>, ambK = -1;
+  // Ken Burns : l'image active dérive lentement, dans son cadran et en fond, du même mouvement.
+  // Propriétés individuelles scale/translate : elles se composent avec le transform CSS (parallaxe).
+  const KB_DELAY = 1100; // le cadran montre l'image, le fond apparaît, puis tout s'anime
+  const drift = (k: number) => {
+    const a = (k * 137.5 * Math.PI) / 180; // angle d'or : une direction différente par genre
+    return `${(Math.cos(a) * 4).toFixed(2)}% ${(Math.sin(a) * 3).toFixed(2)}%`;
+  };
+  function startKb(el: Element, k: number, delay: number) {
+    if (reduce) return;
+    const a = el.animate([{ scale: "1", translate: "0 0" }, { scale: "1.14", translate: drift(k) }], {
+      duration: 9000, delay, iterations: Infinity, direction: "alternate", easing: "ease-in-out",
+    });
+    a.id = "kb";
+  }
+  // arrêt sans saut : on repart de la position courante vers le repos
+  function stopKb(el: Element | null | undefined) {
+    const runs = el?.getAnimations().filter((a) => a.id === "kb") ?? [];
+    if (!el || !runs.length) return;
+    const cs = getComputedStyle(el);
+    const from: Keyframe = { scale: cs.scale, translate: cs.translate };
+    runs.forEach((a) => a.cancel());
+    el.animate([from, { scale: "1", translate: "0 0" }], { duration: 700, easing: "cubic-bezier(.2,.7,.2,1)" });
+  }
+  const panelImg = (k: number) => panels[k].querySelector("img")!;
+
+  // clip animé : créé à la demande, uniquement pour le genre actif
+  // pas de clip (1 Mo chacun) sur une connexion lente ou en mode économie de données
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  const clipOk = !reduce && !conn?.saveData && !/^(slow-2g|2g|3g)$/.test(conn?.effectiveType ?? "");
+  const clipOf = (k: number) => panels[k].querySelector<HTMLVideoElement>("video.clip");
+  function startClip(k: number) {
+    if (!clipOk) return;
+    let v = clipOf(k);
+    if (!v) {
+      v = document.createElement("video");
+      v.className = "clip";
+      v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
+      v.setAttribute("aria-hidden", "true");
+      // un clip encore en chargement quand on quitte le genre ne doit pas se rallumer
+      v.addEventListener("playing", () => (shown === k ? v!.classList.add("on") : v!.pause()));
+      v.src = `/genres/genre_${panels[k].dataset.slug}.mp4`;
+      panelImg(k).after(v);
+    }
+    v.play().catch(() => {});
+  }
+  function stopClip(k: number) {
+    const v = clipOf(k);
+    if (!v) return;
+    v.classList.remove("on");
+    setTimeout(() => { if (!v.classList.contains("on")) v.pause(); }, 700);
+  }
+
   function ambient(k: number) {
+    if (!panelImg(k).getAnimations().some((a) => a.id === "kb")) startKb(panelImg(k), k, k === ambK ? 0 : KB_DELAY);
     if (k === ambK || amb.length < 2) return;
     ambK = k;
-    stage.closest(".hero")?.dispatchEvent(new CustomEvent("genre", { detail: panels[k].querySelector("img") }));
+    stage.closest(".hero")?.dispatchEvent(new CustomEvent("genre", { detail: panelImg(k) }));
+    const prev = amb[ambI];
     const next = amb[1 - ambI];
-    // le halo est flou : la petite version suffit
-    next.src = panels[k].querySelector("img")!.src.replace(/(-800)?\.webp$/, "-800.webp");
+    // le fond reste lisible : même résolution que le cadran
+    next.src = panelImg(k).currentSrc || panelImg(k).src;
     const show = () => {
+      next.getAnimations().forEach((a) => a.cancel());
+      if (!reduce) {
+        // l'image sort du cadran : elle grandit et se dessine derrière la fumée
+        const end = getComputedStyle(next);
+        next.animate(
+          [{ transform: "scale(1.24)", filter: "blur(40px) saturate(1.2) brightness(0.4)" }, { transform: end.transform, filter: end.filter }],
+          { duration: 1400, easing: "cubic-bezier(.2,.7,.2,1)" },
+        );
+        startKb(next, k, KB_DELAY - 140);
+      }
       next.classList.add("on");
-      amb[ambI].classList.remove("on");
+      prev.classList.remove("on");
       ambI = 1 - ambI;
+      setTimeout(() => { if (!prev.classList.contains("on")) prev.getAnimations().forEach((a) => a.cancel()); }, 1300);
     };
     next.decode().then(show, show);
   }
@@ -133,6 +198,7 @@ function init(stage: HTMLElement) {
     }
     const k = mod(Math.round(pos));
     if (k !== shown) {
+      if (shown >= 0) { stopKb(panelImg(shown)); stopClip(shown); }
       shown = k;
       counter.innerHTML = `<b>${String(k + 1).padStart(2, "0")}</b> / ${N}`;
       live.textContent = names[k];
@@ -140,7 +206,7 @@ function init(stage: HTMLElement) {
       dial.setAttribute("aria-valuenow", String(k));
       dial.setAttribute("aria-valuetext", names[k]);
       clearTimeout(ambT);
-      ambT = setTimeout(() => ambient(k), 140);
+      ambT = setTimeout(() => { ambient(k); startClip(k); }, 140);
     }
     drawNoise(clamp(Math.abs(target - pos) * 0.9, 0, 1));
   }
@@ -151,18 +217,19 @@ function init(stage: HTMLElement) {
       return;
     }
     canvas.style.opacity = Math.min(0.94, level * 1.5).toFixed(2);
-    // neige analogique, seulement dans l'écran : ~12 images par seconde, pas à chaque rafraîchissement
+    // neige analogique, seulement dans l'écran : ~7 images par seconde, lente et douce
     const now = performance.now();
-    if (now - noiseAt < 80) return;
+    if (now - noiseAt < 140) return;
     noiseAt = now;
     const d = img.data;
     const cw = canvas.width, ch = canvas.height;
-    const band = ((now / 1400) % 1.3) * ch; // barre de roulement qui descend
+    const band = ((now / 3600) % 1.3) * ch; // barre de roulement qui descend
     for (let y = 0; y < ch; y++) {
       const lift = Math.max(0, 1 - Math.abs(y - band) / 3) * 70;
       for (let x = 0; x < cw; x++) {
         const i = (y * cw + x) * 4;
-        const v = Math.min(255, Math.random() * 235 + lift) | 0;
+        // moitié de l'image précédente gardée : le grain coule au lieu de clignoter
+        const v = Math.min(255, d[i] * 0.5 + Math.random() * 118 + lift) | 0;
         d[i] = d[i + 1] = d[i + 2] = v;
         // quelques pixels teintés, comme un tube cathodique
         if (Math.random() < 0.025) d[i + ((Math.random() * 3) | 0)] = 255;
@@ -317,6 +384,6 @@ function init(stage: HTMLElement) {
     setInterval(() => {
       if (touched || !inView || document.hidden) return;
       go(snap(target) + 1, false);
-    }, 3800);
+    }, 6000);
   }
 }

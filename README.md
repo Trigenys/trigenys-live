@@ -1,4 +1,4 @@
-# Trigenys Live
+# Prisme
 
 Application IPTV mobile d'abord, pour les réseaux 3G/4G faibles et les forfaits data payants (Cameroun, Afrique centrale) :
 - un onboarding par balayage, façon Tinder (genres, langues) ;

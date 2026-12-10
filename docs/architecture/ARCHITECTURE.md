@@ -1,4 +1,4 @@
-# Architecture de Trigenys Live
+# Architecture de Prisme
 
 Statut : **proposée**, à valider par le product owner (voir [ADR-001](adr/ADR-001-architecture-initiale.md)).
 

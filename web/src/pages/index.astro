@@ -1,6 +1,10 @@
 ---
 import "../styles/global.css";
-import { GENRES, APK_URL, REPO_URL, CREDITS_URL } from "../data/site";
+import QRCode from "qrcode";
+import { GENRES, APK_URL, REPO_URL, CREDITS_URL, NET, levelOf } from "../data/site";
+
+// QR de téléchargement généré à la compilation : aucun script côté visiteur
+const qr = (await QRCode.toString(APK_URL, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#0e0e10", light: "#ffffff" } })).replace("<svg", '<svg role="img" aria-label="QR code vers la page de téléchargement de l\'APK"');
 
 const N = GENRES.length;
 const STEP = 9;
@@ -23,23 +27,38 @@ const dialLabels = GENRES.map((g, i) => {
   return { x, y, deg: i * STEP, name: g.name };
 });
 
-// Schéma simulé : débit qui varie, lecture classique (blocages) et lecture élastique (sans trou)
+// Démo simulée : débit normalisé tous les 20 px ; les deux lectures en découlent (mêmes seuils que le script)
 let seed = 7;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-const bwPts: [number, number][] = [];
+const bw: number[] = [];
 for (let x = 0; x <= 800; x += 20) {
   const dip = Math.exp(-Math.pow((x - 330) / 70, 2)) * 0.8 + Math.exp(-Math.pow((x - 600) / 55, 2)) * 0.65;
-  const v = 0.82 - dip + (rnd() - 0.5) * 0.12;
-  bwPts.push([x, 150 - Math.max(0.06, Math.min(0.95, v)) * 120]);
+  bw.push(+Math.max(0.06, Math.min(0.95, 0.82 - dip + (rnd() - 0.5) * 0.12)).toFixed(3));
 }
-const bwLine = bwPts.map(([x, y]) => `${x},${y.toFixed(1)}`).join(" ");
+const bwLine = bw.map((v, i) => `${i * 20},${(150 - v * 120).toFixed(1)}`).join(" ");
 const bwArea = `0,150 ${bwLine} 800,150`;
-const classic = [
-  { x: 0, w: 280, ok: true },
-  { x: 280, w: 110, ok: false },
-  { x: 390, w: 170, ok: true },
-  { x: 560, w: 90, ok: false },
-  { x: 650, w: 150, ok: true },
+// tronçons consécutifs de même état, pour les deux pistes sous la courbe
+const runs = (f: (v: number) => number) => {
+  const out: { x: number; w: number; k: number }[] = [];
+  for (let i = 0; i < bw.length - 1; i++) {
+    const k = f((bw[i] + bw[i + 1]) / 2);
+    const last = out.at(-1);
+    if (last && last.k === k) last.w += 20;
+    else out.push({ x: i * 20, w: 20, k });
+  }
+  return out;
+};
+const classic = runs((v) => (v < NET.stall ? 1 : 0));
+const elastic = runs(levelOf);
+// affiches autour de la télé finale : [genre, x %, y px, z px, parallaxe au scroll]
+const CRT_DEPTH: [string, number, number, number, number][] = [
+  ["sport", -8, 40, -520, 70], ["films", 104, 20, -640, 90], ["docs", 6, 330, -300, 40],
+  ["musique", 96, 360, -380, 50], ["series", 50, -150, -900, 120], ["enfants", 24, -120, -760, 100], ["animes", 78, -110, -700, 95],
+];
+// affiches en profondeur derrière les téléphones : [genre, x % de la grille, y px, z px]
+const DEPTH: [string, number, number, number][] = [
+  ["animes", -14, 30, -700], ["info", 16, -90, -420], ["musique", 50, -150, -950], ["enfants", 86, -70, -520],
+  ["religion", 112, 110, -760], ["generaliste", -6, 360, -360], ["divertissement", 104, 400, -320],
 ];
 ---
 <!doctype html>
@@ -47,7 +66,7 @@ const classic = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Trigenys Live — la télé en direct, même quand le réseau flanche</title>
+    <title>Prisme — la télé en direct, même quand le réseau flanche</title>
     <meta name="description" content="Application Android de télévision en direct : onze genres, un fil qu'on balaie, une lecture qui s'adapte à votre connexion." />
     <meta name="theme-color" content="#0E0E10" />
     <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -58,7 +77,7 @@ const classic = [
     <canvas class="smoke" aria-hidden="true"></canvas>
     <canvas class="embers" aria-hidden="true"></canvas>
     <header class="top">
-      <a class="mark" href="#" aria-label="Trigenys Live"><i aria-hidden="true"></i>Trigenys <span>Live</span></a>
+      <a class="mark" href="#" aria-label="Prisme"><i aria-hidden="true"></i>Prisme</a>
       <nav aria-label="Sections">
         <a href="#genres">Genres</a>
         <a href="#reseau">Réseau</a>
@@ -95,7 +114,7 @@ const classic = [
         <div class="stage" id="ribbon">
           <div class="track">
             {GENRES.map((g, i) => (
-              <button class="panel" type="button" data-name={g.name} aria-label={`${g.name} — ${g.line}`}>
+              <button class="panel" type="button" data-name={g.name} data-slug={g.slug} aria-label={`${g.name} — ${g.line}`}>
                 <img src={`/genres/genre_${g.slug}.webp`} srcset={`/genres/genre_${g.slug}-800.webp 800w, /genres/genre_${g.slug}.webp 1600w`} sizes="(max-width: 640px) 80vw, 48vw" alt="" width="1600" height="1200" loading={i < 3 ? "eager" : "lazy"} draggable="false" />
                 <span class="vname" aria-hidden="true">{g.name}</span>
                 <span class="code tnum" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
@@ -123,35 +142,62 @@ const classic = [
       </section>
 
       <section class="net" id="reseau">
-        <div class="wrap net-grid">
-          <div class="reveal">
+        <div class="wrap">
+          <div class="net-head reveal">
             <h2 class="lede">Un direct qui <em>plie</em> sans casser.</h2>
-            <ul class="facts">
-              <li><strong>La qualité s'ajuste en cours de route</strong><span>Quand le débit baisse, l'image descend d'un cran au lieu de se figer.</span></li>
-              <li><strong>Un segment faible se remplace</strong><span>Si un morceau arrive trop mal, il est remplacé au lieu d'être subi.</span></li>
-              <li><strong>Un mode économie de données</strong><span>Pour les forfaits serrés et les réseaux capricieux.</span></li>
-            </ul>
+            <p class="sub">Le même match, le même réseau qui flanche. À gauche une lecture classique, à droite Prisme. Prenez le curseur et coupez le débit vous-même.</p>
+          </div>
+          <div class="duel" data-bw={JSON.stringify(bw)}>
+            <figure class="set classic">
+              <div class="tube">
+                <canvas width="480" height="270"></canvas>
+                <span class="spin" aria-hidden="true"></span>
+                <span class="badge">Chargement…</span>
+              </div>
+              <figcaption><b>Lecture classique</b><span class="state"><i></i><em>En direct</em></span></figcaption>
+            </figure>
+            <figure class="set prisme">
+              <div class="tube">
+                <canvas width="480" height="270"></canvas>
+                <span class="badge q">1080p</span>
+              </div>
+              <figcaption><b>Prisme</b><span class="state"><i></i><em>En direct</em></span></figcaption>
+            </figure>
           </div>
           <figure class="chart" aria-labelledby="chart-cap">
-            <svg viewBox="0 0 800 340" role="img" aria-label="Schéma comparant une lecture classique, qui s'interrompt quand le débit chute, et une lecture élastique, qui continue.">
-              <text class="lane" x="0" y="14">Débit du réseau</text>
-              <g class="reveal-mask">
-                <polygon class="bw" points={bwArea} style="stroke:none" />
-                <polyline class="bw" points={bwLine} style="fill:none" />
-              </g>
-              <text class="lane" x="0" y="196">Lecture classique</text>
-              <g class="reveal-mask d2">
-                {classic.map((s) => (
-                  <rect class={s.ok ? "seg-classic" : "seg-stall"} x={s.x + 2} y="206" width={s.w - 4} height="30" rx="4" />
-                ))}
-              </g>
-              <text class="lane" x="0" y="278">Lecture élastique</text>
-              <g class="reveal-mask d3">
-                <rect class="seg-ok" x="2" y="288" width="796" height="30" rx="4" />
-              </g>
-            </svg>
-            <figcaption id="chart-cap">Schéma simulé pour illustrer le principe, non mesuré.</figcaption>
+            <div class="scrub">
+              <svg viewBox="0 0 800 252" aria-hidden="true">
+                <text class="lane" x="0" y="14">Débit du réseau</text>
+                <g class="reveal-mask">
+                  <polygon class="bw" points={bwArea} style="stroke:none" />
+                  <polyline class="bw" points={bwLine} style="fill:none" />
+                </g>
+                <text class="lane" x="0" y="180">Classique</text>
+                <g class="reveal-mask d2">
+                  {classic.map((s) => (
+                    <rect class={s.k ? "seg-stall" : "seg-classic"} x={s.x + 1} y="188" width={s.w - 2} height="14" rx="3" />
+                  ))}
+                </g>
+                <text class="lane" x="0" y="228">Prisme</text>
+                <g class="reveal-mask d3">
+                  {elastic.map((s) => (
+                    <rect class={`seg-ok l${s.k}`} x={s.x + 1} y="236" width={s.w - 2} height="14" rx="3" />
+                  ))}
+                </g>
+                <g class="head">
+                  <line x1="0" x2="0" y1="22" y2="252" />
+                  <circle r="7" cx="0" cy="0" />
+                </g>
+              </svg>
+              <input type="range" min="0" max="800" step="1" value="0" aria-label="Moment de la démonstration : faites glisser pour faire varier le débit" />
+            </div>
+            <figcaption id="chart-cap">Démonstration simulée pour illustrer le principe, non mesurée.</figcaption>
           </figure>
+          <ul class="facts reveal">
+            <li><strong>La qualité s'ajuste en cours de route</strong><span>Quand le débit baisse, l'image descend d'un cran au lieu de se figer.</span></li>
+            <li><strong>Un segment faible se remplace</strong><span>Si un morceau arrive trop mal, il est remplacé au lieu d'être subi.</span></li>
+            <li><strong>Un mode économie de données</strong><span>Pour les forfaits serrés et les réseaux capricieux.</span></li>
+          </ul>
         </div>
       </section>
 
@@ -159,7 +205,16 @@ const classic = [
         <div class="wrap">
           <h2 class="lede reveal">Deux gestes, <em>rien d'autre.</em></h2>
           <p class="sub reveal">Un aperçu de l'interface : balayer pour composer son fil, faire défiler pour changer de chaîne.</p>
+          <div class="hscroll" data-demo><div class="demo-pin"><div class="htrack">
+          <div class="hpanel hp-gest">
+          <div class="scene">
           <div class="gest-grid">
+            <div class="floor" aria-hidden="true"></div>
+            <div class="depth" aria-hidden="true">
+              {DEPTH.map(([slug, x, y, z]) => (
+                <i style={`--x:${x}%;--y:${y}px;--z:${z}px;--b:${(-z / 260).toFixed(1)}px`}><img src={`/genres/genre_${slug}-800.webp`} alt="" width="800" height="600" loading="lazy" /></i>
+              ))}
+            </div>
             <div class="gest reveal" id="swipe">
               <div class="phone">
                 <div class="screen">
@@ -188,14 +243,18 @@ const classic = [
               <h3><span>1</span>Balayez vos genres</h3>
               <p>Tirez une carte à droite pour garder, à gauche pour passer. Essayez.</p>
             </div>
+            <div class="link reveal" aria-hidden="true">
+              <svg viewBox="0 0 120 40"><path d="M4 30 C 40 2, 80 2, 112 22" /><path d="M102 14 L113 23 L100 27" /></svg>
+              <span>Ce que vous gardez<br />arrive dans le fil</span>
+            </div>
             <div class="gest reveal">
               <div class="phone">
                 <div class="screen">
                   <div class="feed" tabindex="0" aria-label="Aperçu du fil vertical">
-                    {GENRES.slice(0, 4).map((g, i) => (
+                    {GENRES.slice(6, 10).map((g, i) => (
                       <div class="slide">
                         <img src={`/genres/genre_${g.slug}-800.webp`} alt="" width="800" height="600" loading="lazy" draggable="false" />
-                        <span class="tag">Genre {String(i + 1).padStart(2, "0")}</span>
+                        <span class="tag">Genre {String(i + 7).padStart(2, "0")}</span>
                         <h4>{g.name}</h4>
                         <span class="q"><i aria-hidden="true"><s style="height:4px"></s><s style="height:7px"></s><s style="height:10px"></s><s style="height:12px"></s></i>Qualité : auto</span>
                       </div>
@@ -210,55 +269,74 @@ const classic = [
               <p>Une chaîne par écran. Glissez vers le haut pour passer à la suivante.</p>
             </div>
           </div>
-          <figure class="demo-film reveal">
-            <button class="demo-play" type="button" aria-label="Lire la démo de 10 secondes (vidéo, 190 Ko)">
-              <img src="/demo/demo-poster.webp" alt="Aperçu de la démo : le lecteur Trigenys Live tient en 3G" width="960" height="540" loading="lazy" />
-              <span class="demo-badge"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Voir la démo · 10 s</span>
-            </button>
-            <figcaption>Les deux gestes, puis le lecteur qui tient quand le réseau passe en 3G.</figcaption>
-          </figure>
+          </div>
+          </div>
+            <div class="hpanel hp-demo">
+              <p class="demo-kicker">La démo, au rythme de votre défilement</p>
+              <figure class="demo-film">
+                <div class="demo-screen">
+                  <video src="/demo/demo-960.mp4" poster="/demo/demo-poster.webp" width="960" height="540" muted playsinline controls preload="none" aria-label="Démo de Prisme, 10 secondes, sans son"></video>
+                </div>
+                <ol class="demo-steps">
+                  {[["01", "Balayez vos genres", 0, 0.34], ["02", "Une chaîne par geste", 0.34, 0.65], ["03", "Le direct tient en 3G", 0.65, 1]].map(([n, t, a, b]) => (
+                    <li style={`--a:${a};--b:${b}`}><button type="button" data-at={a}><i></i><b>{n}</b> {t}</button></li>
+                  ))}
+                </ol>
+              </figure>
+            </div>
+          </div></div></div>
         </div>
       </section>
 
       <section class="close">
         <div class="wrap">
-          <h2 class="reveal">Allumez la télé.</h2>
-          <div class="close-row reveal">
-            <a class="btn ink" href={APK_URL}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
-              Télécharger l'APK
-            </a>
-            <p>Version de test, à installer à la main : l'APK se trouve sur la page des versions du dépôt.</p>
+          <div class="crt-stage">
+          <div class="crt-world">
+            <div class="floor" aria-hidden="true"></div>
+            <div class="depth" aria-hidden="true">
+              {CRT_DEPTH.map(([slug, x, y, z, k]) => (
+                <i style={`--x:${x}%;--y:${y}px;--z:${z}px;--k:${k};--b:${(-z / 260).toFixed(1)}px`}><img src={`/genres/genre_${slug}-800.webp`} alt="" width="800" height="600" loading="lazy" /></i>
+              ))}
+            </div>
+          <div class="crt" data-crt>
+            <div class="crt-screen">
+              <div class="crt-on">
+                <h2>Allumez la télé.</h2>
+                <div class="close-row">
+                  <a class="btn ink pulse" href={APK_URL}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
+                    Télécharger l'APK
+                  </a>
+                  <p>Version de test, à installer à la main : l'APK se trouve sur la page des versions du dépôt.</p>
+                </div>
+              </div>
+              <figure class="crt-qr crt-on">
+                <div class="qr" set:html={qr} />
+                <figcaption>Sur un autre écran ? Scannez pour télécharger.</figcaption>
+              </figure>
+            </div>
+            <i class="crt-led" aria-hidden="true"></i>
+            <b class="crt-face l" aria-hidden="true"></b><b class="crt-face r" aria-hidden="true"></b><b class="crt-face t" aria-hidden="true"></b><b class="crt-face b" aria-hidden="true"></b>
           </div>
+          </div></div>
         </div>
-        <span class="ghost-tv" aria-hidden="true">TV</span>
       </section>
     </main>
 
     <footer>
-      <p>Les images de genres sont libres de droits (CC0), voir les <a href={CREDITS_URL}>crédits</a>. Aucune chaîne n'est affichée sur cette page.</p>
+      <p>Les illustrations de genres sont des visuels originaux réalisés pour Prisme, voir leur <a href={CREDITS_URL}>fiche de création</a>. Aucune chaîne n'est affichée sur cette page.</p>
       <a href={REPO_URL}>Code source sur GitHub</a>
     </footer>
 
     <script>
-      // Démo : la vidéo n'est téléchargée qu'au clic (page légère en 3G).
-      document.querySelectorAll<HTMLButtonElement>(".demo-play").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const v = document.createElement("video");
-          v.src = "/demo/demo-960.mp4";
-          v.poster = "/demo/demo-poster.webp";
-          v.width = 960; v.height = 540;
-          v.controls = true; v.playsInline = true; v.muted = true; v.autoplay = true;
-          v.setAttribute("aria-label", "Démo de Trigenys Live, 10 secondes, sans son");
-          btn.replaceWith(v);
-          v.focus();
-        }, { once: true });
-      });
       import "../scripts/smoke.ts";
       import "../scripts/embers.ts";
       import "../scripts/hero.ts";
       import "../scripts/swipe.ts";
+      import "../scripts/net.ts";
       import "../scripts/nav.ts";
+      import "../scripts/demo.ts";
+      import "../scripts/crt.ts";
     </script>
   </body>
 </html>

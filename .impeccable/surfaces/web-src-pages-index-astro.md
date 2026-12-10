@@ -10,7 +10,7 @@ related_targets: []
 Mode: Persuade. Build path: code-led (aucun outil d'image disponible).
 Audience : spectateurs mobiles d'Afrique centrale, 3G/4G, Android d'entrée de gamme, et les décideurs qui voient la démo sur ordinateur.
 Action : télécharger l'APK (lien vers les releases GitHub, à confirmer avant mise en ligne).
-Preuve : les 11 genres (images CC0), l'onboarding par balayage, le fil vertical, l'algorithme v6 (simulé, jamais chiffré en production). Aucun logo de chaîne, aucun témoignage, aucun chiffre d'audience.
+Preuve : les 11 genres (montages originaux, voir `design/genre-images/PROMPTS.md`), l'onboarding par balayage, le fil vertical, l'algorithme v6 (simulé, jamais chiffré en production). Aucun logo de chaîne, aucun témoignage, aucun chiffre d'audience.
 
 ## Direction contract
 

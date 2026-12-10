@@ -2,7 +2,18 @@
 export const APK_URL = "https://github.com/Trigenys/trigenys-live/releases/latest";
 export const REPO_URL = "https://github.com/Trigenys/trigenys-live";
 export const CREDITS_URL =
-  "https://github.com/Trigenys/trigenys-live/blob/main/android/feature-onboarding/IMAGES-CREDITS.md";
+  "https://github.com/Trigenys/trigenys-live/blob/main/design/genre-images/PROMPTS.md";
+
+// Démo réseau (simulée) : seuil sous lequel une lecture classique se fige, et paliers de Prisme (largeur de rendu en px).
+export const NET = {
+  stall: 0.4,
+  levels: [
+    { min: 0.55, label: "1080p", w: 480 },
+    { min: 0.3, label: "480p", w: 150 },
+    { min: 0, label: "240p", w: 72 },
+  ],
+};
+export const levelOf = (v: number) => NET.levels.findIndex((l) => v >= l.min);
 
 export interface Genre {
   slug: string;
