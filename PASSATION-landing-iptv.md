@@ -220,3 +220,7 @@
 ## 2026-12-10 06:46 — Script de clé de signature
 - `tools/android/new-release-key.ps1` : crée la clé release hors dépôt (jamais régénérée si présente), pose les 4 secrets PRISME_KEYSTORE_* via `gh secret set -f` (fichier temporaire supprimé), affiche l empreinte SHA-256. Testé en local avec -NoUpload (clé jetable supprimée).
 - Reste : l utilisateur lance le script, sauvegarde mot de passe + .jks ; puis push de la branche (accord requis) et release_as=0.1.0.
+
+## 2026-12-10 06:49 — Secrets de signature posés
+- L utilisateur a lancé new-release-key.ps1 : PRISME_KEYSTORE_B64 / _PASSWORD / PRISME_KEY_ALIAS / PRISME_KEY_PASSWORD posés (8 secrets/variables release + miroir en place).
+- Prochaine étape : push de feat/android-release-update + PR vers main (accord demandé), puis workflow Release avec release_as=0.1.0 et vérification du miroir (curl sync.flux.trigenys.com/releases/prisme/latest.json). Empreinte du certificat à consigner dans docs/android-release.md quand l utilisateur la fournit.
