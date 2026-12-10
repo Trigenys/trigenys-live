@@ -30,8 +30,15 @@ import com.trigenys.live.coreui.theme.TextOnVideoStyle
 
 /** Bouton d'action principal : le seul bouton orange d'un écran. */
 @Composable
-fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Box(
+fun PrimaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    icon: ImageVector? = null,
+) {
+    val content = if (enabled) LiveColors.OnAccent else LiveColors.Muted
+    Row(
         modifier = modifier
             .defaultMinSize(minHeight = 52.dp)
             .focusRing(LiveShapes.Pill)
@@ -39,9 +46,11 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
             .background(if (enabled) LiveColors.Accent else LiveColors.Surface)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 24.dp, vertical = 14.dp),
-        contentAlignment = Alignment.Center,
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, style = MaterialTheme.typography.labelLarge, color = if (enabled) LiveColors.OnAccent else LiveColors.Muted)
+        if (icon != null) Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
+        Text(text, style = MaterialTheme.typography.labelLarge, color = content)
     }
 }
 
