@@ -212,3 +212,7 @@
 - VPS : utilisateur système `prisme-release` (sans sudo, clé `restrict`), dossier `/srv/flux-releases/prisme` servi par le bloc Caddy existant à `https://sync.flux.trigenys.com/releases/prisme/` (Caddy/DNS inchangés). Test : scp + mv + curl 200 (no-cache), écriture hors dossier refusée, fichier test supprimé.
 - Clé CI générée dans le scratchpad de session (`prisme_mirror`), à mettre en secret puis supprimer localement.
 - Reste à l'utilisateur : `gh secret set PRISME_MIRROR_SSH_KEY` + variables PRISME_MIRROR_URL / _TARGET / _KNOWN_HOSTS ; secrets de signature PRISME_KEYSTORE_* ; puis première release (`release_as=0.1.0`). Branche `feat/android-release-update` non poussée (commits 749b396, 8f3f855).
+
+## 2026-12-10 06:41 — Miroir configuré dans le dépôt
+- Secret PRISME_MIRROR_SSH_KEY et variables PRISME_MIRROR_URL / _TARGET / _KNOWN_HOSTS posés sur Trigenys/trigenys-live ; clé locale supprimée (seule copie : le secret GitHub, la clé publique reste sur le VPS).
+- Reste : secrets de signature PRISME_KEYSTORE_B64 / _PASSWORD / PRISME_KEY_ALIAS / PRISME_KEY_PASSWORD, pousser feat/android-release-update (accord requis), première release release_as=0.1.0.
