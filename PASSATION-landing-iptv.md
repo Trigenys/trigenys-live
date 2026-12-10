@@ -247,3 +247,6 @@
 - PR #10 : .appfactory/pages.json + workflow appfactory-infrastructure.yml (OIDC, chemin canonique AppFactory). Provisionné : projet trigenys-live, https://trigenys-live.pages.dev (200, titre Prisme, vidéo OK).
 - En attente (utilisateur) : CNAME prisme.trigenys.com -> trigenys-live.pages.dev chez Spaceship (DNS externe, non géré par AppFactory). Le domaine est en statut initializing côté Pages.
 - Ensuite : vérifier https://prisme.trigenys.com ; envisager de pointer APK_URL du site vers le miroir.
+
+## 2026-12-10 12:42 — QR code : téléchargement direct
+- APK_URL du site = releases/latest/download/Prisme.apk (au lieu de la page des releases). Le workflow Release ajoute une copie Prisme.apk à chaque release ; ajoutée à la main sur v0.1.0 (lien testé : 200, application/vnd.android.package-archive).
