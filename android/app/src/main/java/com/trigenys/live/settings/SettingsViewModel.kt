@@ -12,12 +12,16 @@ import com.trigenys.live.update.UpdateInfo
 import com.trigenys.live.update.UpdateSource
 import java.io.File
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class SettingsUiState(
     val loading: Boolean = true,
@@ -44,9 +48,15 @@ class SettingsViewModel(
     private val updates: UpdateSource? = null,
     private val versionName: String? = null,
     private val versionCode: Int = 0,
+    /** Échecs d'installation rapportés plus tard par le système. */
+    installFailures: Flow<String> = emptyFlow(),
 ) : ViewModel() {
 
     private val update = MutableStateFlow<UpdateUi>(UpdateUi.Idle)
+
+    init {
+        viewModelScope.launch { installFailures.collect { update.value = UpdateUi.Error(it) } }
+    }
 
     val state: StateFlow<SettingsUiState> = combine(preferences.preferences, update) { prefs, up ->
         SettingsUiState(
@@ -86,6 +96,20 @@ class SettingsViewModel(
         }
     }
 
+    /** [install] est bloquant (copie de l'APK) : il tourne hors du thread principal. */
+    fun installUpdate(install: (File) -> Unit) {
+        val apk = (update.value as? UpdateUi.Ready)?.apk ?: return
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) { install(apk) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                update.value = UpdateUi.Error("Échec de l'installation.")
+            }
+        }
+    }
+
     fun setDataSaver(mode: DataSaverMode) {
         viewModelScope.launch { preferences.setDataSaver(mode) }
     }
@@ -100,7 +124,9 @@ class SettingsViewModel(
             updates: UpdateSource? = null,
             versionName: String? = null,
             versionCode: Int = 0,
-        ): ViewModelProvider.Factory =
-            viewModelFactory { initializer { SettingsViewModel(preferences, updates, versionName, versionCode) } }
+            installFailures: Flow<String> = emptyFlow(),
+        ): ViewModelProvider.Factory = viewModelFactory {
+            initializer { SettingsViewModel(preferences, updates, versionName, versionCode, installFailures) }
+        }
     }
 }

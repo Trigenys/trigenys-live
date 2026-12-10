@@ -5,7 +5,7 @@
 2. Fusion de la PR → tag `vX.Y.Z` + GitHub Release.
 3. Le job `android` de `.github/workflows/release.yml` construit l'APK **signé** du SHA exact du tag (R8 activé), vérifie la signature avec `apksigner`, puis joint à la release :
    `Prisme-vX.Y.Z.apk`, `Prisme-vX.Y.Z.apk.sha256`, `latest.json`.
-4. L'appli lit `latest.json` (Réglages → Mise à jour), télécharge l'APK, vérifie le SHA-256, puis Android propose l'installation **par-dessus** l'ancienne version (données conservées). La signature doit être identique : d'où la clé stable ci-dessous.
+4. L'appli lit `latest.json` (Réglages → Mise à jour) sur le premier miroir qui répond, télécharge l'APK (avec repli sur les autres miroirs), vérifie le SHA-256, puis l'installe **par-dessus** l'ancienne version par une session `PackageInstaller` (données conservées). Android 12+ : confirmation système à la première mise à jour intégrée, silencieuse ensuite (Prisme devient l'installeur). La signature doit être identique : d'où la clé stable ci-dessous.
 
 `versionCode = major*10000 + minor*100 + patch` (calculé par le workflow) ; en local : 0.1.0 / 1.
 
@@ -20,10 +20,27 @@ base64 -w0 prisme-release.jks   # valeur de PRISME_KEYSTORE_B64
 Secrets du dépôt : `PRISME_KEYSTORE_B64`, `PRISME_KEYSTORE_PASSWORD`, `PRISME_KEY_ALIAS`, `PRISME_KEY_PASSWORD`.
 **Sauvegarder `prisme-release.jks` hors dépôt (gestionnaire de mots de passe)** : perdue, plus aucune mise à jour n'est possible, il faut désinstaller. Ne jamais la committer. Sans ces secrets, le job échoue volontairement (pas de release non signée).
 
+## Miroirs
+`BuildConfig.UPDATE_MIRRORS` : manifestes `latest.json` essayés dans l'ordre, séparés par `;` (https seulement).
+Par défaut : GitHub seul. Pour un APK, l'appli essaie l'URL du manifeste puis le même nom de fichier à côté
+des autres manifestes ; seul le SHA-256 du manifeste fait foi.
+
+Miroir VPS (facultatif, actif quand `PRISME_MIRROR_URL` est défini) : le workflow construit l'appli avec
+`<PRISME_MIRROR_URL>/latest.json;<GitHub latest>`, publie d'abord sur GitHub, puis copie l'APK et un
+`latest.json` réécrit (apkUrl du miroir) par `scp`, renommage atomique du manifeste, contrôle par `curl`.
+
+| Réglage du dépôt | Type | Exemple |
+|---|---|---|
+| `PRISME_MIRROR_URL` | variable | `https://<domaine>/releases` |
+| `PRISME_MIRROR_TARGET` | variable | `<utilisateur>@<hôte>:/srv/prisme-releases` |
+| `PRISME_MIRROR_KNOWN_HOSTS` | variable | sortie de `ssh-keyscan -t ed25519 <hôte>` |
+| `PRISME_MIRROR_SSH_KEY` | secret | clé privée dédiée, droits d'écriture limités au dossier |
+
+Côté serveur, Caddy sert le dossier comme pour Flux : `handle_path /releases/* { root * /srv/prisme-releases; header Cache-Control "no-cache"; file_server }`.
+
 ## Dépôt privé (prévu)
-Un dépôt privé rend `latest.json` et l'APK inaccessibles à l'appli. Avant le passage en privé :
-publier `latest.json` et l'APK sur un hébergement public (site, Pages…) et construire l'appli avec
-`-PupdateManifestUrl=https://…/latest.json` (champ `apkUrl` du manifeste à adapter dans le workflow). Le bouton « Télécharger l'APK » du site doit pointer au même endroit.
+Un dépôt privé rend les releases GitHub inaccessibles à l'appli : le miroir VPS devient alors la seule
+source. Le bouton « Télécharger l'APK » du site doit pointer vers le miroir.
 
 ## Écart AppFactory
 `appfactory-project-automation` fournit Release Please (réutilisé tel quel) mais pas de variante Android

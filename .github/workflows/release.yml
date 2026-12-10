@@ -43,6 +43,8 @@ jobs:
       TAG: ${{ needs.release.outputs.tag_name }}
       VERSION: ${{ needs.release.outputs.version }}
       GH_TOKEN: ${{ github.token }}
+      # Miroir VPS facultatif (voir docs/android-release.md) : vide = GitHub seul.
+      MIRROR_URL: ${{ vars.PRISME_MIRROR_URL }}
       PRISME_KEYSTORE_PASSWORD: ${{ secrets.PRISME_KEYSTORE_PASSWORD }}
       PRISME_KEY_ALIAS: ${{ secrets.PRISME_KEY_ALIAS }}
       PRISME_KEY_PASSWORD: ${{ secrets.PRISME_KEY_PASSWORD }}
@@ -77,8 +79,10 @@ jobs:
           IFS=. read -r MA MI PA <<< "${VERSION%%-*}"
           CODE=$((MA * 10000 + MI * 100 + PA))
           echo "CODE=$CODE" >> "$GITHUB_ENV"
+          GITHUB_LATEST="https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/latest.json"
+          MIRRORS="${MIRROR_URL:+${MIRROR_URL%/}/latest.json;}$GITHUB_LATEST"
           ./gradlew $GRADLE_CI_ARGS testDebugUnitTest assembleRelease \
-            -PappVersionName="$VERSION" -PappVersionCode="$CODE"
+            -PappVersionName="$VERSION" -PappVersionCode="$CODE" -PupdateMirrors="$MIRRORS"
 
       - name: Vérifier la signature et préparer les fichiers
         run: |
@@ -95,3 +99,24 @@ jobs:
 
       - name: Publier sur la release
         run: gh release upload "$TAG" "$RUNNER_TEMP"/out/* --clobber --repo "$GITHUB_REPOSITORY"
+
+      # Après GitHub, qui sert de repli. APK d'abord, manifeste ensuite (renommage atomique) :
+      # le manifeste du miroir ne désigne jamais un fichier absent.
+      - name: Publier sur le miroir VPS
+        if: env.MIRROR_URL != ''
+        env:
+          SSH_KEY: ${{ secrets.PRISME_MIRROR_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.PRISME_MIRROR_KNOWN_HOSTS }}
+          TARGET: ${{ vars.PRISME_MIRROR_TARGET }}
+        run: |
+          [ -n "$SSH_KEY" ] && [ -n "$KNOWN_HOSTS" ] && [ -n "$TARGET" ] || { echo "Miroir configuré mais PRISME_MIRROR_SSH_KEY, PRISME_MIRROR_KNOWN_HOSTS ou PRISME_MIRROR_TARGET manque." >&2; exit 1; }
+          install -m 600 /dev/null "$RUNNER_TEMP/mirror_key" && printf '%s\n' "$SSH_KEY" > "$RUNNER_TEMP/mirror_key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          SSH_OPTS=(-i "$RUNNER_TEMP/mirror_key" -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes)
+          APK="Prisme-v${VERSION}.apk"
+          jq --arg u "${MIRROR_URL%/}/$APK" '.apkUrl = $u' "$RUNNER_TEMP/out/latest.json" > "$RUNNER_TEMP/mirror-latest.json"
+          scp "${SSH_OPTS[@]}" "$RUNNER_TEMP/out/$APK" "$RUNNER_TEMP/out/$APK.sha256" "$TARGET/"
+          scp "${SSH_OPTS[@]}" "$RUNNER_TEMP/mirror-latest.json" "$TARGET/latest.json.tmp"
+          ssh "${SSH_OPTS[@]}" "${TARGET%%:*}" "mv '${TARGET#*:}/latest.json.tmp' '${TARGET#*:}/latest.json'"
+          curl -fsS "${MIRROR_URL%/}/latest.json" | jq -e --arg c "$CODE" '.versionCode == ($c | tonumber)'
+          rm -f "$RUNNER_TEMP/mirror_key"

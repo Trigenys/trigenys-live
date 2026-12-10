@@ -46,7 +46,7 @@ import com.trigenys.live.coreui.icons.LiveIcons
 import com.trigenys.live.coreui.theme.LiveColors
 import com.trigenys.live.coreui.theme.LiveShapes
 import com.trigenys.live.data.usage.DataSaverMode
-import com.trigenys.live.update.ApkInstaller
+import com.trigenys.live.update.SessionInstaller
 
 @Composable
 fun SettingsRoute(viewModel: SettingsViewModel, onBack: () -> Unit) {
@@ -59,7 +59,7 @@ fun SettingsRoute(viewModel: SettingsViewModel, onBack: () -> Unit) {
         onTelemetryConsent = viewModel::setTelemetryConsent,
         onCheckUpdate = viewModel::checkForUpdate,
         onDownloadUpdate = viewModel::downloadUpdate,
-        onInstallUpdate = { (state.update as? UpdateUi.Ready)?.let { ApkInstaller.install(context, it.apk) } },
+        onInstallUpdate = { viewModel.installUpdate { SessionInstaller.install(context.applicationContext, it) } },
     )
 }
 

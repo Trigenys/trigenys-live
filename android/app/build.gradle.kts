@@ -15,12 +15,12 @@ android {
         // Le workflow de release injecte la version du tag ; en local on garde 0.1.0.
         versionCode = (findProperty("appVersionCode") as String?)?.toInt() ?: 1
         versionName = (findProperty("appVersionName") as String?) ?: "0.1.0"
-        // Source des mises à jour : publiée par le workflow de release. Si le dépôt devient privé,
-        // la pointer vers un hébergement public (voir docs/android-release.md).
+        // Manifestes latest.json essayés dans l'ordre (séparés par ;). Le workflow de release y place
+        // le miroir VPS avant GitHub quand il est configuré (voir docs/android-release.md).
         buildConfigField(
             "String",
-            "UPDATE_MANIFEST_URL",
-            "\"${findProperty("updateManifestUrl") ?: "https://github.com/Trigenys/trigenys-live/releases/latest/download/latest.json"}\"",
+            "UPDATE_MIRRORS",
+            "\"${findProperty("updateMirrors") ?: "https://github.com/Trigenys/trigenys-live/releases/latest/download/latest.json"}\"",
         )
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

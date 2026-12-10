@@ -1,10 +1,5 @@
 package com.trigenys.live.update
 
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
-import androidx.core.content.FileProvider
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -58,24 +53,54 @@ fun sha256Hex(file: File): String {
     return md.digest().joinToString("") { "%02x".format(it) }
 }
 
-class HttpUpdateSource(private val manifestUrl: String, private val dir: File) : UpdateSource {
+/** Manifestes https, dans l'ordre de `BuildConfig.UPDATE_MIRRORS` (séparés par `;` ou des blancs). */
+fun parseMirrors(spec: String): List<String> =
+    spec.split(';', ' ', '\n', '\t').map { it.trim() }.filter { it.startsWith("https://") }.distinct()
+
+/**
+ * APK à essayer : celui du manifeste, puis le même nom de fichier à côté des manifestes des autres
+ * miroirs. Le SHA-256 du manifeste reste la seule garantie d'intégrité, quel que soit le miroir.
+ */
+fun apkCandidates(info: UpdateInfo, manifests: List<String>): List<String> {
+    val name = info.apkUrl.substringAfterLast('/')
+    return (listOf(info.apkUrl) + manifests.map { it.substringBeforeLast('/') + "/" + name }).distinct()
+}
+
+class HttpUpdateSource(private val manifests: List<String>, private val dir: File) : UpdateSource {
 
     override suspend fun check(installedVersionCode: Int): UpdateCheck = withContext(Dispatchers.IO) {
-        try {
-            val info = parseManifest(open(manifestUrl).inputStream.bufferedReader().use { it.readText() })
-            if (info.versionCode > installedVersionCode) UpdateCheck.Available(info) else UpdateCheck.UpToDate
-        } catch (e: IOException) {
-            UpdateCheck.Failed("Impossible de joindre le serveur de mises à jour.")
+        for (url in manifests) {
+            val info = try {
+                parseManifest(open(url).inputStream.bufferedReader().use { it.readText() })
+            } catch (e: IOException) {
+                continue
+            }
+            return@withContext if (info.versionCode > installedVersionCode) UpdateCheck.Available(info) else UpdateCheck.UpToDate
         }
+        UpdateCheck.Failed("Impossible de joindre le serveur de mises à jour.")
     }
 
     override suspend fun download(info: UpdateInfo, onProgress: (Float) -> Unit): File = withContext(Dispatchers.IO) {
         dir.mkdirs()
         dir.listFiles()?.forEach { it.delete() }
         val out = File(dir, "prisme-${info.versionName}.apk")
-        val conn = open(info.apkUrl)
+        var last: IOException = IOException("Aucun miroir disponible.")
+        for (url in apkCandidates(info, manifests)) {
+            try {
+                fetch(url, out, onProgress)
+                if (sha256Hex(out) == info.sha256) return@withContext out
+                last = IOException("Fichier corrompu : l'empreinte ne correspond pas, installation annulée.")
+            } catch (e: IOException) {
+                last = IOException("Échec du téléchargement.", e)
+            }
+            out.delete()
+        }
+        throw last
+    }
+
+    private fun fetch(url: String, out: File, onProgress: (Float) -> Unit) {
+        val conn = open(url)
         val total = conn.contentLengthLong
-        val md = MessageDigest.getInstance("SHA-256")
         var done = 0L
         conn.inputStream.use { input ->
             out.outputStream().use { sink ->
@@ -84,17 +109,11 @@ class HttpUpdateSource(private val manifestUrl: String, private val dir: File) :
                     val n = input.read(buf)
                     if (n < 0) break
                     sink.write(buf, 0, n)
-                    md.update(buf, 0, n)
                     done += n
                     if (total > 0) onProgress(done.toFloat() / total)
                 }
             }
         }
-        if (md.digest().joinToString("") { "%02x".format(it) } != info.sha256) {
-            out.delete()
-            throw IOException("Fichier corrompu : l'empreinte ne correspond pas, installation annulée.")
-        }
-        out
     }
 
     private fun open(url: String): HttpURLConnection {
@@ -103,20 +122,5 @@ class HttpUpdateSource(private val manifestUrl: String, private val dir: File) :
         c.readTimeout = 30_000
         if (c.responseCode !in 200..299) { c.disconnect(); throw IOException("HTTP ${c.responseCode}") }
         return c
-    }
-}
-
-object ApkInstaller {
-    /** Android exige l'autorisation « sources inconnues » pour cette appli, accordée une seule fois. */
-    fun install(context: Context, apk: File) {
-        val intent = if (context.packageManager.canRequestPackageInstalls()) {
-            val uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", apk)
-            Intent(Intent.ACTION_VIEW)
-                .setDataAndType(uri, "application/vnd.android.package-archive")
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        } else {
-            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
-        }
-        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }
