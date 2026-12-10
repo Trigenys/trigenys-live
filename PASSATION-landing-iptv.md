@@ -295,3 +295,10 @@
 - Corrigé : affirmation fausse « un segment faible se remplace » (remplacée par le flux de secours réel) ; dock qui recouvrait le pied de page.
 - Bloquants : identité légale (raison sociale, forme, RCCM, NIU, directeur de publication) absente partout, champs null masqués ; pas d'adresse partners@ ; CGU sans droit applicable (revue juridique) ; source d'import dearbulut sans preuve de droits (à désactiver ou conditionner).
 - Pas de fusion ni de déploiement prod avant validation de l'utilisateur. PR #19 (Direct vertical) attend toujours son accord pour fusion + release 0.2.1.
+
+## 2026-12-10 19:46 — PR #20 fusionnée, checkout local sur main
+
+- PR #20 (pages partenaires / informations légales FR+EN, SEO) fusionnée (2b79c92) et en ligne sur trigenys-live.pages.dev (vérifié : /, /partenaires/, /en/legal/, robots.txt, sitemap.xml en 200).
+- Checkout local repassé sur main ; fichiers non commités de l'autre session (prisme.*, nogl.png, server.mjs, package*.json) laissés intacts.
+- En attente : PR #19 (Direct vertical, branche feat/direct-vertical-lecteur-haut) → fusion + release 0.2.1 sur accord de l'utilisateur.
+- Bloquants légaux : identité Trigenys Group (raison sociale, RCCM, NIU, directeur de publication) à saisir dans web/src/data/institutional.ts (LEGAL_FIELDS) ; source d'import dearbulut à désactiver ou conditionner.
