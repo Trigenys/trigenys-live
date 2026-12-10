@@ -1,5 +1,6 @@
 // Ruban de programmes + cadran. Un seul état : `pos` (position flottante) qui suit `target`.
 // Le ruban est circulaire : après le dernier genre vient le premier, sans rembobinage.
+import { loadVideo } from "./media";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const stage = document.getElementById("ribbon") as HTMLElement | null;
 if (stage) init(stage);
@@ -75,8 +76,12 @@ function init(stage: HTMLElement) {
       v.setAttribute("aria-hidden", "true");
       // un clip encore en chargement quand on quitte le genre ne doit pas se rallumer
       v.addEventListener("playing", () => (shown === k ? v!.classList.add("on") : v!.pause()));
-      v.src = `/genres/genre_${panels[k].dataset.slug}.mp4`;
+      const nv = v;
+      loadVideo(nv, `/genres/genre_${panels[k].dataset.slug}.mp4`).then(() => {
+        if (shown === k) nv.play().catch(() => {});
+      });
       panelImg(k).after(v);
+      return;
     }
     v.play().catch(() => {});
   }

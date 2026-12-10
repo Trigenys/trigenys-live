@@ -250,3 +250,9 @@
 
 ## 2026-12-10 12:42 — QR code : téléchargement direct
 - APK_URL du site = releases/latest/download/Prisme.apk (au lieu de la page des releases). Le workflow Release ajoute une copie Prisme.apk à chaque release ; ajoutée à la main sur v0.1.0 (lien testé : 200, application/vnd.android.package-archive).
+
+## 2026-12-10 12:57 — Onboarding animé + vidéos du site
+- Branche fix/onboarding-icones-images (non poussée au moment de l'entrée).
+- Android : icônes ♥/✕ sur J'aime/Bof (PrimaryButton accepte icon), tampons avec icônes, ReactionBurst.kt (pluie de cœurs / croix projetées, rien si animations système coupées), invite « Glisse » + esquisse d'aller-retour sur la 1re carte (garde holder.interacted : sinon l'esquisse annulait un glissement rapide). Images genre_*.webp régénérées depuis web/public/genres (720x960, recadrage centré 3:4). Baselines Roborazzi onboarding_genre/welcome réenregistrées.
+- Site : Cloudflare Pages ne sert pas le 206 (Range) → démo figée sur l'image noire, vidéos bloquées sur Safari. web/src/scripts/media.ts loadVideo() charge en blob ; utilisé par hero.ts, net.ts, demo.ts (bureau + mobile).
+- Prochaine étape : vérif Gradle complète, commit, PR, merge, vérifier seekable sur le site en ligne, release 0.1.1 (Release Please).

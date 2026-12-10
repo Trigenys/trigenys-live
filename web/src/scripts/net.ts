@@ -1,5 +1,6 @@
 // Démo réseau : une courbe de débit simulée pilote deux télés, une lecture classique qui se fige et Prisme qui baisse de palier.
 import { NET, levelOf } from "../data/site";
+import { loadVideo } from "./media";
 
 const duel = document.querySelector<HTMLElement>(".duel");
 const scrub = document.querySelector<HTMLElement>(".net .scrub");
@@ -85,7 +86,9 @@ if (duel && scrub) {
     on = e.isIntersecting;
     if (on && clipOk && !video) {
       video = document.createElement("video");
-      Object.assign(video, { muted: true, loop: true, playsInline: true, src: "/genres/genre_sport.mp4" });
+      Object.assign(video, { muted: true, loop: true, playsInline: true });
+      const v = video;
+      loadVideo(v, "/genres/genre_sport.mp4").then(() => { if (on) v.play().catch(() => {}); });
     }
     if (video) on ? video.play().catch(() => {}) : video.pause();
     if (on && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
