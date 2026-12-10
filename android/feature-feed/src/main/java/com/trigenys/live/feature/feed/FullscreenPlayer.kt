@@ -70,7 +70,6 @@ private class DragHolder {
 /** Plein écran paysage : vidéo entière, précédente/suivante aux bords, glissement vertical pour zapper. */
 @Composable
 internal fun FullscreenPlayer(state: FeedUiState, player: LivePlayer, viewModel: FeedViewModel) {
-    LandscapeEffect()
     SystemBarsEffect(hidden = true)
     val channel = state.current ?: return
     val playing = state.player.sourceId == channel.id

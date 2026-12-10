@@ -34,7 +34,7 @@ class ChannelsScreenTest {
         val vm = ChannelsViewModel(TestChannels.repository(), InMemoryPreferencesRepository())
         var selected: String? = null
         compose.setContent {
-            TrigenysTheme { ChannelsRoute(vm, onBack = {}, onSelect = { selected = it }, onOpenSettings = {}) }
+            TrigenysTheme { ChannelsRoute(vm, onSelect = { selected = it }) }
         }
         compose.onRoot().captureRoboImage("channels_list.png")
         compose.onNodeWithTag("search").performTextInput("cine")
@@ -52,7 +52,7 @@ class ChannelsScreenTest {
         }
         val vm = ChannelsViewModel(slow, InMemoryPreferencesRepository())
         compose.setContent {
-            TrigenysTheme { ChannelsRoute(vm, onBack = {}, onSelect = {}, onOpenSettings = {}) }
+            TrigenysTheme { ChannelsRoute(vm, onSelect = {}) }
         }
         compose.onNodeWithTag("channels-skeleton").assertExists()
         compose.onNodeWithContentDescription("Chargement des chaînes").assertExists()

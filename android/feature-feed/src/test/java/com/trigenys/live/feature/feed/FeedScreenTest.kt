@@ -43,7 +43,7 @@ class FeedScreenTest {
 
     private fun launch() {
         vm = FeedViewModel(TestChannels.repository(), prefs, network, player)
-        compose.setContent { TrigenysTheme { FeedRoute(vm, onOpenChannels = {}) } }
+        compose.setContent { TrigenysTheme { FeedRoute(vm) } }
         compose.waitForIdle()
     }
 
@@ -158,7 +158,7 @@ class FeedScreenTest {
             TestChannels.repository().load()
         }
         vm = FeedViewModel(slow, prefs, network, player)
-        compose.setContent { TrigenysTheme { FeedRoute(vm, onOpenChannels = {}) } }
+        compose.setContent { TrigenysTheme { FeedRoute(vm) } }
         compose.onNodeWithTag("feed-skeleton").assertExists()
         compose.onNodeWithTag("feed-pager").assertDoesNotExist()
         compose.onRoot().captureRoboImage("feed_skeleton.png")
@@ -172,7 +172,7 @@ class FeedScreenTest {
     @Test
     fun screenshotCatalogueError() {
         vm = FeedViewModel(TestChannels.failingRepository(), prefs, network, player)
-        compose.setContent { TrigenysTheme { FeedRoute(vm, onOpenChannels = {}) } }
+        compose.setContent { TrigenysTheme { FeedRoute(vm) } }
         compose.waitForIdle()
         compose.onNodeWithText("Impossible de charger les chaînes").assertExists()
         compose.onRoot().captureRoboImage("feed_catalogue_error.png")

@@ -256,3 +256,22 @@
 - Android : icônes ♥/✕ sur J'aime/Bof (PrimaryButton accepte icon), tampons avec icônes, ReactionBurst.kt (pluie de cœurs / croix projetées, rien si animations système coupées), invite « Glisse » + esquisse d'aller-retour sur la 1re carte (garde holder.interacted : sinon l'esquisse annulait un glissement rapide). Images genre_*.webp régénérées depuis web/public/genres (720x960, recadrage centré 3:4). Baselines Roborazzi onboarding_genre/welcome réenregistrées.
 - Site : Cloudflare Pages ne sert pas le 206 (Range) → démo figée sur l'image noire, vidéos bloquées sur Safari. web/src/scripts/media.ts loadVideo() charge en blob ; utilisé par hero.ts, net.ts, demo.ts (bureau + mobile).
 - Prochaine étape : vérif Gradle complète, commit, PR, merge, vérifier seekable sur le site en ligne, release 0.1.1 (Release Please).
+
+## 2026-12-10 13:06 — Vérif site en ligne + release 0.1.1
+
+- Site en ligne (main deb0bc7) : démo chargée en blob, `seekable 0-10`, clips de genres OK (Chrome).
+- PR #13 (release 0.1.1) fusionnée avec l'accord de l'utilisateur.
+- Non vérifié : Safari/iOS, animations sur appareil réel.
+
+## 2026-12-10 16:17 — Barre de navigation en bas (Android)
+
+- Branche feat/barre-navigation-bas. LiveBottomBar (core-ui, NavigationBar M3 aux couleurs Prisme) : onglets Direct / Chaînes / Réglages, montée dans LiveNavHost, masquée en plein écran et pendant l'onboarding.
+- Boutons devenus redondants retirés : liste des chaînes dans le Direct, Retour et Réglages dans Chaînes, Retour dans Réglages. Retour système depuis un onglet ramène au Direct.
+- Vérifié : testDebugUnitTest, verifyRoborazziDebug, lintDebug, assembleDebug au vert ; baselines réenregistrées + bottom_bar.png.
+- Non vérifié sur appareil : léger saut de mise en page possible quand le Direct masque les barres système (contrôles cachés).
+
+## 2026-12-10 16:23 — Plein écran à la rotation (Android)
+
+- Même branche/PR #15. OrientationEffect (feature-feed/SystemUi.kt) remplace LandscapeEffect : Direct verrouillé en portrait, plein écran en paysage ; tourner le téléphone entre/sort du plein écran si la rotation auto est active (OrientationEventListener, réaction au geste, pas à la tenue). Test heldLandscape.
+- Vérifié : tests, Roborazzi, lint feature-feed, assemble app au vert. Non vérifié sur appareil.
+- Prochaine étape : fusion PR #15 (accord utilisateur requis), puis release 0.2.0 via Release Please.
