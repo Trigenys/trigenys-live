@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "provider": "cloudflare-pages",
+  "repository": "Trigenys/trigenys-live",
+  "projectName": "trigenys-live",
+  "productionBranch": "main",
+  "rootDirectory": "web",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "customDomain": "prisme.trigenys.com"
+}
