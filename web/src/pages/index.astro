@@ -1,7 +1,9 @@
 ---
 import "../styles/global.css";
 import QRCode from "qrcode";
-import { GENRES, APK_URL, REPO_URL, CREDITS_URL, NET, levelOf } from "../data/site";
+import { GENRES, APK_URL, CREDITS_URL, NET, levelOf } from "../data/site";
+import Seo from "../components/Seo.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 
 // QR de téléchargement généré à la compilation : aucun script côté visiteur
 const qr = (await QRCode.toString(APK_URL, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#0e0e10", light: "#ffffff" } })).replace("<svg", '<svg role="img" aria-label="QR code de téléchargement direct de l\'APK"');
@@ -66,8 +68,7 @@ const DEPTH: [string, number, number, number][] = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Prisme — la télé en direct, même quand le réseau flanche</title>
-    <meta name="description" content="Application Android de télévision en direct : onze genres, un fil qu'on balaie, une lecture qui s'adapte à votre connexion." />
+    <Seo title="Prisme — la télé en direct, même quand le réseau flanche" description="Application Android de télévision en direct éditée par Trigenys : onze genres, un fil qu'on balaie, une lecture qui s'adapte à votre connexion. Version bêta, Cameroun." lang="fr" path="/" />
     <meta name="theme-color" content="#0E0E10" />
     <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E0E10'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23FF6A2B'/%3E%3C/svg%3E" />
@@ -195,7 +196,7 @@ const DEPTH: [string, number, number, number][] = [
           </figure>
           <ul class="facts reveal">
             <li><strong>La qualité s'ajuste en cours de route</strong><span>Quand le débit baisse, l'image descend d'un cran au lieu de se figer.</span></li>
-            <li><strong>Un segment faible se remplace</strong><span>Si un morceau arrive trop mal, il est remplacé au lieu d'être subi.</span></li>
+            <li><strong>Un flux de secours prend le relais</strong><span>Si l'adresse d'une chaîne tombe, la lecture passe à son adresse de secours.</span></li>
             <li><strong>Un mode économie de données</strong><span>Pour les forfaits serrés et les réseaux capricieux.</span></li>
           </ul>
         </div>
@@ -323,10 +324,9 @@ const DEPTH: [string, number, number, number][] = [
       </section>
     </main>
 
-    <footer>
-      <p>Les illustrations de genres sont des visuels originaux réalisés pour Prisme, voir leur <a href={CREDITS_URL}>fiche de création</a>. Aucune chaîne n'est affichée sur cette page.</p>
-      <a href={REPO_URL}>Code source sur GitHub</a>
-    </footer>
+    <SiteFooter lang="fr" dock>
+      <p class="foot-note">Les illustrations de genres sont des visuels originaux réalisés pour Prisme, voir leur <a href={CREDITS_URL}>fiche de création</a>. Aucune chaîne n'est affichée sur cette page.</p>
+    </SiteFooter>
 
     <script>
       import "../scripts/smoke.ts";

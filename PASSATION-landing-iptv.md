@@ -287,3 +287,11 @@
 - Constat sur téléphone : en portrait le lecteur rognait (Crop) les chaînes 16:9, on ne voyait que le milieu de l'image.
 - Correctif (branche fix/lecteur-video-entiere) : le Direct affiche la vidéo entière (Fit), comme TikTok pour les vidéos horizontales ; plein écran (bouton ou rotation si rotation auto active) pour la voir en grand.
 - Vérifié : tests + Roborazzi feature-feed, assemble app. Prochaine étape : PR, fusion, release 0.2.1.
+
+## 2026-12-10 19:31 — Landing institutionnelle et partenariats (PR feat/landing-institutionnelle)
+
+- Worktree séparé `../trigenys-live-inst`, branche `feat/landing-institutionnelle` depuis main (pour ne pas toucher aux fichiers non suivis de l'autre session).
+- Ajouté : pages /partenaires/, /en/partners/, /informations-legales/, /en/legal/ (mentions, confidentialité, CGU bêta, droits audiovisuels), pied de page commun, SEO (canonical, OG, hreflang, JSON-LD), sitemap.xml, robots.txt. Données dans web/src/data/institutional.ts.
+- Corrigé : affirmation fausse « un segment faible se remplace » (remplacée par le flux de secours réel) ; dock qui recouvrait le pied de page.
+- Bloquants : identité légale (raison sociale, forme, RCCM, NIU, directeur de publication) absente partout, champs null masqués ; pas d'adresse partners@ ; CGU sans droit applicable (revue juridique) ; source d'import dearbulut sans preuve de droits (à désactiver ou conditionner).
+- Pas de fusion ni de déploiement prod avant validation de l'utilisateur. PR #19 (Direct vertical) attend toujours son accord pour fusion + release 0.2.1.

@@ -1,0 +1,84 @@
+---
+import Layout from "../layouts/Institutional.astro";
+import { PARTNERS, PUBLISHER, ROUTES, mailto, type Lang } from "../data/institutional";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = PARTNERS[lang];
+const other: Lang = lang === "fr" ? "en" : "fr";
+const [aboutId, partnersId] = c.nav.map(([h]) => h.slice(1));
+const rightsAnchor = lang === "fr" ? "#droits" : "#content-rights";
+---
+<Layout lang={lang} title={c.title} description={c.description} path={ROUTES.partners[lang]} altPath={ROUTES.partners[other]} nav={c.nav as [string, string][]}>
+  <section class="i-hero">
+    <div class="i-wrap">
+      <p class="kicker">{c.kicker}</p>
+      <h1>{c.h1[0]}<em>{c.h1[1]}</em></h1>
+      <p class="i-lead">{c.lead}</p>
+      <div class="pitch-row">
+        <a class="btn" href={mailto(lang)}>{c.cta}</a>
+        <a class="more" href={`#${aboutId}`}>{c.about.h}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></a>
+      </div>
+      <dl class="facts-strip">
+        {c.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="i-sec" id={aboutId}>
+    <div class="i-wrap i-split">
+      <div>
+        <h2 class="lede">{c.about.h}</h2>
+        {c.about.p.map((p) => <p class="sub">{p}</p>)}
+      </div>
+      <aside class="state">
+        <h3><i aria-hidden="true"></i>{c.about.stateH}</h3>
+        <ul>{c.about.state.map((s) => <li>{s}</li>)}</ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="i-sec" id={partnersId}>
+    <div class="i-wrap">
+      <h2 class="lede">{c.partners.h}</h2>
+      <p class="sub">{c.partners.lead}</p>
+      <div class="cols">
+        <div class="col">
+          <h3>{c.partners.whoH}</h3>
+          <ul class="ticks">{c.partners.who.map((w) => <li>{w}</li>)}</ul>
+        </div>
+        <div class="col">
+          <h3>{c.partners.whatH}</h3>
+          <ul class="chips">{c.partners.what.map((w) => <li>{w}</li>)}</ul>
+        </div>
+        <div class="col">
+          <h3>{c.partners.modelsH}</h3>
+          <ul class="chips models"><li>FAST</li><li>AVOD</li><li>SVOD</li><li>{lang === "fr" ? "Partage de revenus" : "Revenue share"}</li></ul>
+          <p>{c.partners.models}</p>
+        </div>
+      </div>
+      <div class="rights">
+        <h3>{c.rights.h}</h3>
+        <p>{c.rights.p}</p>
+        <a href={ROUTES.legal[lang] + rightsAnchor}>{c.rights.link}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="i-sec" id="contact">
+    <div class="i-wrap">
+      <div class="contact-card">
+        <div>
+          <h2 class="lede">{c.contact.h}</h2>
+          <p class="sub">{c.contact.p}</p>
+          <a class="btn ink" href={mailto(lang)}>{c.cta}</a>
+        </div>
+        <dl>
+          <div><dt>{c.contact.email}</dt><dd><a href={mailto(lang)}>{PUBLISHER.email}</a></dd></div>
+          <div><dt>{c.contact.phone}</dt><dd><a href={PUBLISHER.phoneHref}>{PUBLISHER.phone}</a> · <a href={PUBLISHER.whatsapp}>WhatsApp</a></dd></div>
+          <div><dt>{c.contact.where}</dt><dd>{c.contact.whereV}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</Layout>

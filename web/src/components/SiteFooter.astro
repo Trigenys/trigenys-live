@@ -1,0 +1,38 @@
+---
+import { PUBLISHER, ROUTES, UI, type Lang } from "../data/institutional";
+import { REPO_URL } from "../data/site";
+
+interface Props { lang: Lang; dock?: boolean }
+const { lang, dock = false } = Astro.props;
+const t = UI[lang].footerLinks;
+const p = ROUTES.partners[lang];
+const l = ROUTES.legal[lang];
+const a = lang === "fr"
+  ? { about: "#a-propos", contact: "#contact", legal: "#mentions-legales", privacy: "#confidentialite", terms: "#conditions", rights: "#droits" }
+  : { about: "#about", contact: "#contact", legal: "#legal-notice", privacy: "#privacy", terms: "#terms", rights: "#content-rights" };
+const other: Lang = lang === "fr" ? "en" : "fr";
+---
+<footer class:list={["site-foot", { "has-dock": dock }]} lang={lang}>
+  <div class="foot-id">
+    <a class="mark" href={ROUTES.home[lang]} aria-label="Prisme"><i aria-hidden="true"></i>Prisme</a>
+    <p>{UI[lang].publisherLine} <a href={PUBLISHER.url}>{PUBLISHER.name}</a>, {UI[lang].publisherWhere} <a href={`mailto:${PUBLISHER.email}`}>{PUBLISHER.email}</a></p>
+    <slot />
+  </div>
+  <nav class="foot-links" aria-label={lang === "fr" ? "Informations" : "Information"}>
+    <ul>
+      <li><a href={p}>{t.partners}</a></li>
+      <li><a href={p + a.about}>{t.about}</a></li>
+      <li><a href={p + a.contact}>{t.contact}</a></li>
+    </ul>
+    <ul>
+      <li><a href={l + a.legal}>{t.legal}</a></li>
+      <li><a href={l + a.privacy}>{t.privacy}</a></li>
+      <li><a href={l + a.terms}>{t.terms}</a></li>
+      <li><a href={l + a.rights}>{t.rights}</a></li>
+    </ul>
+    <ul>
+      <li><a href={ROUTES.partners[other]} hreflang={other} lang={other}>{UI[lang].switchLabel}</a></li>
+      <li><a href={REPO_URL}>{UI[lang].source}</a></li>
+    </ul>
+  </nav>
+</footer>
