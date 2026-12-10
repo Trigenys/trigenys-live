@@ -81,7 +81,7 @@ import kotlin.math.abs
 
 /** Point d'entrée du flux : lecture active tant que l'écran est démarré et affiché. */
 @Composable
-fun FeedRoute(viewModel: FeedViewModel, onOpenChannels: () -> Unit) {
+fun FeedRoute(viewModel: FeedViewModel) {
     val player = viewModel.player
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleStartEffect(viewModel) {
@@ -92,12 +92,12 @@ fun FeedRoute(viewModel: FeedViewModel, onOpenChannels: () -> Unit) {
     if (state.fullscreen) {
         FullscreenPlayer(state, player, viewModel)
     } else {
-        FeedScreen(state, player, viewModel, onOpenChannels)
+        FeedScreen(state, player, viewModel)
     }
 }
 
 @Composable
-fun FeedScreen(state: FeedUiState, player: LivePlayer, viewModel: FeedViewModel, onOpenChannels: () -> Unit) {
+fun FeedScreen(state: FeedUiState, player: LivePlayer, viewModel: FeedViewModel) {
     val controlsShown = state.controlsVisible || state.status != PlaybackStatus.Playing || state.channels.isEmpty()
     SystemBarsEffect(hidden = !controlsShown)
 
@@ -134,7 +134,6 @@ fun FeedScreen(state: FeedUiState, player: LivePlayer, viewModel: FeedViewModel,
                 muted = state.player.muted,
                 onTab = viewModel::selectTab,
                 onToggleMute = viewModel::toggleMute,
-                onOpenChannels = onOpenChannels,
             )
         }
         if (!state.online) OfflineOverlay()
@@ -288,7 +287,6 @@ private fun FeedTopBar(
     muted: Boolean,
     onTab: (FeedTab) -> Unit,
     onToggleMute: () -> Unit,
-    onOpenChannels: () -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -307,13 +305,8 @@ private fun FeedTopBar(
         Spacer(Modifier.weight(1f))
         FeedTab.entries.forEach { t -> TabLabel(t.label, selected = t == tab, onClick = { onTab(t) }) }
         Spacer(Modifier.weight(1f))
-        // Accès unique à la liste des chaînes.
-        IconActionButton(
-            icon = LiveIcons.List,
-            contentDescription = "Toutes les chaînes",
-            onClick = onOpenChannels,
-            background = LiveColors.OverlayButton,
-        )
+        // Contrepoids du bouton son : garde les onglets centrés.
+        Spacer(Modifier.width(48.dp))
     }
 }
 

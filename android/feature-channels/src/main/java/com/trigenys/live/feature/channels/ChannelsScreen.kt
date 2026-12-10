@@ -63,16 +63,12 @@ import com.trigenys.live.data.catalogue.Languages
 @Composable
 fun ChannelsRoute(
     viewModel: ChannelsViewModel,
-    onBack: () -> Unit,
     onSelect: (String) -> Unit,
-    onOpenSettings: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     ChannelsScreen(
         state = state,
-        onBack = onBack,
         onSelect = onSelect,
-        onOpenSettings = onOpenSettings,
         onQuery = viewModel::setQuery,
         onGenre = viewModel::selectGenre,
         onToggleFavorite = viewModel::toggleFavorite,
@@ -82,9 +78,7 @@ fun ChannelsRoute(
 @Composable
 fun ChannelsScreen(
     state: ChannelsUiState,
-    onBack: () -> Unit,
     onSelect: (String) -> Unit,
-    onOpenSettings: () -> Unit,
     onQuery: (String) -> Unit,
     onGenre: (Genre?) -> Unit,
     onToggleFavorite: (String) -> Unit,
@@ -97,17 +91,15 @@ fun ChannelsScreen(
             .statusBarsPadding(),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconActionButton(icon = LiveIcons.ArrowLeft, contentDescription = "Retour", onClick = onBack)
             Text(
                 if (state.loading) "Toutes les chaînes" else "Toutes les chaînes (${state.total})",
                 style = MaterialTheme.typography.titleLarge,
                 color = LiveColors.On,
                 modifier = Modifier.weight(1f).padding(horizontal = 8.dp).semantics { heading() },
             )
-            IconActionButton(icon = LiveIcons.Settings, contentDescription = "Réglages", onClick = onOpenSettings)
         }
         SearchField(
             value = state.query,

@@ -28,7 +28,7 @@ class SettingsScreenTest {
     fun dataSaverAndConsent() {
         val prefs = InMemoryPreferencesRepository()
         val vm = SettingsViewModel(prefs)
-        compose.setContent { TrigenysTheme { SettingsRoute(vm, onBack = {}) } }
+        compose.setContent { TrigenysTheme { SettingsRoute(vm) } }
         compose.onRoot().captureRoboImage("settings.png")
         compose.onNodeWithTag("saver-${DataSaverMode.MAX_SAVING.name}").performClick()
         compose.onNodeWithTag("telemetry").performClick()
@@ -41,7 +41,7 @@ class SettingsScreenTest {
     fun skeletonWhilePreferencesLoad() {
         compose.setContent {
             TrigenysTheme {
-                SettingsScreen(state = SettingsUiState(loading = true), onBack = {}, onDataSaver = {}, onTelemetryConsent = {})
+                SettingsScreen(state = SettingsUiState(loading = true), onDataSaver = {}, onTelemetryConsent = {})
             }
         }
         compose.onNodeWithTag("settings-skeleton").assertExists()

@@ -37,7 +37,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.trigenys.live.coreui.components.IconActionButton
 import com.trigenys.live.coreui.components.SkeletonBox
 import com.trigenys.live.coreui.components.SkeletonContainer
 import com.trigenys.live.coreui.components.dotPattern
@@ -49,12 +48,11 @@ import com.trigenys.live.data.usage.DataSaverMode
 import com.trigenys.live.update.SessionInstaller
 
 @Composable
-fun SettingsRoute(viewModel: SettingsViewModel, onBack: () -> Unit) {
+fun SettingsRoute(viewModel: SettingsViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     SettingsScreen(
         state = state,
-        onBack = onBack,
         onDataSaver = viewModel::setDataSaver,
         onTelemetryConsent = viewModel::setTelemetryConsent,
         onCheckUpdate = viewModel::checkForUpdate,
@@ -66,7 +64,6 @@ fun SettingsRoute(viewModel: SettingsViewModel, onBack: () -> Unit) {
 @Composable
 fun SettingsScreen(
     state: SettingsUiState,
-    onBack: () -> Unit,
     onDataSaver: (DataSaverMode) -> Unit,
     onTelemetryConsent: (Boolean) -> Unit,
     onCheckUpdate: () -> Unit = {},
@@ -81,10 +78,9 @@ fun SettingsScreen(
             .statusBarsPadding(),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(4.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconActionButton(icon = LiveIcons.ArrowLeft, contentDescription = "Retour", onClick = onBack)
             Text(
                 "Réglages",
                 style = MaterialTheme.typography.titleLarge,
