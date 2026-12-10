@@ -89,6 +89,7 @@ fun FeedRoute(viewModel: FeedViewModel) {
         onStopOrDispose { viewModel.setActive(false) }
     }
     BackHandler(enabled = state.fullscreen) { viewModel.setFullscreen(false) }
+    OrientationEffect(state.fullscreen, viewModel::setFullscreen)
     if (state.fullscreen) {
         FullscreenPlayer(state, player, viewModel)
     } else {

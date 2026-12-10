@@ -269,3 +269,9 @@
 - Boutons devenus redondants retirés : liste des chaînes dans le Direct, Retour et Réglages dans Chaînes, Retour dans Réglages. Retour système depuis un onglet ramène au Direct.
 - Vérifié : testDebugUnitTest, verifyRoborazziDebug, lintDebug, assembleDebug au vert ; baselines réenregistrées + bottom_bar.png.
 - Non vérifié sur appareil : léger saut de mise en page possible quand le Direct masque les barres système (contrôles cachés).
+
+## 2026-12-10 16:23 — Plein écran à la rotation (Android)
+
+- Même branche/PR #15. OrientationEffect (feature-feed/SystemUi.kt) remplace LandscapeEffect : Direct verrouillé en portrait, plein écran en paysage ; tourner le téléphone entre/sort du plein écran si la rotation auto est active (OrientationEventListener, réaction au geste, pas à la tenue). Test heldLandscape.
+- Vérifié : tests, Roborazzi, lint feature-feed, assemble app au vert. Non vérifié sur appareil.
+- Prochaine étape : fusion PR #15 (accord utilisateur requis), puis release 0.2.0 via Release Please.
