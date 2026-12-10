@@ -231,7 +231,8 @@ private fun ChannelPager(state: FeedUiState, player: LivePlayer, viewModel: Feed
             val playing = state.player.sourceId == current.id
             val status = if (playing) state.player.status else PlaybackStatus.Loading
             ChannelPoster(current, Modifier, showName = false)
-            if (playing) player.VideoContent(Modifier.fillMaxSize(), fill = true)
+            // Vidéo entière, jamais rognée : une chaîne 16:9 se lit en bandeau, le plein écran sert à la voir en grand.
+            if (playing) player.VideoContent(Modifier.fillMaxSize(), fill = false)
             TopScrim(Modifier.align(Alignment.TopCenter).fillMaxWidth())
             VideoScrim(Modifier.align(Alignment.BottomCenter).fillMaxWidth())
             // Hors ligne, OfflineOverlay occupe le centre : pas de second message en dessous.
