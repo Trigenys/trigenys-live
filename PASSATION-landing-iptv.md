@@ -197,3 +197,38 @@
 - Section `.close` : fond transparent (fumée visible) + dégradé, scène `.crt-stage` (perspective), sol + affiches de genres en profondeur (parallaxe au scroll via `--p`), télé épaisse (4 faces + plaque arrière), orbite souris et entrée en rotateX (`crt.ts`, rAF borné par IntersectionObserver).
 - Mobile : épaisseur réduite, sol et affiches 4+ masqués, QR masqué. Build OK, 0 erreur page, QR décodé = APK_URL.
 - Non commité : en attente de validation utilisateur (interface 3D, rail horizontal, télé + QR).
+
+## 2026-12-10 06:03 — APK : release signée, workflow, mise à jour dans Réglages (EN COURS)
+- Branche `feat/android-release-update` (depuis feat/landing-genre-montages, site déjà commité 7671bc5). Fait : signingConfig release par variables PRISME_*, R8, versions via -PappVersionName/-PappVersionCode, module `update/` (manifeste latest.json, téléchargement + SHA-256, FileProvider), section Mise à jour dans Réglages, `.github/workflows/release.yml` (Release Please AppFactory + job android local, contournement documenté), tests UpdateTest.
+- Reste : build release avec clé jetable + apksigner verify, docs/android-release.md, vérifier lint/verifyRoborazzi, commit. Secrets à créer par l’utilisateur : PRISME_KEYSTORE_B64, PRISME_KEYSTORE_PASSWORD, PRISME_KEY_ALIAS, PRISME_KEY_PASSWORD. Dépôt futur privé : héberger latest.json + APK publiquement (updateManifestUrl).
+
+## 2026-12-10 06:28 — APK : installation par session + miroirs (points 1 et 2, côté app)
+- Fait sur `feat/android-release-update` : `update/SessionInstaller.kt` (session PackageInstaller reprise de Flux, `UpdateInstallReceiver` non exporté, messages d'échec), FileProvider retiré. `UPDATE_MIRRORS` (`-PupdateMirrors`, ';') remplace `UPDATE_MANIFEST_URL` ; `HttpUpdateSource` essaie les manifestes dans l'ordre et l'APK sur chaque miroir (même nom de fichier), SHA-256 obligatoire.
+- Workflow : miroir VPS facultatif (variables PRISME_MIRROR_URL / _TARGET / _KNOWN_HOSTS, secret PRISME_MIRROR_SSH_KEY), APK puis manifeste avec renommage atomique, contrôle curl. Doc : docs/android-release.md § Miroirs.
+- Preuves : 11 tests app OK (dont repli sur miroir mort via serveur HTTP local), lint OK, release signée (clé jetable) vérifiée par apksigner, receiver présent après R8.
+- Reste : VPS (en attente d'accord) : domaine du miroir, utilisateur dédié `prisme-release`, dossier /srv/prisme-releases, bloc Caddy ; puis variables/secret du dépôt. Pas testé sur appareil réel. Lock-Pay sert déjà ses APK depuis /srv/flux-releases/lockpay (dépôt manuel, utilisateur ubuntu).
+
+## 2026-12-10 06:34 — Miroir VPS Prisme en place
+- VPS : utilisateur système `prisme-release` (sans sudo, clé `restrict`), dossier `/srv/flux-releases/prisme` servi par le bloc Caddy existant à `https://sync.flux.trigenys.com/releases/prisme/` (Caddy/DNS inchangés). Test : scp + mv + curl 200 (no-cache), écriture hors dossier refusée, fichier test supprimé.
+- Clé CI générée dans le scratchpad de session (`prisme_mirror`), à mettre en secret puis supprimer localement.
+- Reste à l'utilisateur : `gh secret set PRISME_MIRROR_SSH_KEY` + variables PRISME_MIRROR_URL / _TARGET / _KNOWN_HOSTS ; secrets de signature PRISME_KEYSTORE_* ; puis première release (`release_as=0.1.0`). Branche `feat/android-release-update` non poussée (commits 749b396, 8f3f855).
+
+## 2026-12-10 06:41 — Miroir configuré dans le dépôt
+- Secret PRISME_MIRROR_SSH_KEY et variables PRISME_MIRROR_URL / _TARGET / _KNOWN_HOSTS posés sur Trigenys/trigenys-live ; clé locale supprimée (seule copie : le secret GitHub, la clé publique reste sur le VPS).
+- Reste : secrets de signature PRISME_KEYSTORE_B64 / _PASSWORD / PRISME_KEY_ALIAS / PRISME_KEY_PASSWORD, pousser feat/android-release-update (accord requis), première release release_as=0.1.0.
+
+## 2026-12-10 06:46 — Script de clé de signature
+- `tools/android/new-release-key.ps1` : crée la clé release hors dépôt (jamais régénérée si présente), pose les 4 secrets PRISME_KEYSTORE_* via `gh secret set -f` (fichier temporaire supprimé), affiche l empreinte SHA-256. Testé en local avec -NoUpload (clé jetable supprimée).
+- Reste : l utilisateur lance le script, sauvegarde mot de passe + .jks ; puis push de la branche (accord requis) et release_as=0.1.0.
+
+## 2026-12-10 06:49 — Secrets de signature posés
+- L utilisateur a lancé new-release-key.ps1 : PRISME_KEYSTORE_B64 / _PASSWORD / PRISME_KEY_ALIAS / PRISME_KEY_PASSWORD posés (8 secrets/variables release + miroir en place).
+- Prochaine étape : push de feat/android-release-update + PR vers main (accord demandé), puis workflow Release avec release_as=0.1.0 et vérification du miroir (curl sync.flux.trigenys.com/releases/prisme/latest.json). Empreinte du certificat à consigner dans docs/android-release.md quand l utilisateur la fournit.
+
+## 2026-12-10 07:38 — Empreinte du certificat consignée
+- SHA-256 FA:47:DE:…:71:03 dans docs/android-release.md ; le workflow vérifie cette empreinte (apksigner) avant publication.
+- En attente : accord pour pousser feat/landing-genre-montages et feat/android-release-update + 2 PR empilées (montages → feat/film-demo-landing, APK → montages). Puis fusion dans main dans l ordre (#4, #5, …) et Release release_as=0.1.0.
+
+## 2026-12-10 09:54 — Branches poussées, PR ouvertes
+- #6 feat/landing-genre-montages → feat/film-demo-landing ; #7 feat/android-release-update → feat/landing-genre-montages.
+- Suite (utilisateur) : fusion dans l ordre #4 → #5 → #6 → #7, puis workflow Release avec release_as=0.1.0, puis vérifier curl https://sync.flux.trigenys.com/releases/prisme/latest.json.

@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -45,15 +46,20 @@ import com.trigenys.live.coreui.icons.LiveIcons
 import com.trigenys.live.coreui.theme.LiveColors
 import com.trigenys.live.coreui.theme.LiveShapes
 import com.trigenys.live.data.usage.DataSaverMode
+import com.trigenys.live.update.SessionInstaller
 
 @Composable
 fun SettingsRoute(viewModel: SettingsViewModel, onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     SettingsScreen(
         state = state,
         onBack = onBack,
         onDataSaver = viewModel::setDataSaver,
         onTelemetryConsent = viewModel::setTelemetryConsent,
+        onCheckUpdate = viewModel::checkForUpdate,
+        onDownloadUpdate = viewModel::downloadUpdate,
+        onInstallUpdate = { viewModel.installUpdate { SessionInstaller.install(context.applicationContext, it) } },
     )
 }
 
@@ -63,6 +69,9 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onDataSaver: (DataSaverMode) -> Unit,
     onTelemetryConsent: (Boolean) -> Unit,
+    onCheckUpdate: () -> Unit = {},
+    onDownloadUpdate: () -> Unit = {},
+    onInstallUpdate: () -> Unit = {},
 ) {
     Column(
         Modifier
@@ -118,6 +127,11 @@ fun SettingsScreen(
                 TelemetryRow(consent = state.telemetryConsent, onChange = onTelemetryConsent)
             }
             Spacer(Modifier.heightIn(min = 16.dp))
+            state.versionName?.let { version ->
+                SectionTitle("Mise à jour")
+                UpdateRow(version, state.update, onCheckUpdate, onDownloadUpdate, onInstallUpdate)
+                Spacer(Modifier.heightIn(min = 16.dp))
+            }
             SectionTitle("À propos")
             Text(
                 "Les chaînes de cette version sont des flux de démonstration publics et libres de droits.",
@@ -125,6 +139,51 @@ fun SettingsScreen(
                 color = LiveColors.Muted,
             )
             Spacer(Modifier.navigationBarsPadding().padding(bottom = 24.dp))
+        }
+    }
+}
+
+@Composable
+private fun UpdateRow(
+    version: String,
+    update: UpdateUi,
+    onCheck: () -> Unit,
+    onDownload: () -> Unit,
+    onInstall: () -> Unit,
+) {
+    val (title, subtitle, action) = when (update) {
+        UpdateUi.Idle -> Triple("Rechercher une mise à jour", "Version installée : $version", onCheck)
+        UpdateUi.Checking -> Triple("Recherche en cours…", "Version installée : $version", null)
+        UpdateUi.UpToDate -> Triple("Rechercher une mise à jour", "Tu as déjà la dernière version ($version).", onCheck)
+        is UpdateUi.Available -> Triple(
+            "Télécharger la version ${update.info.versionName}",
+            update.info.notes.ifBlank { "Version installée : $version" },
+            onDownload,
+        )
+        is UpdateUi.Downloading -> Triple("Téléchargement… ${(update.progress * 100).toInt()} %", "Garde l'appli ouverte.", null)
+        is UpdateUi.Ready -> Triple(
+            "Installer la version ${update.info.versionName}",
+            "Android demande confirmation ; tes réglages sont conservés. Une autorisation « sources inconnues » peut être demandée une fois.",
+            onInstall,
+        )
+        is UpdateUi.Error -> Triple("Réessayer", update.message, onCheck)
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .focusRing(LiveShapes.Card)
+            .clip(LiveShapes.Card)
+            .background(LiveColors.Surface)
+            .border(1.5.dp, if (action != null) LiveColors.Accent else LiveColors.Border, LiveShapes.Card)
+            .then(if (action != null) Modifier.selectable(selected = false, role = Role.Button, onClick = action) else Modifier)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .testTag("update"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = LiveColors.On)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = LiveColors.Muted)
         }
     }
 }

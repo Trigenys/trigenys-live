@@ -4,6 +4,7 @@ import com.trigenys.live.data.prefs.UserPreferences
 import com.trigenys.live.data.usage.DataSaverMode
 import com.trigenys.live.testing.InMemoryPreferencesRepository
 import com.trigenys.live.testing.MainDispatcherRule
+import kotlinx.coroutines.flow.MutableSharedFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -29,5 +30,13 @@ class SettingsViewModelTest {
         assertEquals(DataSaverMode.MAX_SAVING, vm.state.value.dataSaver)
         assertEquals(true, vm.state.value.telemetryConsent)
         assertEquals(true, prefs.current.value.telemetryConsent)
+    }
+
+    @Test
+    fun `install failure reported by the system shows as an error`() {
+        val failures = MutableSharedFlow<String>(extraBufferCapacity = 1)
+        val vm = SettingsViewModel(InMemoryPreferencesRepository(UserPreferences()), installFailures = failures)
+        failures.tryEmit("Installation annulée.")
+        assertEquals(UpdateUi.Error("Installation annulée."), vm.state.value.update)
     }
 }

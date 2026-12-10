@@ -16,6 +16,7 @@ import com.trigenys.live.feature.onboarding.OnboardingRoute
 import com.trigenys.live.feature.onboarding.OnboardingViewModel
 import com.trigenys.live.settings.SettingsRoute
 import com.trigenys.live.settings.SettingsViewModel
+import com.trigenys.live.update.SessionInstaller
 
 internal object Routes {
     const val ONBOARDING = "onboarding"
@@ -58,7 +59,7 @@ internal fun LiveNavHost(container: AppContainer, startOnFeed: Boolean) {
         }
         composable(Routes.SETTINGS) {
             SettingsRoute(
-                viewModel = viewModel(factory = SettingsViewModel.factory(container.preferences)),
+                viewModel = viewModel(factory = SettingsViewModel.factory(container.preferences, container.updates, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, SessionInstaller.failures)),
                 onBack = { nav.popBackStack() },
             )
         }
