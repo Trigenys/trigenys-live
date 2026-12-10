@@ -207,3 +207,8 @@
 - Workflow : miroir VPS facultatif (variables PRISME_MIRROR_URL / _TARGET / _KNOWN_HOSTS, secret PRISME_MIRROR_SSH_KEY), APK puis manifeste avec renommage atomique, contrôle curl. Doc : docs/android-release.md § Miroirs.
 - Preuves : 11 tests app OK (dont repli sur miroir mort via serveur HTTP local), lint OK, release signée (clé jetable) vérifiée par apksigner, receiver présent après R8.
 - Reste : VPS (en attente d'accord) : domaine du miroir, utilisateur dédié `prisme-release`, dossier /srv/prisme-releases, bloc Caddy ; puis variables/secret du dépôt. Pas testé sur appareil réel. Lock-Pay sert déjà ses APK depuis /srv/flux-releases/lockpay (dépôt manuel, utilisateur ubuntu).
+
+## 2026-12-10 06:34 — Miroir VPS Prisme en place
+- VPS : utilisateur système `prisme-release` (sans sudo, clé `restrict`), dossier `/srv/flux-releases/prisme` servi par le bloc Caddy existant à `https://sync.flux.trigenys.com/releases/prisme/` (Caddy/DNS inchangés). Test : scp + mv + curl 200 (no-cache), écriture hors dossier refusée, fichier test supprimé.
+- Clé CI générée dans le scratchpad de session (`prisme_mirror`), à mettre en secret puis supprimer localement.
+- Reste à l'utilisateur : `gh secret set PRISME_MIRROR_SSH_KEY` + variables PRISME_MIRROR_URL / _TARGET / _KNOWN_HOSTS ; secrets de signature PRISME_KEYSTORE_* ; puis première release (`release_as=0.1.0`). Branche `feat/android-release-update` non poussée (commits 749b396, 8f3f855).
