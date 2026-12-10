@@ -12,7 +12,7 @@ interface Props {
 const { title, description, lang, path, alt } = Astro.props;
 const site = Astro.site!;
 const url = new URL(path, site).href;
-const image = new URL("/demo/demo-poster.webp", site).href;
+const image = new URL("/brand/prisme-banner.webp", site).href;
 
 // Éditeur relié à la fiche canonique de www.trigenys.com (même @id)
 const jsonld = {

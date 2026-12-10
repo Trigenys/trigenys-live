@@ -11,29 +11,57 @@ const identity = LEGAL_FIELDS.filter((f) => f.value).map((f) => [f[lang], f.valu
 const missing = LEGAL_FIELDS.filter((f) => !f.value).map((f) => f.fr);
 if (missing.length && lang === "fr") console.warn(`[mentions légales] à compléter dans src/data/institutional.ts : ${missing.join(", ")}`);
 const nav = c.sections.map((s) => [`#${s.id}`, s.h] as [string, string]);
+const icons = [
+  `<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M9 13h1M14 9h1M14 13h1"/>`,
+  `<rect x="2" y="4" width="20" height="7" rx="2"/><rect x="2" y="13" width="20" height="7" rx="2"/><path d="M6 7.5h.01M6 16.5h.01"/>`,
+  `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>`,
+  `<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>`,
+  `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>`,
+  `<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>`,
+];
 ---
 <Layout lang={lang} title={c.title} description={c.description} path={ROUTES.legal[lang]} altPath={ROUTES.legal[other]} nav={[]}>
   <section class="i-hero slim">
     <div class="i-wrap">
+      <p class="kicker">
+        <svg class="flag-svg" viewBox="0 0 24 16" aria-hidden="true"><rect width="8" height="16" fill="#007A5E"/><rect x="8" width="8" height="16" fill="#CE1126"/><rect x="16" width="8" height="16" fill="#FCD116"/><path d="m12 5.1.7 2.1h2.2l-1.8 1.3.7 2.1-1.8-1.3-1.8 1.3.7-2.1-1.8-1.3h2.2z" fill="#FCD116"/></svg>
+        {lang === "fr" ? "Transparence & Conformité" : "Transparency & Compliance"}
+      </p>
       <h1>{c.h1}</h1>
       <p class="i-lead">{c.lead}</p>
-      <nav class="toc" aria-label={lang === "fr" ? "Sur cette page" : "On this page"}>
-        {nav.map(([h, l], i) => <a href={h}><b class="tnum">{String(i + 1).padStart(2, "0")}</b>{l}</a>)}
-      </nav>
     </div>
   </section>
-  <div class="i-wrap legal">
-    {c.sections.map((s, i) => (
-      <section id={s.id} class="legal-sec">
-        <h2><span class="tnum">{String(i + 1).padStart(2, "0")}</span>{s.h}</h2>
-        {i === 0 && identity.length > 0 && <dl>{identity.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
-        {s.blocks.map((b) =>
-          "p" in b ? <p>{b.p}</p>
-          : "ul" in b ? <ul>{b.ul.map((x) => <li>{x}</li>)}</ul>
-          : <dl>{b.dl.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        )}
-      </section>
-    ))}
-    <p class="updated">{UI[lang].updated} {UPDATED[lang]}</p>
+  <div class="legal-band">
+    <div class="i-wrap legal-layout">
+      <nav class="toc-rail" aria-label={lang === "fr" ? "Sur cette page" : "On this page"}>
+        <span class="toc-title">{lang === "fr" ? "Sommaire" : "Contents"}</span>
+        {nav.map(([h, l], i) => (
+          <a href={h} class={i === 0 ? "active" : ""} data-toc-link={h.slice(1)}>
+            <b class="tnum">{String(i + 1).padStart(2, "0")}</b>
+            <span>{l}</span>
+          </a>
+        ))}
+      </nav>
+      <div class="legal-cards">
+        {c.sections.map((s, i) => (
+          <section id={s.id} class="legal-sec inst-reveal">
+            <h2>
+              <span class="svg-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={icons[i % icons.length]} />
+              </span>
+              <span class="tnum">{String(i + 1).padStart(2, "0")}</span>
+              {s.h}
+            </h2>
+            {i === 0 && identity.length > 0 && <dl>{identity.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+            {s.blocks.map((b) =>
+              "p" in b ? <p>{b.p}</p>
+              : "ul" in b ? <ul>{b.ul.map((x) => <li>{x}</li>)}</ul>
+              : <dl>{b.dl.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+            )}
+          </section>
+        ))}
+        <p class="updated">{UI[lang].updated} {UPDATED[lang]}</p>
+      </div>
+    </div>
   </div>
 </Layout>
