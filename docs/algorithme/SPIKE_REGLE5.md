@@ -36,9 +36,22 @@ Aucun des deux n'est une extension par point d'entrée public : la règle 5 fid�
 | v6 = H1 + H2m + H3 (g1) | 0,998 | 1 534 | 6,7 % |
 | v6 sobre (g2) | 0,979 | 1 495 | 2,8 % |
 
-H3 est la plus forte contribution isolée (+0,20 de QoE sur v4, contre +0,12 pour H1 et +0,07 pour H2). La combinaison **v6 sans H3** (H1 + H2m) n'a **pas** été simulée.
+H3 est la plus forte contribution isolée (+0,20 de QoE sur v4, contre +0,12 pour H1 et +0,07 pour H2).
 
-Conséquence directe : les adaptateurs livrés (#25 Media3, #27 hls.js) n'appliquent que les règles 1 à 4. Le gain attendu en production n'est donc pas celui de la ligne « v6 », et aucun gain ne doit être annoncé sur la base de ces chiffres.
+**Correction.** Ce rapport disait que « v6 sans H3 » n'avait pas été simulée. C'est faux : sans remplacement, la v6 est la ligne H1 du même fichier.
+
+Chiffres recalculés par le responsable produit (`rd/simulateur_v6.eval_cfg`, réseaux de test, démarrage lent) :
+
+| Variante | QoE latence | Données jetées |
+|---|---|---|
+| v4 | 0,724 | — |
+| v6 sans H3 (= H1) | 0,842 | — |
+| v6 complète (g1) | 0,995 | 7,7 % |
+| v6 `min_gain=2` | 0,969 | 2,5 % |
+
+La relance faite pour ce rapport (`rd/eval_regle5_tail.py`, même code) redonne exactement les valeurs du CSV, soit 0,998 / 6,7 % et 0,979 / 2,8 %. L'écart avec les chiffres ci-dessus, de 0,003 à 0,01 de QoE, n'est pas expliqué ; il ne change aucune conclusion.
+
+H1 + H2m sans H3 donne 0,869 de QoE et 0,29 % de blocages.
 
 ## Options
 
@@ -46,11 +59,43 @@ Conséquence directe : les adaptateurs livrés (#25 Media3, #27 hls.js) n'appliq
 2. **Variante native « fin de tampon ».** Quand la règle 5 trouve un segment à remplacer, jeter tout le tampon à partir de ce segment et le recharger à la qualité visée (`evaluateQueueSize` sur Android, `nextLevel` sur hls.js). Code de lecteur limité. Mais c'est une autre règle, avec plus de données jetées et un risque de rebuffering si une coupure survient pendant le rechargement, puisque l'ancien tampon est perdu. **À simuler avant toute décision** (variante `replace="tail"` : jeter [segment … fin], recharger dans l'ordre, compter le tampon perdu).
 3. **Règle 5 fidèle par fork.** Fork de classes internes Media3 et de hls.js, à maintenir à chaque montée de version. Coût et risque les plus élevés ; à n'envisager que si l'option 2 perd nettement face à H3 en simulation.
 
-## Recommandation
+## Recommandation (avant simulation)
 
-Option 1 tout de suite, puis simulation de l'option 2 et de « v6 sans H3 » dans la même passe (même jeu de 9 réseaux, mêmes graines, tests de Holm comme pour `resultats_v6_test.csv`). On ne décide d'un code de lecteur qu'après ces chiffres. Critère d'arrêt proposé : si « tail » garde au moins la moitié du gain de H3 sans dégrader `stall_pct` par rapport à « v6 sans H3 », on la porte (option 2) ; sinon on reste sur l'option 1, et l'option 3 n'est rouverte que sur demande.
+Option 1 tout de suite, puis simulation de l'option 2 avant toute décision de code de lecteur.
+
+## Résultat : variante « fin de tampon » (option 2)
+
+Le simulateur a reçu un mode `replace="tail"` dans `rd/simulateur_v6.py`, sans changement par défaut. Il garde la même éligibilité que la règle 5 : marge de 1,5 segment, gain d'au moins `min_gain` paliers et téléchargement prudent. Quand un segment est retenu, la simulation :
+- jette tout le tampon depuis ce segment jusqu'à la fin, compté en données jetées ;
+- recharge le premier segment au palier visé ;
+- laisse le cœur choisir le palier des segments suivants.
+
+Conditions de l'essai :
+- banc : `rd/eval_regle5_tail.py`, sorties dans `rd/resultats/regle5_tail_test.csv` ;
+- données : 9 réseaux de test, 251 traces, TCP avec démarrage lent ;
+- moyennes : moyenne des moyennes par réseau ;
+- tests : Wilcoxon apparié sur les traces contre H1, correction de Holm sur les 4 variantes, métrique par métrique.
+
+| Variante | QoE latence | Blocages | Débit (kbit/s) | Données jetées |
+|---|---|---|---|---|
+| H1 (référence) | 0,842 | 0,21 % | 1 300 | 0,2 % |
+| v6 insertion g1 (règle simulée) | 0,998 | 0,28 % | 1 534 | 6,7 % |
+| v6 insertion g2 | 0,979 | 0,29 % | 1 495 | 2,8 % |
+| **v6 fin de tampon g1** | **0,895** | **0,35 %** | 1 458 | 13,2 % |
+| **v6 fin de tampon g2** | **0,929** | **0,33 %** | 1 454 | 6,6 % |
+
+Toutes les différences avec H1 sont significatives après Holm (p ≤ 0,001 sur la QoE et sur les blocages).
+
+**Critère du responsable produit** (QoE ≥ 0,90 et blocages ≤ ceux de H1) :
+- fin de tampon g1 : **échoue** sur les deux points (0,895, et 0,35 % de blocages) ;
+- fin de tampon g2 : **échoue**. La QoE passe (0,929), mais les blocages montent à 0,33 % contre 0,21 %.
+
+Le critère de blocage rejette aussi la règle 5 simulée (0,28 %) et H1 + H2m sans remplacement (0,29 %, p = 0,004 contre H1). L'excès de blocages vient donc surtout de H2m. La fin de tampon y ajoute environ 0,05 point et jette 2 à 2,4 fois plus de données que l'insertion.
+
+**Conclusion.** Aucune variante « fin de tampon » ne remplit le critère. Je ne propose pas de la porter. Aucun code de lecteur n'a été écrit. Option 3 (fork) non rouverte.
 
 ## Limites de ce spike
 
+- La variante « fin de tampon » simulée ne coûte ni ré-initialisation du décodeur ni vidage MSE : ses chiffres sont optimistes.
 - Le simulateur ne modélise ni le coût d'un changement de segment d'init, ni celui d'un vidage MSE. Les chiffres H3 sont donc un plafond.
 - La documentation Media3 n'a pas pu être consultée (service indisponible). Le mécanisme est établi par les signatures des classes 1.11.1 du cache Gradle, pas par la documentation ni par une exécution.
