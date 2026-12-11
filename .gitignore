@@ -31,3 +31,6 @@ catalogue/candidates/
 # Journaux de crash JVM (manque de RAM pendant un build Gradle)
 hs_err_pid*.log
 replay_pid*.log
+
+# Profil local du lecteur Prisme (données personnelles)
+web/.prisme-profile.json

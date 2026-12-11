@@ -4,11 +4,16 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "dev:interne": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "build:interne": "astro build",
+    "preview": "astro preview",
+    "start": "node server.mjs",
+    "test": "node --test safe-upstream.test.mjs"
   },
   "dependencies": {
     "astro": "^5.0.0",
+    "hls.js": "^1.7.5",
     "qrcode": "^1.5.4"
   }
 }
