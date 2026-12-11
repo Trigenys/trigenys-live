@@ -22,6 +22,7 @@ data class V6Debug(
 class V6Engine(
     private val clockS: () -> Double,
     private val memory: Memoire? = null, // mémoire d'un réseau déjà connu (nouvelle session : poids divisés par 2)
+    private val reprise: Boolean = false, // même session réseau qu'un lecteur précédent : poids gardés
     private val onDebug: (V6Debug) -> Unit = {},
 ) {
     private var tracks: List<Int> = emptyList()
@@ -72,7 +73,11 @@ class V6Engine(
         core?.setLadder(ladder())
     }
 
-    private fun core(): ElastiqueV6? = core ?: if (tracks.isEmpty()) null else ElastiqueV6(ladder(), memory).also { core = it }
+    private fun core(): ElastiqueV6? = core ?: if (tracks.isEmpty()) null else ElastiqueV6(ladder(), memory, reprise = reprise).also { core = it }
+
+    /** Mémoire à garder pour ce réseau ; null si le cœur n'a jamais tourné (rien appris). */
+    @Synchronized
+    fun memoryOut(): Memoire? = core?.memoryOut()
 
     /** Retard cible (s) que le lecteur doit viser. */
     @Synchronized

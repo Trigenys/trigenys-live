@@ -11,6 +11,17 @@ class V6EngineTest {
     private val debugs = mutableListOf<V6Debug>()
     private val e = V6Engine({ now }, onDebug = { debugs += it })
 
+    @Test fun memoireTransmiseAuCoeurAvecOuSansReprise() {
+        val m = com.trigenys.live.elastique.Memoire(20.0, listOf(com.trigenys.live.elastique.Coupure(1.0, 8.0)))
+        assertNull(V6Engine({ now }, m).memoryOut()) // aucun cœur : rien appris
+        val nouvelle = V6Engine({ now }, m).apply { setTracks(listOf(500, 1000)) }
+        val reprise = V6Engine({ now }, m, reprise = true).apply { setTracks(listOf(500, 1000)) }
+        assertEquals(20.0, nouvelle.targetLatencyS(), 0.0) // crée le cœur
+        assertEquals(20.0, reprise.targetLatencyS(), 0.0)
+        assertEquals(0.5, nouvelle.memoryOut()!!.gaps[0].poids, 0.0)
+        assertEquals(1.0, reprise.memoryOut()!!.gaps[0].poids, 0.0)
+    }
+
     @Test fun sansPisteAucunChoix() {
         assertNull(e.choose(10.0))
         assertEquals(1f, e.playbackSpeed(10.0, 10.0), 0f)

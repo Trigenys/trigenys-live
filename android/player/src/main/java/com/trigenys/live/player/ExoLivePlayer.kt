@@ -25,6 +25,8 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.LoadEventInfo
 import androidx.media3.exoplayer.source.MediaLoadData
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import com.trigenys.live.elastique.Memoire
+import com.trigenys.live.player.v6.MemoireDepart
 import com.trigenys.live.player.v6.OutageDetector
 import com.trigenys.live.player.v6.ThroughputMeter
 import com.trigenys.live.player.v6.V6Engine
@@ -45,10 +47,12 @@ class ExoLivePlayer(
     context: Context,
     private val algo: PlaybackAlgo = PlaybackAlgo.ExoDefault,
     private val debugPanel: Boolean = false,
+    private val memory: MemoireDepart = MemoireDepart(null, false),
+    private val onMemory: (Memoire) -> Unit = {}, // mémoire réseau apprise, remise à la libération du lecteur
 ) : LivePlayer {
 
     private val clockS: () -> Double = { System.nanoTime() / 1e9 }
-    private val engine: V6Engine? = if (algo == PlaybackAlgo.V6) V6Engine(clockS) { d -> _state.update { it.copy(debug = d) } } else null
+    private val engine: V6Engine? = if (algo == PlaybackAlgo.V6) V6Engine(clockS, memory.memoire, memory.reprise) { d -> _state.update { it.copy(debug = d) } } else null
     private val exo: ExoPlayer = buildExo(context.applicationContext)
 
     /** ExoDefault : lecteur inchangé. V6 : sélection, vitesse et mesures confiées au cœur v6. */
@@ -199,6 +203,7 @@ class ExoLivePlayer(
     }
 
     override fun release() {
+        engine?.memoryOut()?.let(onMemory)
         exo.removeListener(listener)
         exo.release()
     }
