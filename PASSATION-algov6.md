@@ -40,3 +40,20 @@
 ## 2026-12-11 10:46 — OutageDetector corrigé (temps réel sans débit)
 - Fait (le « Plan » de l'entrée précédente) : trou = intervalle moins temps actif au débit d'avant ; filet = fenêtre ou débit instantané ; jamais avant la dernière arrivée ; OUTAGE_GAP_MIN_S = 0,2 s. Tests g = 0,3 / 0,9 / 2 / 5 s à ±0,1 s, filet 30 kbit/s, 80 kbit/s : verts, ainsi que :elastique, :player, :app, :data.
 - Suite : PR 25 en attente de ta validation ; PR séparée pour la persistance DataStore ; PR 4 (hls.js) ; PR 5 (spike règle 5).
+
+## 2026-12-11 10:55 — Rafale de rattrapage (PR 25, 8f102ee)
+- Fait : temps actif d'un trou = médiane des 10 derniers intervalles entre arrivées (bornée à dt), plus la taille des octets. Test : 200 kbit/s, trou 2 s, arrivée de 50 ko, reprise -> 2,0 s ±0,1. OutageDetectorTest 13/13 ; :elastique, :player, :app, :data verts. Poussé.
+- Utilisateur : PR 25 validée après ce correctif. Ordre suivant : PR persistance DataStore (clé type de réseau + opérateur), puis PR 4 (hls.js), puis PR 5 (spike règle 5).
+- Verrous : ne pas toucher aux fichiers prisme / web/package*.json / server.mjs / PASSATION-landing-iptv.md (autre chantier).
+
+## 2026-12-11 10:59 — PR 26 persistance mémoire v6 (452b4f8)
+- Fait : branche feat/memoire-v6-datastore empilée sur feat/adaptateur-media3, PR #26. V6MemoryStore (DataStore v6_memory), AndroidNetworkIdentity (wifi/ethernet/cell_MCCMNC/other/none), V6MemorySession (disque = nouvelle session, divisée ; lecteurs suivants = reprise), enregistrement à release() si le réseau n'a pas changé. Tests verts (:elastique, :player, :app, :data).
+- PR #24 et #25 encore OPEN ; PR 25 validée par l'utilisateur après 8f102ee.
+- Suite : PR 4 (hls.js, web) puis PR 5 (spike règle 5). Verrous inchangés (fichiers prisme / web/package*.json / server.mjs / PASSATION-landing-iptv.md).
+
+## 2026-12-11 11:12 — PR 4 adaptateur hls.js (en cours)
+- Branche feat/adaptateur-hlsjs (depuis feat/memoire-v6-datastore : #24/#25/#26 encore OPEN, main = 15fedda). Rien de commité.
+- Écrits, verts : web/src/lib/elastique/{debit,coupure,moteurv6,memoire}.ts + coupure.test.ts (16) + moteurv6.test.ts (12). hlsv6.ts écrit (chargeur fetch en flux, ABR v6, boucle vitesse, secours), tests à faire.
+- hls.js absent du package.json commité (diff du chantier prisme) : l'adaptateur n'importe pas hls.js, la classe Hls est passée en argument.
+- Branchement dans prisme.ts : à proposer à l'utilisateur (diff), ne pas appliquer sans accord.
+- Suite : tests hlsv6, mesure écart flux/repli sur flux de démo, PR, puis PR 5.
