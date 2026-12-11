@@ -27,7 +27,7 @@ export interface Segment {
   r: number; // débit (kbit/s) de sa qualité
 }
 
-/** Mémoire d'une session sur un réseau : cible et coupures pondérées [poids, durée]. */
+/** Mémoire d'une session sur un réseau (rejouée avec poids divisés par 2, sauf reprise) : cible et coupures pondérées [poids, durée]. */
 export interface Memoire {
   target: number;
   gaps: [number, number][];
@@ -53,14 +53,14 @@ export class ElastiqueV6 {
   /** Qualité du dernier choix (kbit/s), null avant le premier. */
   cur: number | null = null;
 
-  private readonly ladder: readonly number[];
+  private ladder: readonly number[];
   private readonly minGain: number;
 
   // pas de « parameter properties » : Node les refuse en mode « strip-only »
-  constructor(ladder: readonly number[] = LADDER_PAR_DEFAUT, memoire: Memoire | null = null, minGain = 1) {
+  constructor(ladder: readonly number[] = LADDER_PAR_DEFAUT, memoire: Memoire | null = null, minGain = 1, reprise = false) {
     this.ladder = ladder;
     this.minGain = minGain;
-    this.oldGaps = (memoire?.gaps ?? []).map(([w, g]): [number, number] => [w / 2, g]).filter(([w]) => w > 0.05);
+    this.oldGaps = (memoire?.gaps ?? []).map(([w, g]): [number, number] => [reprise ? w : w / 2, g]).filter(([w]) => w > 0.05);
     this.target = Math.max(FLOOR, Math.min(MAX_LATENCY, memoire?.target ?? FLOOR));
   }
 
@@ -89,6 +89,18 @@ export class ElastiqueV6 {
   /** Forcer la qualité courante (hors choix). */
   setCur(r: number): void {
     this.cur = r;
+  }
+
+  /**
+   * Change l'échelle de qualités sans toucher à l'état réseau (estimation, échantillons, coupures, cible, montée) ;
+   * la qualité courante est ramenée au palier valide le plus proche.
+   */
+  setLadder(kbps: readonly number[]): void {
+    const next = [...new Set(kbps)].sort((a, b) => a - b);
+    if (next.length === 0) throw new Error('échelle vide');
+    this.ladder = next;
+    const c = this.cur;
+    if (c !== null) this.cur = next.reduce((best, x) => (Math.abs(x - c) < Math.abs(best - c) ? x : best), next[0]);
   }
 
   /** Téléchargement abandonné : le débit observé alimente l'estimateur et on repasse au palier le plus bas. */

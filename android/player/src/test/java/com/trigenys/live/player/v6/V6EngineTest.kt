@@ -9,7 +9,7 @@ import org.junit.Test
 class V6EngineTest {
     private var now = 100.0
     private val debugs = mutableListOf<V6Debug>()
-    private val e = V6Engine({ now }, { debugs += it })
+    private val e = V6Engine({ now }, onDebug = { debugs += it })
 
     @Test fun sansPisteAucunChoix() {
         assertNull(e.choose(10.0))
@@ -56,5 +56,19 @@ class V6EngineTest {
         val d = debugs.last()
         assertNotNull(d.tierKbps)
         assertEquals(e.targetLatencyS(), d.targetS, 0.0)
+    }
+
+    @Test fun leReseauNEstPasOublieAuChangementDeChaine() {
+        e.setTracks(listOf(400, 1200, 3000))
+        e.observe(2000.0)
+        e.onOutage(6.0)
+        val cible = e.targetLatencyS()
+        repeat(6) { e.reset() }
+        e.setTracks(listOf(400, 900)) // autre chaîne
+        e.setCap(900)
+        e.setCap(null)
+        now += 10
+        assertEquals(cible, e.targetLatencyS(), 0.0)
+        assertEquals(900, e.choose(30.0)) // l'estimation 2000 est toujours là : plus haut palier = 900
     }
 }

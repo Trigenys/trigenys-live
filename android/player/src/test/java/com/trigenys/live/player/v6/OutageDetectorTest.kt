@@ -25,7 +25,9 @@ class OutageDetectorTest {
         d.onBytes(1.0, 100_000)
         d.onBytes(3.0, 100)      // 2 s à 0,4 kbit/s : temps mort
         d.onBytes(4.0, 100_000)  // reprise : cumul signalé
-        assertEquals(listOf(4.0 to 2.0), events)
+        assertEquals(1, events.size)
+        assertEquals(4.0, events[0].first, 1e-9)
+        assertEquals(3.0, events[0].second, 1e-9) // 1 s -> 4 s sans débit utile
     }
 
     @Test fun panneEnCoursALaFinDuTransfert() {
@@ -39,6 +41,21 @@ class OutageDetectorTest {
         d.onTransferStart(0.0)
         d.onBytes(0.5, 0)
         d.onTransferEnd(0.5)
+        assertEquals(emptyList<Pair<Double, Double>>(), events)
+    }
+
+    @Test fun filetContinuA30KbpsEstUnePanne() {
+        d.onTransferStart(0.0)
+        for (i in 1..50) d.onBytes(i * 0.1, 375) // 375 o / 0,1 s = 30 kbit/s, jamais un trou >= 1 s
+        d.onTransferEnd(5.0)
+        assertEquals(1, events.size)
+        assertEquals(5.0, events[0].second, 0.15)
+    }
+
+    @Test fun debitSousLeSeuilMaisHorsFenetreNEstPasUnePanne() {
+        d.onTransferStart(0.0)
+        for (i in 1..50) d.onBytes(i * 0.1, 1_000) // 80 kbit/s : au-dessus du seuil
+        d.onTransferEnd(5.0)
         assertEquals(emptyList<Pair<Double, Double>>(), events)
     }
 }

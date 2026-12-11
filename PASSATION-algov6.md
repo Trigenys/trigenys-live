@@ -25,3 +25,10 @@
 - Interrupteur et panneau de débogage cachés derrière 7 appuis sur « À propos » (Réglages) ; ExoDefault par défaut. Plafond d'économie de données = palier max de l'échelle du cœur.
 - Non vérifié : appareil/émulateur, abandon via shouldCancelChunkLoad, mesure de débit par chargement entier (approchée), constantes de panne à recalibrer (netlogger), règle 5 non implémentée (PR 5).
 - Suite : PR 4 (adaptateur hls.js), PR 5 (spike règle 5).
+
+## 2026-12-11 10:32 — PR 25 : corrections de revue (débit exact, réseau conservé, fenêtre glissante)
+- Débit : ThroughputMeter (seconde moitié des octets, repli ≤ 0,05 s, rattaché par URI, vidéo seulement) ; observe sur loadDurationMs supprimé.
+- Cœur Kotlin + TS : setLadder(kbps[]) (état réseau intact, cur au palier valide le plus proche) et paramètre reprise (pas de division par 2). Le changement de chaîne/plafond ne recrée plus le cœur. Tests jumeaux SetLadderTest / setladder.test.ts.
+- OutageDetector : vraie fenêtre glissante de 1 s ; un filet à 30 kbit/s est une coupure.
+- Point 4 (persistance DataStore) : proposé en PR séparée (clé réseau + opérateur : permissions et API à cadrer).
+- Local : :elastique:test, :player, :app, :data verts ; node --test 15/15.

@@ -19,12 +19,15 @@ data class V6Debug(
  * Tous les accès passent par le verrou de l'instance : Media3 appelle depuis le fil de lecture, le fil de
  * chargement et le fil principal.
  */
-class V6Engine(private val clockS: () -> Double, private val onDebug: (V6Debug) -> Unit = {}) {
+class V6Engine(
+    private val clockS: () -> Double,
+    private val memory: Memoire? = null, // mémoire d'un réseau déjà connu (nouvelle session : poids divisés par 2)
+    private val onDebug: (V6Debug) -> Unit = {},
+) {
     private var tracks: List<Int> = emptyList()
     private var capKbps: Int? = null
     private var core: ElastiqueV6? = null
-    private var memory: Memoire? = null
-    private var t0 = clockS()
+    private val t0 = clockS()
     private var lastSpeedAt: Double? = null
     private var speed = 1f
     private var lastDebugAt = -1e9
@@ -39,12 +42,12 @@ class V6Engine(private val clockS: () -> Double, private val onDebug: (V6Debug) 
         return capped.ifEmpty { sorted.take(1) } // plafond sous le palier le plus bas : on garde le plus bas
     }
 
-    /** Nouvelle lecture : le retard cible appris est conservé, le reste repart de zéro. */
+    /**
+     * Nouvelle lecture (changement de chaîne) : le cœur est gardé tel quel, le réseau n'est pas oublié (estimation,
+     * coupures, retard cible) ; seuls le pas de vitesse et la vitesse affichée repartent.
+     */
     @Synchronized
     fun reset() {
-        memory = core?.memoryOut() ?: memory
-        core = null
-        t0 = clockS()
         lastSpeedAt = null
         speed = 1f
     }
@@ -63,15 +66,10 @@ class V6Engine(private val clockS: () -> Double, private val onDebug: (V6Debug) 
         rebuild()
     }
 
-    /** Reconstruit le cœur sur la nouvelle échelle sans perdre le retard cible ni l'estimation de débit. */
+    /** Nouvelle échelle (pistes ou plafond) : le cœur garde tout son état réseau, seule l'échelle change. */
     private fun rebuild() {
-        val old = core
-        val estimate = old?.estimate()
-        val keep = old?.memoryOut() ?: memory
-        if (tracks.isEmpty()) { core = null; return }
-        val fresh = ElastiqueV6(ladder(), keep)
-        if (estimate != null) fresh.observe(estimate)
-        core = fresh
+        if (tracks.isEmpty()) return
+        core?.setLadder(ladder())
     }
 
     private fun core(): ElastiqueV6? = core ?: if (tracks.isEmpty()) null else ElastiqueV6(ladder(), memory).also { core = it }

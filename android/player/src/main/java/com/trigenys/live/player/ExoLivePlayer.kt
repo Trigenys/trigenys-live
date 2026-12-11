@@ -26,6 +26,7 @@ import androidx.media3.exoplayer.source.LoadEventInfo
 import androidx.media3.exoplayer.source.MediaLoadData
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import com.trigenys.live.player.v6.OutageDetector
+import com.trigenys.live.player.v6.ThroughputMeter
 import com.trigenys.live.player.v6.V6Engine
 import com.trigenys.live.player.v6.V6SpeedControl
 import com.trigenys.live.player.v6.V6TrackSelectionFactory
@@ -54,16 +55,26 @@ class ExoLivePlayer(
     private fun buildExo(app: Context): ExoPlayer {
         val engine = engine ?: return ExoPlayer.Builder(app).build()
         val outages = OutageDetector { _, dead -> engine.onOutage(dead) }
+        val meter = ThroughputMeter()
         val transfers = object : TransferListener {
             override fun onTransferInitializing(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
             override fun onTransferStart(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) {
-                if (isNetwork) outages.onTransferStart(clockS())
+                if (isNetwork) {
+                    outages.onTransferStart(clockS())
+                    meter.onTransferStart(dataSpec.uri.toString(), clockS())
+                }
             }
             override fun onBytesTransferred(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean, bytesTransferred: Int) {
-                if (isNetwork) outages.onBytes(clockS(), bytesTransferred)
+                if (isNetwork) {
+                    outages.onBytes(clockS(), bytesTransferred)
+                    meter.onBytes(dataSpec.uri.toString(), clockS(), bytesTransferred)
+                }
             }
             override fun onTransferEnd(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) {
-                if (isNetwork) outages.onTransferEnd(clockS())
+                if (isNetwork) {
+                    outages.onTransferEnd(clockS())
+                    meter.onTransferEnd(dataSpec.uri.toString(), clockS())
+                }
             }
         }
         val http = DefaultHttpDataSource.Factory()
@@ -77,9 +88,10 @@ class ExoLivePlayer(
             .build()
         exo.addAnalyticsListener(object : AnalyticsListener {
             override fun onLoadCompleted(eventTime: AnalyticsListener.EventTime, loadEventInfo: LoadEventInfo, mediaLoadData: MediaLoadData) {
-                // Mesure approchée : durée totale du chargement (inclut l'attente du premier octet).
-                if (mediaLoadData.dataType == C.DATA_TYPE_MEDIA && mediaLoadData.trackType == C.TRACK_TYPE_VIDEO && loadEventInfo.loadDurationMs > 0) {
-                    engine.observe(loadEventInfo.bytesLoaded * 8.0 / loadEventInfo.loadDurationMs)
+                // Segments vidéo seulement ; débit de la seconde moitié du transfert, rattaché par l'URI.
+                if (mediaLoadData.dataType == C.DATA_TYPE_MEDIA && mediaLoadData.trackType == C.TRACK_TYPE_VIDEO) {
+                    val kbps = meter.claim(loadEventInfo.dataSpec.uri.toString()) ?: meter.claim(loadEventInfo.uri.toString())
+                    if (kbps != null) engine.observe(kbps)
                     engine.onSegmentAppended(exo.totalBufferedDuration / 1e3)
                 }
             }
