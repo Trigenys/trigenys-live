@@ -6,11 +6,13 @@ on:
     paths:
       - "web/**"
       - ".github/workflows/web-ci.yml"
+      - "rd/conformite/**"
   push:
     branches: [main]
     paths:
       - "web/**"
       - ".github/workflows/web-ci.yml"
+      - "rd/conformite/**"
   workflow_dispatch:
 
 permissions:
@@ -34,4 +36,6 @@ jobs:
 
       - run: npm ci --silent
 
+      # Cœur v6 : rejoue les vecteurs de conformité et la QoE de bout en bout (Node 22.18+ : TypeScript natif).
+      - run: node --test "src/lib/elastique/*.test.ts"
       - run: npm run build

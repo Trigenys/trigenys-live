@@ -63,7 +63,7 @@ On abandonne le remplacement si le segment visé passe à moins d'un segment de 
 
 ## Contrat du cœur (indépendant du lecteur)
 
-Le cœur ne dépend d'aucun lecteur, horloge, réseau ni stockage. Entrées : `observe(débit, durée)`, `onStall`, `onOutage(durée)`, `onSegmentAppended(maintenant, tampon, retard)`, `chooseBitrate`, `onAbandon(débit)`, `shouldAbandon`, `pickReplacement`, `playbackRate(dt, tampon, retard)`, `onPlaybackStart/Stop`, import/export de mémoire. Les vecteurs `rd/conformite/vecteurs_v6.json` (générés par `generer_vecteurs.py`, vérifiés par `--check`) fixent : décisions discrètes identiques, valeurs continues à 1e-9. `qoe_v6.json` fixe la QoE de bout en bout sur 3 traces complètes (0,5 %).
+Le cœur ne dépend d'aucun lecteur, horloge, réseau ni stockage. Entrées : `observe(débit, durée)`, `onStall`, `onOutage(durée)`, `onSegmentAppended(maintenant, tampon, retard)`, `chooseBitrate`, `onAbandon(débit)`, `shouldAbandon`, `pickReplacement`, `playbackRate(tampon, retard, dt)`, `setCur`, import/export de mémoire. Les vecteurs `rd/conformite/vecteurs_v6.json` (générés par `generer_vecteurs.py`, vérifiés par `--check`) fixent : décisions discrètes identiques, valeurs continues à 1e-9. `qoe_v6.json` fixe la QoE de bout en bout sur 3 traces complètes (0,5 %).
 
 ## Correspondance Media3 / ExoPlayer (Android)
 

@@ -25,7 +25,7 @@ JDK 21 et le SDK Android (compileSdk 37) sont requis ; `local.properties` pointe
 | `core-ui` | Thème (palette, formes 8/20/pilule, police de titre Onest), icônes, composants, geste de glissement avec ressort |
 | `data` | Catalogue (JSON + schéma), préférences (DataStore), connectivité, estimation Mo/h par mode d'économie |
 | `player` | Interface `LivePlayer` et son implémentation ExoPlayer ; aucune logique v6 tant que l'adaptateur n'existe pas |
-| `elastique` | **Prévu** (ADR-001, amendement) : cœur v6 en Kotlin JVM pur, testé par les vecteurs de `rd/conformite/` |
+| `elastique` | Cœur v6 en Kotlin JVM pur (sans lecteur), testé par les vecteurs de `rd/conformite/` ; pas encore branché au lecteur |
 | `feature-onboarding` | Bienvenue, genres à glisser (« J'aime » / « Bof »), langues, accord pour les mesures |
 | `feature-feed` | Flux vertical plein cadre, onglets « Pour toi » / « Favoris », plein écran paysage |
 | `feature-channels` | Liste des chaînes, recherche tolérante (casse, accents), filtre par genre |
@@ -44,7 +44,7 @@ JDK 21 et le SDK Android (compileSdk 37) sont requis ; `local.properties` pointe
 | Lecture HLS | **Adopt** Media3 ExoPlayer | Standard Android, adaptatif, plafonnement du débit natif |
 | Préférences | **Adopt** DataStore | Asynchrone, transactionnel ; stockage Okio pour fonctionner aussi sous Windows en test |
 | Flux vertical | **Build** sur `Animatable` + `spring(0.8, 380)` | Le pager standard ne donne ni le seuil 1000 dp/s ou 25 %, ni le retour haptique au seuil, ni la zone morte de 24 dp près des bords |
-| Injection | **Build** conteneur manuel | Huit modules aujourd'hui (dix prévus par l'ADR-001), une poignée de dépendances : Hilt coûterait plus qu'il ne rapporte |
+| Injection | **Build** conteneur manuel | Neuf modules aujourd'hui (dix prévus par l'ADR-001), une poignée de dépendances : Hilt coûterait plus qu'il ne rapporte |
 | Icônes | **Adapt** tracés Lucide (ISC) en `ImageVector` | Une seule famille, pas de dépendance à material-icons-extended |
 | Captures d'écran | **Adopt** Roborazzi sur Robolectric | Rapide, sans émulateur |
 
