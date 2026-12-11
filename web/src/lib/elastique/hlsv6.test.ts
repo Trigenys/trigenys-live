@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { algoDepuisUrl, bufferAhead, niveauPour, preparerV6, type HlsClass, type HlsLike } from "./hlsv6.ts";
+import { algoDepuisUrl, bufferAhead, niveauPour, plafondMin, plafondTaille, preparerV6, type HlsClass, type HlsLike } from "./hlsv6.ts";
 
 const H: HlsClass = {
   Events: { MANIFEST_PARSED: "m", LEVELS_UPDATED: "l", FRAG_BUFFERED: "f", ERROR: "e" },
@@ -48,7 +48,7 @@ test("config v6 : lowLatencyMode off, vitesse hls.js neutralisée, ABR du cœur"
   hls.emit("m", {});
   // sans vidéo ni mesure : le cœur part du palier le plus bas
   p.setCap(730);
-  const video = { currentTime: 0, buffered: { length: 0, start: () => 0, end: () => 0 }, paused: true, playbackRate: 1 } as unknown as HTMLMediaElement;
+  const video = { currentTime: 0, buffered: { length: 0, start: () => 0, end: () => 0 }, paused: true, playbackRate: 1, getBoundingClientRect: () => ({ width: 0, height: 0 }) } as unknown as HTMLMediaElement;
   p.attach(hls, video);
   hls.emit("m", {});
   assert.equal(abr.nextAutoLevel, 0);
@@ -123,6 +123,76 @@ test("chargeur : erreur HTTP remontée à hls.js", async () => {
       });
     });
     assert.equal(code, 404);
+    p.destroy();
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+const echelle = [
+  { bitrate: 800_000, width: 640, height: 360 },
+  { bitrate: 1_200_000, width: 640, height: 360 },
+  { bitrate: 2_500_000, width: 1280, height: 720 },
+  { bitrate: 5_000_000, width: 1920, height: 1080 },
+];
+
+test("plafond taille : même règle que hls.js (premier niveau ≥ affichage × dpr, plus haut débit à taille égale)", () => {
+  assert.equal(plafondTaille(echelle, 640, 360, 1), 1200);
+  assert.equal(plafondTaille(echelle, 400, 225, 1), 1200);
+  assert.equal(plafondTaille(echelle, 640, 360, 2), 2500); // 1280 px physiques
+  assert.equal(plafondTaille(echelle, 1000, 562, 1), 2500);
+  assert.equal(plafondTaille(echelle, 2560, 1440, 1), null); // plus grand que tout : pas de plafond
+  assert.equal(plafondTaille(echelle, 0, 0, 1), null); // lecteur invisible
+  assert.equal(plafondTaille([{ bitrate: 800_000 }, { bitrate: 2_000_000 }], 640, 360, 1), null); // sans dimensions
+});
+
+test("plafond minimal entre économie et taille", () => {
+  assert.equal(plafondMin(730, 1200), 730);
+  assert.equal(plafondMin(null, 1200), 1200);
+  assert.equal(plafondMin(null, null), null);
+});
+
+test("le cœur reçoit min(économie, taille), recalculé au redimensionnement", async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async () => {
+    let i = 0;
+    const body = new ReadableStream<Uint8Array>({
+      async pull(c) {
+        await new Promise((r) => setTimeout(r, 60));
+        if (i++ < 3) c.enqueue(new Uint8Array(200_000));
+        else c.close();
+      },
+    });
+    return new Response(body, { status: 200 });
+  }) as typeof fetch;
+  try {
+    const p = preparerV6(H);
+    const hls = fauxHls(echelle.map((l) => l.bitrate));
+    hls.levels = echelle;
+    const rect = { width: 640, height: 360 };
+    const video = {
+      currentTime: 0, paused: true, playbackRate: 1,
+      buffered: { length: 1, start: () => 0, end: () => 30 },
+      getBoundingClientRect: () => rect,
+    } as unknown as HTMLMediaElement;
+    const abr = new p.config.abrController(hls);
+    p.attach(hls, video);
+    hls.emit("m", {});
+    // ~25 Mbit/s mesurés : sans plafond, le cœur irait au-delà de 1200
+    const loader = new p.config.fLoader({});
+    for (let k = 0; k < 3; k++) {
+      await new Promise<void>((resolve, reject) => loader.load(
+        { url: "http://x/s.ts", responseType: "arraybuffer", frag: { type: "main", sn: k } },
+        { timeout: 10_000 },
+        { onSuccess: () => resolve(), onError: (e) => reject(new Error(e.text)), onTimeout: () => reject(new Error("t")) },
+      ));
+    }
+    assert.ok(abr.nextAutoLevel <= 1, `taille 640x360 : niveau ${abr.nextAutoLevel}`);
+    rect.width = 1920; rect.height = 1080;
+    hls.emit("l", {}); // LEVELS_UPDATED recalcule aussi le plafond taille
+    assert.ok(abr.nextAutoLevel >= 2, `taille 1080p : niveau ${abr.nextAutoLevel}`);
+    p.setCap(800); // économie plus basse que la taille
+    assert.equal(abr.nextAutoLevel, 0);
     p.destroy();
   } finally {
     globalThis.fetch = realFetch;

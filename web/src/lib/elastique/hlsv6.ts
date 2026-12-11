@@ -33,7 +33,7 @@ interface Callbacks {
   onTimeout(s: Stats, c: Ctx, n: unknown): void;
   onAbort?(s: Stats, c: Ctx, n: unknown): void;
 }
-interface Level { bitrate: number }
+interface Level { bitrate: number; width?: number; height?: number }
 export interface HlsLike {
   levels: Level[];
   latency: number;
@@ -56,6 +56,30 @@ export function bufferAhead(v: { currentTime: number; buffered: { length: number
 /** Indice du niveau hls.js dont le débit (arrondi en kbit/s) est le palier choisi ; -1 si aucun. */
 export function niveauPour(levels: readonly Level[], kbps: number): number {
   return levels.findIndex((l) => Math.round(l.bitrate / 1000) === kbps);
+}
+
+/**
+ * Plafond taille du lecteur (kbit/s), même règle que CapLevelController.getMaxLevelByMediaSize de hls.js :
+ * premier niveau (débits croissants) dont largeur ou hauteur ≥ max(largeur, hauteur) affichée × devicePixelRatio,
+ * le plus haut débit parmi les niveaux de même taille. null = pas de plafond (lecteur invisible, < 2 niveaux,
+ * ou écran plus grand que tous les niveaux).
+ */
+export function plafondTaille(levels: readonly Level[], widthPx: number, heightPx: number, dpr: number): number | null {
+  if (levels.length < 2 || widthPx <= 0 || heightPx <= 0) return null;
+  const side = Math.max(widthPx, heightPx) * dpr;
+  for (let i = 0; i < levels.length - 1; i++) {
+    const l = levels[i], n = levels[i + 1];
+    if (((l.width ?? 0) >= side || (l.height ?? 0) >= side) && (l.width !== n.width || l.height !== n.height)) {
+      return Math.round(l.bitrate / 1000);
+    }
+  }
+  return null;
+}
+
+/** Plus petit des plafonds connus ; null si aucun. */
+export function plafondMin(...caps: (number | null)[]): number | null {
+  const known = caps.filter((c): c is number => c !== null);
+  return known.length ? Math.min(...known) : null;
 }
 
 export interface Ecart { flux: number; repli: number }
@@ -189,7 +213,7 @@ function fabriqueAbr(engine: MoteurV6, video: () => HTMLMediaElement | null) {
 
 export interface OptionsV6 {
   /** Plafond d'économie de données (kbit/s), palier maximal transmis au cœur ; null = sans plafond. */
-  capKbps?: number | null;
+  capKbps?: number | null; // le plafond taille du lecteur (comme capLevelToPlayerSize) s'y ajoute toujours
   onDebug?: (d: DebugV6) => void;
   /** Écart débit en flux / repli, par segment vidéo (mesure de la PR). */
   onEcart?: (e: Ecart) => void;
@@ -203,7 +227,12 @@ export function preparerV6(H: HlsClass, opts: OptionsV6 = {}) {
   const key = cleReseau();
   const depart = session.open(key, () => decodeMemoire(stockageMemoire.load(key)));
   const engine = new MoteurV6(clockS, depart.memoire, depart.reprise, opts.onDebug);
-  engine.setCap(opts.capKbps ?? null);
+  let eco = opts.capKbps ?? null;
+  let taille: number | null = null;
+  engine.setCap(eco);
+  const applyCap = () => engine.setCap(plafondMin(eco, taille)); // setCap reconstruit l'échelle via setLadder
+  let resize: (() => void) | null = null;
+  let observer: ResizeObserver | null = null;
   let media: HTMLMediaElement | null = null;
   let tick: ReturnType<typeof setInterval> | undefined;
   let saved = false;
@@ -235,7 +264,21 @@ export function preparerV6(H: HlsClass, opts: OptionsV6 = {}) {
   function attach(hls: HlsLike, video: HTMLMediaElement): void {
     media = video;
     const ev = H.Events;
-    const tracks = () => engine.setTracks(hls.levels.map((l) => Math.round(l.bitrate / 1000)));
+    resize = () => {
+      const r = video.getBoundingClientRect();
+      const t = plafondTaille(hls.levels, r.width, r.height, globalThis.devicePixelRatio || 1);
+      if (t !== taille) { taille = t; applyCap(); }
+    };
+    const tracks = () => {
+      engine.setTracks(hls.levels.map((l) => Math.round(l.bitrate / 1000)));
+      resize?.();
+    };
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(() => resize?.());
+      observer.observe(video);
+    } else {
+      globalThis.addEventListener?.("resize", resize);
+    }
     hls.on(ev.MANIFEST_PARSED, tracks);
     hls.on(ev.LEVELS_UPDATED, tracks);
     hls.on(ev.FRAG_BUFFERED, (_e, data) => {
@@ -257,10 +300,13 @@ export function preparerV6(H: HlsClass, opts: OptionsV6 = {}) {
   return {
     config,
     attach,
-    setCap: (kbps: number | null) => engine.setCap(kbps),
+    /** Plafond d'économie (kbit/s) ; le cœur reçoit le plus petit de ce plafond et du plafond taille. */
+    setCap: (kbps: number | null) => { eco = kbps; applyCap(); },
     /** À appeler avant hls.destroy() : arrête la boucle et garde la mémoire réseau. */
     destroy(): void {
       clearInterval(tick);
+      observer?.disconnect();
+      if (resize) globalThis.removeEventListener?.("resize", resize);
       globalThis.removeEventListener?.("pagehide", save);
       if (media) media.playbackRate = 1;
       save();
