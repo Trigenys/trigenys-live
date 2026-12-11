@@ -32,3 +32,11 @@
 - OutageDetector : vraie fenêtre glissante de 1 s ; un filet à 30 kbit/s est une coupure.
 - Point 4 (persistance DataStore) : proposé en PR séparée (clé réseau + opérateur : permissions et API à cadrer).
 - Local : :elastique:test, :player, :app, :data verts ; node --test 15/15.
+
+## 2026-12-11 10:44 — PR 25 : OutageDetector à corriger (temps mort gonflé)
+- Revue 8de322f : points 1-2 validés, CI verte, point 4 en PR séparée. Point 3 : temps mort gonflé d'env. 0,4 s et coupures < 0,8 s perdues. Critères : trou net g (0,3 ; 0,9 ; 2 ; 5) -> g ±0,1 ; filet 30 kbit/s 3 s -> 3 s ±0,1 ; 80 kbit/s -> rien.
+- Plan : intervalle long = intervalle moins temps actif (octets / débit d'avant), filet = fenêtre (dt entier), jamais avant la dernière arrivée au-dessus du seuil ; epoch après trou pour que la fenêtre ne retarde plus la reprise.
+
+## 2026-12-11 10:46 — OutageDetector corrigé (temps réel sans débit)
+- Fait (le « Plan » de l'entrée précédente) : trou = intervalle moins temps actif au débit d'avant ; filet = fenêtre ou débit instantané ; jamais avant la dernière arrivée ; OUTAGE_GAP_MIN_S = 0,2 s. Tests g = 0,3 / 0,9 / 2 / 5 s à ±0,1 s, filet 30 kbit/s, 80 kbit/s : verts, ainsi que :elastique, :player, :app, :data.
+- Suite : PR 25 en attente de ta validation ; PR séparée pour la persistance DataStore ; PR 4 (hls.js) ; PR 5 (spike règle 5).
