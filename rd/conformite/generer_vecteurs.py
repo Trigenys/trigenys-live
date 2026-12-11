@@ -31,6 +31,13 @@ import simulateur_v6 as V6         # noqa: E402
 FORMAT = 1
 VECTOR_DURATION = 90               # s simulées par session de vecteurs (le fichier reste lisible)
 SEED_BASE = 2000                   # graines des traces synthétiques (jeu de test de la R&D)
+DECIMALES_SYNTH = 6               # le RNG diffère au dernier ulp entre versions de Python : on arrondit les entrées
+
+
+def synth(seed):
+    """Trace synthétique « Coupures » arrondie à DECIMALES_SYNTH décimales avant simulation (entrées exactes, portables)."""
+    return [round(x, DECIMALES_SYNTH) for x in V2.synth_trace("Coupures", seed)]
+
 RATE_CHECK_EVERY = 10              # une sortie de vitesse sur 10 est enregistrée (les autres sont recalculées)
 SPARSE_EVERY = 10                  # appels sans état et sans effet (pick vide, abandon refusé) : un sur 10 est conservé
 
@@ -146,9 +153,9 @@ def sessions_spec():
         ("evdo", evdo(0), {}, full, None),
         ("evdo", evdo(60), {}, full, None),
         ("lte-eco", lte(0), {"min_gain": 2}, full, None),
-        ("coupures-plafond", V2.synth_trace("Coupures", SEED_BASE), {}, no_top, None),
+        ("coupures-plafond", synth(SEED_BASE), {}, no_top, None),
         ("afrique", evdo(120), {}, full, afrique),
-        ("afrique", V2.synth_trace("Coupures", SEED_BASE + 1), {}, full, afrique),
+        ("afrique", synth(SEED_BASE + 1), {}, full, afrique),
     ]
 
 
@@ -197,7 +204,7 @@ def build_qoe():
     traces = [
         ("norvege", V2.real_trace(files[1])),
         ("evdo", V3.mahimahi_trace(os.path.join(d, V3.CELL["3G EVDO très faible (Verizon)"]), 0)),
-        ("coupures", V2.synth_trace("Coupures", SEED_BASE)),
+        ("coupures", synth(SEED_BASE)),
     ]
     out = []
     for name, tr in traces:
@@ -218,7 +225,7 @@ def header():
             return "inconnu"
     return {"format": FORMAT, "commit": git("rev-parse", "HEAD"), "python": platform.python_version(),
             "generateur": "rd/conformite/generer_vecteurs.py", "algorithme": "ElastiqueV6(steady=True, replace=True)",
-            "reglages_v4": list(V4.BEST_V4), "graine_synthetiques": SEED_BASE, "duree_vecteurs_s": VECTOR_DURATION,
+            "reglages_v4": list(V4.BEST_V4), "graine_synthetiques": SEED_BASE, "traces_synthetiques_arrondies_decimales": DECIMALES_SYNTH, "duree_vecteurs_s": VECTOR_DURATION,
             "tolerance_continue": 1e-9}
 
 
@@ -238,9 +245,11 @@ def main():
         if check:
             with open(path, encoding="utf-8") as f:
                 old = json.load(f)
-            old["header"].pop("commit", None)
+            for k in ("commit", "python"):  # informatifs : version de l'interpréteur et commit ne comptent pas
+                old["header"].pop(k, None)
             new = json.loads(dump(obj))
-            new["header"].pop("commit", None)
+            for k in ("commit", "python"):
+                new["header"].pop(k, None)
             same = old == new
             ok &= same
             print(fn, "identique" if same else "DIFFERENT")
