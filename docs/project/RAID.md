@@ -29,7 +29,7 @@ Risques, hypothèses, problèmes et dépendances (TEOS APL v0.1, modèle C). Pro
 | ID | Problème | Responsable | Action |
 |---|---|---|---|
 | I-01 | L'application GitHub Claude n'a pas d'accès en écriture à ce dépôt ni à appfactory : les contributions arrivent en patch ou en bundle | Admin de l'organisation | Accorder l'accès dans les réglages de l'organisation GitHub, ou contribuer manuellement |
-| I-02 | Aucun responsable produit désigné : G0 bloqué | — | Désignation |
+| I-02 | ~~Aucun responsable produit désigné : G0 bloqué~~ **Clos le 2026-12-11** : le propriétaire du dépôt est responsable produit, budget zéro (voir la charte) | Propriétaire du dépôt | Aucune |
 
 ## Dépendances
 

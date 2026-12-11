@@ -11,7 +11,7 @@ flowchart LR
   R0["R0 · R&D algorithme<br/>(simulation, banc)"] --> R1["R1 · Mesures terrain<br/>Cameroun"]
   R0 --> R2["R2 · MVP Android<br/>alpha interne"]
   R1 --> R2
-  R2 --> R3["R3 · Bêta fermée<br/>A/B v4 vs v6"]
+  R2 --> R3["R3 · Bêta fermée<br/>A/B ExoDefault vs v6"]
   R1 --> R3
   R3 --> R4["R4 · Lancement<br/>(release distincte)"]
 ```
@@ -56,7 +56,7 @@ Sortie de R2 : la v6 tourne dans l'app sur des appareils d'entrée de gamme, et 
 
 | Lot | Contenu | Dépend de | État |
 |---|---|---|---|
-| WP-09 | Essai A/B tiré au sort, v4 contre v6 : indicateurs, taille d'échantillon, durée, règles d'arrêt, à approuver avant le lancement | R2, WP-10 | PLANNED |
+| WP-09 | Essai A/B tiré au sort, ExoDefault (le lecteur actuel, bras témoin) contre v6 (la v4 n'a existé qu'en simulation) : indicateurs, taille d'échantillon, durée, règles d'arrêt, à approuver avant le lancement | R2, WP-10 | PLANNED |
 | WP-10 | Télémétrie anonyme avec consentement, et tableau de bord de qualité | REQ-09, RAID R-07 | PLANNED |
 | WP-11 | CDN de production avec envoi BBR, et HTTP/3 en option à mesurer | RAID D-02 | PLANNED |
 
