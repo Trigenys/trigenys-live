@@ -32,6 +32,15 @@ class OutageDetectorTest {
     @Test fun trouNetDe2s() { fluxAvecTrou(2.0); assertTempsMort(2.0) }
     @Test fun trouNetDe5s() { fluxAvecTrou(5.0); assertTempsMort(5.0) }
 
+    @Test fun rafaleDeRattrapageNEffacePasLeTrou() { // octets retenus par la radio, livrés d'un coup
+        d.onTransferStart(0.0)
+        for (i in 1..10) d.onBytes(i * 0.1, 2_500)
+        d.onBytes(3.1, 50_000)
+        for (i in 1..10) d.onBytes(3.1 + i * 0.1, 2_500)
+        d.onTransferEnd(4.1)
+        assertTempsMort(2.0)
+    }
+
     @Test fun trouSousLeMinimumNEstPasCompte() {
         fluxAvecTrou(0.1)
         assertEquals(emptyList<Pair<Double, Double>>(), events)

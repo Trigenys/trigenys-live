@@ -13,12 +13,14 @@ const val OUTAGE_WINDOW_S = 1.0
 const val OUTAGE_GAP_MIN_S = 0.2
 
 private const val SPAN_MIN_S = 0.1 // sous cette durée, le débit de la fenêtre n'est pas mesurable
+private const val STEPS_KEPT = 10 // intervalles entre arrivées retenus pour la médiane du temps actif
 
 /**
  * Détecte les pannes pendant un transfert à partir des arrivées d'octets ; le temps mort est le temps réel sans
  * débit suffisant (comme `dead` du simulateur Python : pas de débit < [OUTAGE_THRESHOLD_KBPS]) :
- * - trou entre deux arrivées (>= [OUTAGE_GAP_MIN_S] sans débit) : intervalle moins le temps qu'ont pris les octets
- *   arrivés, au débit d'avant le trou ; la fenêtre n'intervient pas, elle retarderait la datation ;
+ * - trou entre deux arrivées (>= [OUTAGE_GAP_MIN_S] sans débit) : intervalle moins le temps actif, médiane des
+ *   derniers intervalles entre arrivées (indépendante de la taille d'une rafale de rattrapage) ; la fenêtre
+ *   n'intervient pas, elle retarderait la datation ;
  * - filet continu (arrivées rapprochées) : tout intervalle dont le débit instantané, ou celui de la dernière
  *   fenêtre de [OUTAGE_WINDOW_S], est sous le seuil ; la fenêtre sert à le détecter, pas à dater.
  * On ne remonte jamais avant la dernière arrivée. Le cumul est signalé quand le débit repart ou à la fin du
@@ -26,6 +28,7 @@ private const val SPAN_MIN_S = 0.1 // sous cette durée, le débit de la fenêtr
  */
 class OutageDetector(private val onOutage: (nowS: Double, deadS: Double) -> Unit) {
     private val window = ArrayDeque<Pair<Double, Int>>() // (instant d'arrivée, octets)
+    private val steps = ArrayDeque<Double>() // derniers intervalles entre arrivées (s)
     private var epoch = 0.0 // instant où le débit a repris après un trou : la fenêtre ne remonte pas avant
     private var start = 0.0
     private var last: Double? = null
@@ -34,11 +37,17 @@ class OutageDetector(private val onOutage: (nowS: Double, deadS: Double) -> Unit
 
     fun onTransferStart(nowS: Double) {
         window.clear()
+        steps.clear()
         start = nowS
         epoch = nowS
         last = nowS
         dead = 0.0
         rateAtLast = null
+    }
+
+    private fun median(xs: Collection<Double>): Double {
+        val s = xs.sorted()
+        return if (s.size % 2 == 1) s[s.size / 2] else (s[s.size / 2 - 1] + s[s.size / 2]) / 2
     }
 
     private fun kbps(bytes: Long, seconds: Double) = bytes * 8 / 1000.0 / seconds
@@ -62,8 +71,9 @@ class OutageDetector(private val onOutage: (nowS: Double, deadS: Double) -> Unit
         val inst = kbps(bytes.toLong(), dt)
         var wholeDead = false
         if (dt >= OUTAGE_GAP_MIN_S) {
-            if (before != null && before >= OUTAGE_THRESHOLD_KBPS) {
-                val active = min(dt, kbps(bytes.toLong(), 1.0) / before) // temps qu'il a fallu aux octets, au débit d'avant
+            if (before != null && before >= OUTAGE_THRESHOLD_KBPS && steps.isNotEmpty()) {
+                // pas d'arrivée habituel, pas la taille des octets : une rafale de rattrapage ne doit pas effacer le trou
+                val active = min(dt, median(steps))
                 if (dt - active >= OUTAGE_GAP_MIN_S) {
                     dead += dt - active
                     epoch = nowS - active
@@ -73,6 +83,8 @@ class OutageDetector(private val onOutage: (nowS: Double, deadS: Double) -> Unit
                 wholeDead = true
             }
         }
+        steps.addLast(dt)
+        if (steps.size > STEPS_KEPT) steps.removeFirst()
         window.addLast(nowS to bytes)
         while (window.isNotEmpty() && window.first().first <= max(nowS - OUTAGE_WINDOW_S, epoch)) window.removeFirst()
         val now = windowRate(nowS)
