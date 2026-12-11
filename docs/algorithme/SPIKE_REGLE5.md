@@ -49,9 +49,7 @@ Chiffres recalculés par le responsable produit (`rd/simulateur_v6.eval_cfg`, r�
 | v6 complète (g1) | 0,995 | 7,7 % |
 | v6 `min_gain=2` | 0,969 | 2,5 % |
 
-La relance faite pour ce rapport (`rd/eval_regle5_tail.py`, même code) redonne exactement les valeurs du CSV, soit 0,998 / 6,7 % et 0,979 / 2,8 %. L'écart avec les chiffres ci-dessus, de 0,003 à 0,01 de QoE, n'est pas expliqué ; il ne change aucune conclusion.
-
-H1 + H2m sans H3 donne 0,869 de QoE et 0,29 % de blocages.
+Ces chiffres sont ceux de la **v6 spécifiée** : `ElastiqueV6(steady=True, replace=True)`, avec `q=None`, donc sans H2m. C'est la v6 des vecteurs de conformité et des adaptateurs. La ligne « v6 = H1 + H2m + H3 » du CSV inclut en plus H2m (`q=0.5`), une variante simulée mais **non retenue**. La référence « v6 sans H3 » des adaptateurs est donc H1 (0,842).
 
 ## Options
 
@@ -74,25 +72,40 @@ Conditions de l'essai :
 - banc : `rd/eval_regle5_tail.py`, sorties dans `rd/resultats/regle5_tail_test.csv` ;
 - données : 9 réseaux de test, 251 traces, TCP avec démarrage lent ;
 - moyennes : moyenne des moyennes par réseau ;
-- tests : Wilcoxon apparié sur les traces contre H1, correction de Holm sur les 4 variantes, métrique par métrique.
+- tests : Wilcoxon apparié sur les traces contre H1, correction de Holm par famille (4 variantes) et métrique par métrique.
+
+### v6 spécifiée (sans H2m), celle qui est retenue
 
 | Variante | QoE latence | Blocages | Débit (kbit/s) | Données jetées |
 |---|---|---|---|---|
-| H1 (référence) | 0,842 | 0,21 % | 1 300 | 0,2 % |
-| v6 insertion g1 (règle simulée) | 0,998 | 0,28 % | 1 534 | 6,7 % |
-| v6 insertion g2 | 0,979 | 0,29 % | 1 495 | 2,8 % |
-| **v6 fin de tampon g1** | **0,895** | **0,35 %** | 1 458 | 13,2 % |
-| **v6 fin de tampon g2** | **0,929** | **0,33 %** | 1 454 | 6,6 % |
+| H1 (référence) | 0,842 | 0,207 % | 1 300 | 0,2 % |
+| v6 insertion g1 (règle simulée) | 0,995 | 0,211 % (p = 0,69) | 1 500 | 7,7 % |
+| v6 insertion g2 | 0,969 | 0,187 % (p = 0,23) | 1 444 | 2,5 % |
+| **v6 fin de tampon g1** | **0,856** | **0,379 %** (p < 0,001) | 1 418 | 15,2 % |
+| **v6 fin de tampon g2** | **0,911** | **0,273 %** (p = 0,01) | 1 411 | 5,7 % |
 
-Toutes les différences avec H1 sont significatives après Holm (p ≤ 0,001 sur la QoE et sur les blocages).
+Sur la QoE, toutes les différences avec H1 sont significatives après Holm (p ≤ 0,006).
 
-**Critère du responsable produit** (QoE ≥ 0,90 et blocages ≤ ceux de H1) :
-- fin de tampon g1 : **échoue** sur les deux points (0,895, et 0,35 % de blocages) ;
-- fin de tampon g2 : **échoue**. La QoE passe (0,929), mais les blocages montent à 0,33 % contre 0,21 %.
+### Avec H2m (`q=0.5`), variante non retenue, pour mémoire
 
-Le critère de blocage rejette aussi la règle 5 simulée (0,28 %) et H1 + H2m sans remplacement (0,29 %, p = 0,004 contre H1). L'excès de blocages vient donc surtout de H2m. La fin de tampon y ajoute environ 0,05 point et jette 2 à 2,4 fois plus de données que l'insertion.
+| Variante | QoE latence | Blocages | Données jetées |
+|---|---|---|---|
+| H2m insertion g1 | 0,998 | 0,276 % | 6,7 % |
+| H2m insertion g2 | 0,979 | 0,293 % | 2,8 % |
+| H2m fin de tampon g1 | 0,895 | 0,348 % | 13,2 % |
+| H2m fin de tampon g2 | 0,929 | 0,334 % | 6,6 % |
 
-**Conclusion.** Aucune variante « fin de tampon » ne remplit le critère. Je ne propose pas de la porter. Aucun code de lecteur n'a été écrit. Option 3 (fork) non rouverte.
+Sans remplacement, H1 + H2m donne 0,869 de QoE et 0,29 % de blocages.
+
+### Critère du responsable produit (QoE ≥ 0,90 et blocages ≤ 0,21 %), appliqué à la v6 spécifiée
+
+- **Fin de tampon g1 : échoue** sur les deux points (0,856, et 0,38 % de blocages).
+- **Fin de tampon g2 : échoue.** La QoE passe (0,911), mais les blocages montent à 0,27 %, avec un écart significatif contre H1 (p = 0,01).
+- Pour comparaison, la règle 5 simulée par insertion passe le critère en g1 comme en g2 : sans H2m, elle n'ajoute pas de blocages par rapport à H1.
+
+Ce qui fait échouer la fin de tampon, c'est le tampon jeté. Le rechargement expose à un blocage que l'insertion évite, et on jette 2 à 2,3 fois plus de données.
+
+**Conclusion.** Aucune variante « fin de tampon » ne remplit le critère. Je ne propose pas de la porter. Aucun code de lecteur n'a été écrit. Le seul chemin qui garde le gain de la règle 5 reste l'insertion fidèle (option 3, fork), qui n'est rouverte que sur décision du responsable produit.
 
 ## Limites de ce spike
 

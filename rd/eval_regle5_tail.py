@@ -12,14 +12,15 @@ from multiprocessing import Pool
 
 import simulateur_v6 as V6
 
-BASE = dict(steady=True, q=0.5)   # H1 + H2m (médiane), comme « v6 » de resultats_v6_test.csv
-VARIANTES = [
-    ("H1", dict(steady=True)),
-    ("v6 insertion g1", dict(BASE, replace=True, min_gain=1)),
-    ("v6 insertion g2", dict(BASE, replace=True, min_gain=2)),
-    ("v6 fin de tampon g1", dict(BASE, replace="tail", min_gain=1)),
-    ("v6 fin de tampon g2", dict(BASE, replace="tail", min_gain=2)),
-]
+SPEC = dict(steady=True)            # v6 spécifiée (vecteurs de conformité, adaptateurs) : q=None
+H2M = dict(steady=True, q=0.5)      # H1 + H2m, simulée mais non retenue
+FAMILLES = {
+    "v6 spécifiée (sans H2m)": [(f"v6 {m} g{g}", dict(SPEC, replace=r, min_gain=g))
+                                for m, r in (("insertion", True), ("fin de tampon", "tail")) for g in (1, 2)],
+    "avec H2m (non retenue)": [(f"H2m {m} g{g}", dict(H2M, replace=r, min_gain=g))
+                               for m, r in (("insertion", True), ("fin de tampon", "tail")) for g in (1, 2)],
+}
+VARIANTES = [("H1", dict(steady=True))] + [v for f in FAMILLES.values() for v in f]
 METRIQUES = ["qoe_lat", "stall_pct", "bitrate", "waste_pct"]
 
 
@@ -68,8 +69,12 @@ if __name__ == "__main__":
     with Pool() as p:
         res = dict(p.map(V6.eval_cfg, [(n, o, "test", True) for n, o in VARIANTES]))
     ref = flat(res["H1"])
-    autres = [n for n, _ in VARIANTES if n != "H1"]
-    pvals = {m: holm([wilcoxon([r[m] for r in flat(res[n])], [r[m] for r in ref]) for n in autres]) for m in METRIQUES}
+    pvals = {}    # Holm par famille, métrique par métrique
+    for fam in FAMILLES.values():
+        noms = [n for n, _ in fam]
+        for m in METRIQUES:
+            ps = holm([wilcoxon([r[m] for r in flat(res[n])], [r[m] for r in ref]) for n in noms])
+            pvals.update({(n, m): p for n, p in zip(noms, ps)})
     with open("resultats/regle5_tail_test.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["variante", "n_traces"] + [x for m in METRIQUES for x in (m, f"holm_{m}")])
@@ -78,6 +83,6 @@ if __name__ == "__main__":
             ligne = [n, len(rows)]
             for m in METRIQUES:   # moyenne des moyennes par réseau, comme resultats_v6_test.csv
                 moy = statistics.mean(statistics.mean(r[m] for r in rs) for rs in res[n].values())
-                ligne += [round(moy, 4), "" if n == "H1" else f"{pvals[m][autres.index(n)]:.2g}"]
+                ligne += [round(moy, 4), "" if n == "H1" else f"{pvals[(n, m)]:.2g}"]
             w.writerow(ligne)
             print(*ligne, sep=" | ")
