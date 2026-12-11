@@ -42,7 +42,8 @@ flowchart TB
     end
 
     subgraph Coeur["Cœur"]
-        player["player<br/>lecteur v6 : délai élastique,<br/>mesure stable, remplacement"]
+        player["player<br/>adaptateur Media3"]
+        elast["elastique<br/>cœur v6 (Kotlin JVM pur) :<br/>délai élastique, mesure stable, remplacement"]
         data["data<br/>catalogue, préférences, cache"]
         tele["telemetry<br/>QoE, envoi par lots"]
         net["netlogger<br/>traces réseau terrain"]
@@ -53,12 +54,13 @@ flowchart TB
     app --> onb & feed & chan
     onb & feed & chan --> player & data
     onb & feed & chan --> ui
+    player --> elast
     player --> tele
     player --> net
     feed --> tele
 ```
 
-Chaque module ne dépend que de ceux du dessous. Le lecteur et le logger n'ont besoin d'aucun écran : ils se construisent et se mesurent en premier (R1).
+Chaque module ne dépend que de ceux du dessous. Le logger réseau et le cœur `elastique` n'ont besoin d'aucun écran : ils se construisent et se mesurent en premier. Le lecteur v6 (adaptateur Media3 sur le cœur) est livré en R2.
 
 | Module | Rôle | Release |
 |---|---|---|
@@ -66,7 +68,8 @@ Chaque module ne dépend que de ceux du dessous. Le lecteur et le logger n'ont b
 | `feature-onboarding` | Choix des genres et langues par swipe | R2 |
 | `feature-feed` | Fil vertical façon TikTok, préchargement de la chaîne suivante | R2 |
 | `feature-channels` | Liste, recherche, favoris | R3 |
-| `player` | Algorithme v6 sur Media3 ([spécification](../algorithme/ALGORITHME_V6.md)) | R1 |
+| `elastique` | Cœur de l'algorithme v6, Kotlin JVM pur, sans lecteur ni horloge ([spécification](../algorithme/ALGORITHME_V6.md)) ; jumeau TypeScript dans `web/src/lib/elastique/` ; conformité par vecteurs `rd/conformite/` | R2 |
+| `player` | Adaptateur Media3 du cœur v6 (vitesse, sélection de pistes, mesure du débit) | R2 |
 | `data` | Lecture du catalogue, cache hors ligne, préférences | R2 |
 | `telemetry` | Indicateurs QoE (démarrage, gels, débit, latence), envoi par lots | R2 |
 | `netlogger` | Enregistrement des traces réseau camerounaises | R1 |
