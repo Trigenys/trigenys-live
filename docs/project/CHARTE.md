@@ -6,10 +6,10 @@ Méthode : TEOS Adaptive Project Lifecycle v0.1 (référence épinglée `56d6ec6
 |---|---|
 | Projet | Prisme (`Trigenys/trigenys-live`) |
 | Version de la base de référence | v0 — **proposition**, non approuvée |
-| Responsable produit (accepte valeur, périmètre, budget, recette) | **À désigner** |
+| Responsable produit (accepte valeur, périmètre, budget, recette) | **Le propriétaire du dépôt** (désigné le 2026-12-11). Budget : **zéro** (aucune dépense payante) |
 | Responsable de la livraison | À désigner |
 | Autorité de recette | À désigner |
-| Début autorisé (UTC) | Inconnu : pas de G0 enregistré |
+| Début autorisé (UTC) | 2026-12-11 (G0 enregistré) |
 
 ## Besoin et utilisateurs
 
@@ -63,7 +63,7 @@ Méthode : TEOS Adaptive Project Lifecycle v0.1 (référence épinglée `56d6ec6
 
 | Jalon | Objet | État | Preuve / prochaine action |
 |---|---|---|---|
-| G0 — Autoriser | Faut-il faire ce projet ? Objectif, responsable, valeur, contraintes | **PENDING** | Le responsable produit doit être désigné et décider go / no-go |
+| G0 — Autoriser | Faut-il faire ce projet ? Objectif, responsable, valeur, contraintes | **PASSÉ le 2026-12-11** | Responsable produit désigné (propriétaire du dépôt), budget zéro. Aucun lot n'est accepté tant que le responsable produit ne l'a pas validé |
 | G1 — Base de référence | Exigences, critères, lots, risques, prévisions | **PENDING** | Cette charte, la [feuille de route](ROADMAP.md) et le [RAID](RAID.md) sont des propositions à approuver |
 | G2 — Prêt à construire | Choix d'architecture, preuves de faisabilité, stratégie de test | PENDING | Spécification v6 et banc d'émulation disponibles. Manquent : traces camerounaises, preuve Media3 du remplacement de segments, choix du CDN |
 | G3 — Prêt à livrer | Tests, recette, plan de déploiement | PENDING | — |
