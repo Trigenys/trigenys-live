@@ -2,6 +2,7 @@ package com.trigenys.live.player
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.trigenys.live.player.v6.V6Debug
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -36,11 +37,13 @@ data class PlayerState(
     val maxBitrateKbps: Int? = null,
     /** Hauteur de l'image en cours (240, 480, 720…), pour afficher la qualité réelle. */
     val videoHeight: Int? = null,
+    /** Valeurs du moteur v6 pour le panneau de débogage caché ; `null` hors v6. */
+    val debug: V6Debug? = null,
 )
 
 /**
- * Contrat du lecteur. L'implémentation actuelle s'appuie sur ExoPlayer ([ExoLivePlayer]) ;
- * le futur moteur adaptatif v6 se branchera derrière cette même interface, sans toucher aux écrans.
+ * Contrat du lecteur. L'implémentation s'appuie sur ExoPlayer ([ExoLivePlayer]) ; le moteur adaptatif v6
+ * s'y branche derrière l'interrupteur [PlaybackAlgo], sans toucher aux écrans.
  */
 interface LivePlayer {
     val state: StateFlow<PlayerState>

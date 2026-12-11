@@ -11,6 +11,10 @@ data class UserPreferences(
     /** null tant que l'utilisateur n'a pas répondu (REQ-09 : rien n'est envoyé sans accord). */
     val telemetryConsent: Boolean? = null,
     val favorites: Set<String> = emptySet(),
+    /** Interrupteur de l'algorithme de lecture : faux = ExoPlayer par défaut (bras témoin), vrai = v6. */
+    val algoV6: Boolean = false,
+    /** Panneau de débogage du moteur v6 (caché dans les réglages). */
+    val debugPanel: Boolean = false,
 )
 
 interface PreferencesRepository {
@@ -19,4 +23,6 @@ interface PreferencesRepository {
     suspend fun setDataSaver(mode: DataSaverMode)
     suspend fun setTelemetryConsent(granted: Boolean)
     suspend fun toggleFavorite(channelId: String)
+    suspend fun setAlgoV6(enabled: Boolean)
+    suspend fun setDebugPanel(enabled: Boolean)
 }

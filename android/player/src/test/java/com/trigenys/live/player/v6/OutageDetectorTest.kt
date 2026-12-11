@@ -1,0 +1,44 @@
+package com.trigenys.live.player.v6
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class OutageDetectorTest {
+    private val events = mutableListOf<Pair<Double, Double>>()
+    private val d = OutageDetector { now, dead -> events += now to dead }
+
+    @Test fun constantesDocumentees() {
+        assertEquals(50.0, OUTAGE_THRESHOLD_KBPS, 0.0)
+        assertEquals(1.0, OUTAGE_WINDOW_S, 0.0)
+    }
+
+    @Test fun transfertNormalSansPanne() {
+        d.onTransferStart(0.0)
+        d.onBytes(1.0, 500_000)
+        d.onBytes(2.0, 500_000)
+        d.onTransferEnd(2.0)
+        assertEquals(emptyList<Pair<Double, Double>>(), events)
+    }
+
+    @Test fun pannePuisReprise() {
+        d.onTransferStart(0.0)
+        d.onBytes(1.0, 100_000)
+        d.onBytes(3.0, 100)      // 2 s à 0,4 kbit/s : temps mort
+        d.onBytes(4.0, 100_000)  // reprise : cumul signalé
+        assertEquals(listOf(4.0 to 2.0), events)
+    }
+
+    @Test fun panneEnCoursALaFinDuTransfert() {
+        d.onTransferStart(0.0)
+        d.onBytes(2.0, 0)
+        d.onTransferEnd(2.0)
+        assertEquals(listOf(2.0 to 2.0), events)
+    }
+
+    @Test fun intervalleCourtLentNEstPasUnePanne() {
+        d.onTransferStart(0.0)
+        d.onBytes(0.5, 0)
+        d.onTransferEnd(0.5)
+        assertEquals(emptyList<Pair<Double, Double>>(), events)
+    }
+}
