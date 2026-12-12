@@ -54,6 +54,13 @@ jobs:
       - if: vars.CATALOGUE_INGEST == 'true'
         run: python tools/catalogue-import/import_catalogue.py --apply --report "$RUNNER_TEMP/sync-report.json"
 
+      # Qualification des flux déjà autorisés (ADR-006) : seuls ceux-là sont contactés, 4 par hôte au plus.
+      # Elle n'écarte que les flux observés morts ou incompatibles ; 429, 5xx et délais ne retirent rien.
+      - if: vars.CATALOGUE_INGEST == 'true' && vars.CATALOGUE_MONETIZATION != ''
+        run: >-
+          python tools/catalogue-import/rights.py qualify android/data/src/main/assets/catalogue/channels.json
+          --monetization "$MONETIZATION" --apply --report "$RUNNER_TEMP/qualify-report.json"
+
       - name: Publication refiltrée
         id: release
         run: |
@@ -63,7 +70,7 @@ jobs:
           fi
           python tools/catalogue-import/rights.py release \
             android/data/src/main/assets/catalogue/channels.json \
-            --monetization "$MONETIZATION" --apply --report "$RUNNER_TEMP/release-report.json"
+            --monetization "$MONETIZATION" --health --apply --report "$RUNNER_TEMP/release-report.json"
           if [ -z "$(git status --porcelain -- web/public/catalogue)" ]; then
             echo "Catalogue autorisé inchangé : aucune PR, aucun déploiement."
             exit 0
