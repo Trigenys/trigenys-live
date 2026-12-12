@@ -1,4 +1,5 @@
-import Hls from "hls.js";
+import Hls, { type HlsConfig } from "hls.js";
+import { algoDepuisUrl, preparerV6, PLAFOND_ECO_KBPS } from "../lib/elastique/hlsv6";
 import { PRISME_CATALOGUE, LANG_LABELS, type PrismeChannel, type MediaKind } from "../data/prisme";
 
 type TabId = "home" | MediaKind | "vod" | "favorites" | "sources";
@@ -1111,11 +1112,16 @@ function updateStatsHud() {
   `;
 }
 
+// Algorithme v6 (expérimental) seulement avec ?algo=v6 ; sinon hls.js par défaut, inchangé.
+let v6: ReturnType<typeof preparerV6> | null = null;
+
 function destroyPlayer() {
   if (statsInterval) {
     clearInterval(statsInterval);
     statsInterval = null;
   }
+  v6?.destroy();
+  v6 = null;
   if (hls) {
     hls.destroy();
     hls = null;
@@ -1182,15 +1188,20 @@ function openPlayer(channelId: string, streamIndex = 0) {
   };
 
   if (Hls.isSupported()) {
-    const capLevel = settings.dataSaver || settings.quality === "eco" ? 0 : -1;
+    const eco = settings.dataSaver || settings.quality === "eco";
+    v6 = algoDepuisUrl(location.search) === "v6" ? preparerV6(Hls, { capKbps: eco ? PLAFOND_ECO_KBPS : null }) : null;
+    const capLevel = eco && !v6 ? 0 : -1; // en v6, le plafond d'économie passe par le cœur
     hls = new Hls({
       enableWorker: true,
       lowLatencyMode: ch.kind === "tv",
       capLevelToPlayerSize: true,
       maxMaxBufferLength: settings.dataSaver ? 12 : 30,
+      // Le cœur v6 ne dépend pas des types hls.js (contexte de chargeur minimal) : conversion ici, au branchement.
+      ...(v6?.config as Partial<HlsConfig> | undefined),
     });
     hls.loadSource(proxify(streamUrl));
     hls.attachMedia(videoEl);
+    v6?.attach(hls, videoEl);
 
     hls.on(Hls.Events.MANIFEST_PARSED, (_e, data) => {
       const opts = [`<option value="-1">Auto</option>`];
