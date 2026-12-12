@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.4.0](https://github.com/Trigenys/trigenys-live/compare/v0.3.0...v0.4.0) (2026-12-12)
+
+
+### Features
+
+* **player:** adaptateur Media3 du cœur v6 (interrupteur ExoDefault | V6) ([c13a5b7](https://github.com/Trigenys/trigenys-live/commit/c13a5b78ffa731aa2314e79003ebee3cc836594e))
+* **player:** adaptateur Media3 du cœur v6 derrière l'interrupteur ExoDefault | V6 ([c633224](https://github.com/Trigenys/trigenys-live/commit/c633224be78a754d59ae9d6ebab44983e51bb6ed))
+* **player:** cœur v6 « direct élastique » en Kotlin et TypeScript ([a94766b](https://github.com/Trigenys/trigenys-live/commit/a94766b81eae8689974d6bfac5193d86450d1f1e))
+* **player:** cœur v6 en Kotlin et TypeScript (PR 2/5, sans lecteur) ([aab3e8e](https://github.com/Trigenys/trigenys-live/commit/aab3e8e6a7c7e6f5e7a46fa9b298b6d16a5ef5e7))
+* **player:** mémoire réseau v6 persistée par réseau (type + opérateur) ([736d08a](https://github.com/Trigenys/trigenys-live/commit/736d08a2cf248c24a3c4aa88faa1239f200aa01b))
+* **player:** mémoire réseau v6 persistée par réseau (type + opérateur) ([452b4f8](https://github.com/Trigenys/trigenys-live/commit/452b4f82c459f693b399c7dc041fca73b3d6791c))
+* **player:** vecteurs de conformité v6 et correction de la spécification ([15fedda](https://github.com/Trigenys/trigenys-live/commit/15fedda3cb97c6370ce30d1ca6eecbbd7eb9d9b7))
+* **player:** vecteurs de conformité v6 et correction de la spécification ([755e6eb](https://github.com/Trigenys/trigenys-live/commit/755e6eb2d2bfd510939ed2c13843f579b97526f1))
+* **rd:** simulation de la règle 5 en « fin de tampon » contre H1 ([f817f8a](https://github.com/Trigenys/trigenys-live/commit/f817f8ae268eedf08160b9825df4c37c600370c7))
+* **web:** adaptateur hls.js du cœur v6 (?algo=v6) ([c85d965](https://github.com/Trigenys/trigenys-live/commit/c85d9651c025704b7dd498c683121c1d51057d6f))
+* **web:** adaptateur hls.js du cœur v6 derrière ?algo=v6 ([cc6c78a](https://github.com/Trigenys/trigenys-live/commit/cc6c78a84bbd2396a1f991c9c198d7fef9e2dae8))
+* **web:** lecteur Prisme interne, garde SSRF et qualification asynchrone des flux ([73ac899](https://github.com/Trigenys/trigenys-live/commit/73ac8992a8871d1d7be5764facd76d4bde23ef47))
+* **web:** lecteur Prisme interne, garde SSRF, qualification asynchrone et ADR-004 à 007 ([2494efb](https://github.com/Trigenys/trigenys-live/commit/2494efb9b05c5be0ecb2ac16c6d2b9ea0b8002be))
+* **web:** plafond taille du lecteur en v6, min avec le plafond d'économie ([c426ac0](https://github.com/Trigenys/trigenys-live/commit/c426ac035820ff85ccb8acd249170f0a41acfff9))
+
+
+### Bug Fixes
+
+* **player:** débit exact, réseau conservé au changement de chaîne, coupures sur fenêtre glissante ([8de322f](https://github.com/Trigenys/trigenys-live/commit/8de322fdcfa870840215d13ae422c81264475110))
+* **player:** temps actif d'un trou par la médiane des intervalles, pas par la taille de la rafale ([8f102ee](https://github.com/Trigenys/trigenys-live/commit/8f102ee0731e986eabcb1f41a5f004a29363c567))
+* **player:** temps mort des coupures compté en temps réel sans débit ([4e4628e](https://github.com/Trigenys/trigenys-live/commit/4e4628e32dfb4cc24ec8303ade5fe06398384c38))
+* **player:** vecteurs portables entre versions de Python ([e0c353a](https://github.com/Trigenys/trigenys-live/commit/e0c353a9e16906702b7332d71353a02794ac69d6))
+* **web:** garde entrante du serveur local et périmètre public vérifié ([b8aa6cc](https://github.com/Trigenys/trigenys-live/commit/b8aa6ccfa6d3c9720f2c4b3fba6ac3c5a2366632))
+
 ## [0.3.0](https://github.com/Trigenys/trigenys-live/compare/v0.2.0...v0.3.0) (2026-12-10)
 
 
