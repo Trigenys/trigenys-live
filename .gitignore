@@ -38,3 +38,5 @@ replay_pid*.log
 web/.prisme-profile.json
 # Publication ADR-004 interrompue
 web/public/catalogue/.v*.tmp/
+web/public/catalogue/.v*.bad/
+web/public/catalogue/.release.lock

@@ -1,0 +1,104 @@
+name: Catalogue sync
+
+# Publication automatisée du catalogue (ADR-004) : refiltrer le catalogue promu par le registre des droits
+# en vigueur, et proposer la version obtenue par une PR seulement si elle change. Catalogue autorisé
+# inchangé : aucune PR, donc aucun déploiement Pages.
+on:
+  schedule:
+    - cron: "17 4 * * *" # quotidien : échéances, horizon et retrait des versions révoquées
+  push:
+    branches: [main]
+    paths:
+      - "catalogue/rights/registry.json"
+      - "android/data/src/main/assets/catalogue/channels.json"
+      - ".github/workflows/catalogue-sync.yml"
+  workflow_dispatch: # révocation urgente : relancer sans attendre l'échéance quotidienne
+
+# Une seule publication à la fois ; la suivante attend au lieu d'annuler celle en cours.
+concurrency:
+  group: catalogue-publication
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Choix commercial, jamais supposé : sans cette variable de dépôt, rien n'est publié.
+      MONETIZATION: ${{ vars.CATALOGUE_MONETIZATION }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - run: pip install --quiet -r tools/catalogue-import/requirements.txt
+
+      - run: python tools/catalogue-import/rights.py validate
+
+      # Ingestion incrémentale des sources (désactivée par défaut : aucun appel aux fournisseurs).
+      # Son rapport informe la promotion humaine (ADR-002) ; elle ne publie rien d'elle-même.
+      - if: vars.CATALOGUE_INGEST == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: catalogue/candidates/.sync
+          key: catalogue-sync-${{ github.run_id }}
+          restore-keys: catalogue-sync-
+
+      - if: vars.CATALOGUE_INGEST == 'true'
+        run: python tools/catalogue-import/import_catalogue.py --apply --report "$RUNNER_TEMP/sync-report.json"
+
+      - name: Publication refiltrée
+        id: release
+        run: |
+          if [ -z "$MONETIZATION" ]; then
+            echo "::warning::Variable CATALOGUE_MONETIZATION absente : rien n'est publié (fail-closed)."
+            exit 0
+          fi
+          python tools/catalogue-import/rights.py release \
+            android/data/src/main/assets/catalogue/channels.json \
+            --monetization "$MONETIZATION" --apply --report "$RUNNER_TEMP/release-report.json"
+          if [ -z "$(git status --porcelain -- web/public/catalogue)" ]; then
+            echo "Catalogue autorisé inchangé : aucune PR, aucun déploiement."
+            exit 0
+          fi
+          echo "version=$(python -c "import json; print(json.load(open('web/public/catalogue/current.json'))['version'])")" >> "$GITHUB_OUTPUT"
+
+      # Une branche par contenu : relancer pour la même version retrouve la même PR (idempotent).
+      - name: PR de publication
+        if: steps.release.outputs.version
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          branch="catalogue/release-$VERSION"
+          if ! git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git switch -c "$branch"
+            git add -A -- web/public/catalogue
+            git commit -q -m "chore(catalogue): publier $VERSION refiltrée par le registre des droits"
+            git push -q origin "$branch"
+          fi
+          if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --head "$branch" --base "${{ github.event.repository.default_branch }}" \
+              --title "chore(catalogue): publier $VERSION" \
+              --body "Version $VERSION produite par le workflow Catalogue sync (run ${{ github.run_id }}), refiltrée par le registre des droits en vigueur. La fusion déploie Pages ; voir docs/operations/revocation-catalogue.md."
+          fi
+          # Une version plus récente remplace les précédentes encore ouvertes.
+          gh pr list --state open --json number,headRefName \
+            --jq ".[] | select(.headRefName | startswith(\"catalogue/release-\")) | select(.headRefName != \"$branch\") | .number" |
+            while read -r n; do gh pr close "$n" --delete-branch --comment "Remplacée par la PR de $VERSION."; done
+
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: catalogue-sync-reports
+          path: ${{ runner.temp }}/*-report.json
+          if-no-files-found: ignore
+          retention-days: 30
