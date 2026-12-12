@@ -31,3 +31,22 @@ Le lecteur vérifiait tous les flux avant d'afficher quoi que ce soit, par lots 
 
 - Les limites par fournisseur sont à confirmer sur des fournisseurs autorisés. Les valeurs actuelles viennent d'un mock qui renvoie 429 au-delà de 4 requêtes en vol.
 - Le lecteur Android doit appliquer la même règle `transient`. C'est à vérifier lors de l'étape 5 de la feuille de route.
+
+## Mise en œuvre (2026-12-12)
+
+| Surface | État |
+|---|---|
+| Lecteur web (`prisme.ts`) | en place : sept états, validités, pool 32 / 4 par origine (6 derrière le proxy), un 429, un 5xx ou un délai ne retire rien |
+| Import (`tools/catalogue-import/qualify.py`) | **fait** : `rights.py qualify` puis `release --health`. Voir ci-dessous |
+| Android | **vérifié, rien à changer** : aucune chaîne n'est jamais retirée d'après une erreur de lecture. `ExoLivePlayer.onPlayerError` passe au flux de secours, puis affiche l'erreur ; la chaîne reste dans la liste |
+
+Qualification à l'import :
+- **Périmètre.** Seuls les flux que le registre autorise pour la cible sont contactés (aucun appel pour un flux sans droit). Sans `--apply`, la commande annonce le travail sans aucun appel réseau.
+- **États.** Mêmes sept valeurs que le lecteur, hors `unknown` (le CORS n'existe pas côté serveur). Sans réponse claire (délai, DNS, connexion refusée), c'est `transient`.
+- **Retrait.** Seuls `dead` (404, 410, autre 4xx) et `incompatible` (page HTML, liste sans `#EXTM3U`), encore valides, écartent un flux de la version publiée. `geo` et `auth` décrivent le réseau du poste d'import, pas celui des spectateurs : ils ne retirent rien. Une observation expirée, absente ou illisible ne retire rien.
+- **Mémoire.** `catalogue/candidates/.sync/health.json` (hors Git, gardé par le cache du workflow), indexée par empreinte d'URL, jamais par l'URL. Validités : 24 h (`ok`, `dead`, `geo`, `auth`), 7 j (`incompatible`), 1 h (`transient`). Une exécution ne revérifie que ce qui a expiré ; ce qui n'est plus au catalogue sort de la mémoire.
+- **Concurrence.** 32 au global, 4 par hôte, sans barrière de lot, 10 s de délai, 64 Kio lus au plus. Testée contre un serveur local qui répond 429 au-delà de 4 requêtes simultanées : aucun 429, parallélisme réel.
+- **Automatisation.** Étape du workflow `catalogue-sync`, active seulement si `CATALOGUE_INGEST` vaut `true` et `CATALOGUE_MONETIZATION` est définie. Désactivée par défaut : aucun appel à un fournisseur.
+
+Limite : un fil en attente de son hôte occupe une place du pool global (noté `shortcut:` dans le code). À revoir si le catalogue compte des dizaines de milliers de flux répartis sur très peu d'hôtes.
+

@@ -408,6 +408,7 @@ def _paths(config_path: Path) -> dict:
         "target": rights.get("target", {}),
         "sharedCdn": tuple(rights.get("sharedCdnDomains", [])),
         "release": rights.get("release", {}),
+        "healthStore": (base / rights["health"]["store"]).resolve() if rights.get("health", {}).get("store") else None,
     }
 
 
@@ -540,8 +541,34 @@ def cmd_release(paths: dict, args, out) -> int:
     built = build_public(paths, args, out, until_days=horizon, worldwide_only=True)
     if isinstance(built, int):
         return built
+    if args.health:
+        store = paths["healthStore"]
+        if store is None:
+            print("Configuration refusée : --health demande rights.health.store. Rien n'est écrit.", file=out)
+            return 2
+        import qualify
+        public, dropped = qualify.drop_unplayable(built[0], store)
+        built = (public, *built[1:])
+        print(f"qualification : {len(dropped)} flux écartés (observés morts ou incompatibles).", file=out)
     root = Path(args.out) if args.out else (args.config.parent / cfg["dir"]).resolve()
     return release.release(built[0], root, page_size, keep, args.apply, out)
+
+
+def cmd_qualify(paths: dict, args, out) -> int:
+    """Vérifie la santé des flux déjà autorisés (ADR-006) ; plan sans --apply, donc sans appel réseau."""
+    if paths["healthStore"] is None:
+        print("Configuration refusée : rights.health.store est absent. Rien n'est écrit.", file=out)
+        return 2
+    # --report est ici celui de la vérification, pas le rapport des décisions de droits
+    built = build_public(paths, argparse.Namespace(**{**vars(args), "report": None}), out,
+                         until_days=(paths["release"] or {}).get("horizonDays"), worldwide_only=True)
+    if isinstance(built, int):
+        return built
+    import qualify
+    report = qualify.qualify(built[0], paths["healthStore"], args.apply, out)
+    if args.report and args.apply:
+        write_atomic(Path(args.report), json.dumps(report, indent=2) + "\n")
+    return 0
 
 
 def validate_catalogue(catalogue: dict, schema: dict) -> list[str]:
@@ -578,10 +605,16 @@ def main(argv: list[str] | None = None, out=None) -> int:
                      "écrit seulement avec --apply")
     pub.add_argument("--apply", action="store_true",
                      help="écrire le catalogue public et, si demandé, le rapport (sinon : plan, aucune écriture)")
+    qual = sub.add_parser("qualify", parents=[targets], help="vérifier la santé des flux autorisés (ADR-006)")
+    qual.add_argument("catalogue", help="instantané de qualification (format channels.schema.json)")
+    qual.add_argument("--report", help="résumé de la vérification, écrit seulement avec --apply")
+    qual.add_argument("--apply", action="store_true", help="interroger les flux puis écrire les observations (sinon : plan)")
     rel = sub.add_parser("release", parents=[targets], help="publier la version suivante du catalogue découpé (ADR-004)")
     rel.add_argument("catalogue", help="instantané de qualification (format channels.schema.json)")
     rel.add_argument("--out", help="dossier servi sous /catalogue/ (défaut : rights.release.dir)")
     rel.add_argument("--report", help="rapport interne des décisions, écrit seulement avec --apply")
+    rel.add_argument("--health", action="store_true",
+                     help="écarter les flux observés morts ou incompatibles (qualify ; observations valides seulement)")
     rel.add_argument("--apply", action="store_true", help="écrire la version puis current.json (sinon : plan)")
     args = parser.parse_args(argv)
 
@@ -595,6 +628,8 @@ def main(argv: list[str] | None = None, out=None) -> int:
         return cmd_publish(paths, args, out)
     if args.command == "release":
         return cmd_release(paths, args, out)
+    if args.command == "qualify":
+        return cmd_qualify(paths, args, out)
     registry = _load_registry(paths, out)
     if registry is None:
         return 1
