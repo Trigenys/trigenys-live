@@ -15,8 +15,10 @@ import com.trigenys.live.data.prefs.UserPreferences
 import com.trigenys.live.data.usage.DataSaverMode
 import com.trigenys.live.player.LivePlayer
 import com.trigenys.live.player.LiveSource
+import com.trigenys.live.player.PlaybackAlgo
 import com.trigenys.live.player.PlaybackStatus
 import com.trigenys.live.player.PlayerState
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +26,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
@@ -58,13 +61,21 @@ data class FeedUiState(
         get() = if (current != null && player.sourceId == current?.id) player.status else PlaybackStatus.Loading
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class FeedViewModel(
     private val catalogueRepository: CatalogueRepository,
     private val preferences: PreferencesRepository,
     connectivity: ConnectivityMonitor,
-    /** Lecteur possédé par ce ViewModel : créé avec lui, libéré avec lui. */
-    val player: LivePlayer,
+    /** Fabrique du lecteur, qui lit elle-même l'interrupteur v6 ; rappelée quand il change. */
+    private val playerFactory: () -> LivePlayer,
 ) : ViewModel() {
+
+    private val _player = MutableStateFlow(playerFactory())
+
+    /** Lecteur possédé par ce ViewModel : remplacé quand l'algorithme change, libéré avec lui. */
+    val player: StateFlow<LivePlayer> = _player
+    private val current: LivePlayer get() = _player.value
+    private var maxKbps: Int? = null
 
     private data class Local(
         val tab: FeedTab = FeedTab.FOR_YOU,
@@ -87,7 +98,7 @@ class FeedViewModel(
         loaded,
         prefs,
         connectivity.isOnline().onStart { emit(true) },
-        player.state,
+        _player.flatMapLatest { it.state },
         local,
     ) { l, p, online, playerState, ui ->
         val ranked = l.catalogue?.let { FeedOrdering.rank(it.activeChannels, p.likedGenres, p.languages) }.orEmpty()
@@ -111,38 +122,60 @@ class FeedViewModel(
     private val activeFlow = local.map { it.active }
 
     init {
-        player.setMuted(false) // son activé par défaut
+        current.setMuted(false) // son activé par défaut
         viewModelScope.launch {
             loaded.value = runCatching { catalogueRepository.load() }
                 .fold({ Loaded(catalogue = it) }, { Loaded(error = true) })
         }
         viewModelScope.launch {
-            prefs.map { it.dataSaver }.distinctUntilChanged().collect { player.setMaxBitrate(it.maxKbps) }
+            prefs.map { it.dataSaver }.distinctUntilChanged().collect {
+                maxKbps = it.maxKbps
+                current.setMaxBitrate(it.maxKbps)
+            }
         }
         viewModelScope.launch {
-            combine(state, activeFlow) { s, active -> PlayRequest(s.current, s.online, active) }
+            // Sans valeur par défaut au départ : un faux « v6 désactivé » recréerait le lecteur pour rien.
+            val algo = preferences.preferences.map { if (it.algoV6) PlaybackAlgo.V6 else PlaybackAlgo.ExoDefault }
+            combine(state, activeFlow, algo) { s, active, a -> PlayRequest(s.current, s.online, active, a) }
                 .distinctUntilChanged()
                 .collect(::applyPlayback)
         }
         showControls()
     }
 
-    private data class PlayRequest(val channel: Channel?, val online: Boolean, val active: Boolean)
+    private data class PlayRequest(val channel: Channel?, val online: Boolean, val active: Boolean, val algo: PlaybackAlgo)
 
     private fun applyPlayback(r: PlayRequest) {
         val channel = r.channel
         when {
-            !r.active -> if (lastPlayedId != null) player.pause() // rien à mettre en pause avant la première lecture
+            !r.active -> if (lastPlayedId != null) current.pause() // rien à mettre en pause avant la première lecture
             channel == null -> {
-                player.stop()
+                current.stop()
                 lastPlayedId = null
             }
             !r.online -> Unit // le tampon continue ; la reprise se fait au retour du réseau
-            channel.id != lastPlayedId -> {
-                player.play(LiveSource(channel.id, channel.primaryStream.url, channel.streams.drop(1).map { it.url }))
-                lastPlayedId = channel.id
+            current.algo != r.algo -> {
+                replacePlayer()
+                play(channel)
             }
-            else -> player.resume()
+            channel.id != lastPlayedId -> play(channel)
+            else -> current.resume()
+        }
+    }
+
+    private fun play(channel: Channel) {
+        current.play(LiveSource(channel.id, channel.primaryStream.url, channel.streams.drop(1).map { it.url }))
+        lastPlayedId = channel.id
+    }
+
+    /** L'interrupteur v6 a changé : l'ancien lecteur est libéré d'abord (mémoire v6 et journal réseau clos), puis recréé. */
+    private fun replacePlayer() {
+        val old = current
+        val muted = old.state.value.muted
+        old.release()
+        _player.value = playerFactory().apply {
+            setMuted(muted)
+            setMaxBitrate(maxKbps)
         }
     }
 
@@ -180,12 +213,12 @@ class FeedViewModel(
     }
 
     fun toggleMute() {
-        player.setMuted(!player.state.value.muted)
+        current.setMuted(!current.state.value.muted)
         showControls()
     }
 
     fun togglePause() {
-        if (player.state.value.status == PlaybackStatus.Paused) player.resume() else player.pause()
+        if (current.state.value.status == PlaybackStatus.Paused) current.resume() else current.pause()
         showControls()
     }
 
@@ -218,7 +251,7 @@ class FeedViewModel(
     }
 
     override fun onCleared() {
-        player.release()
+        current.release()
     }
 
     companion object {
@@ -230,7 +263,7 @@ class FeedViewModel(
             connectivity: ConnectivityMonitor,
             playerFactory: () -> LivePlayer,
         ): ViewModelProvider.Factory = viewModelFactory {
-            initializer { FeedViewModel(catalogueRepository, preferences, connectivity, playerFactory()) }
+            initializer { FeedViewModel(catalogueRepository, preferences, connectivity, playerFactory) }
         }
     }
 }

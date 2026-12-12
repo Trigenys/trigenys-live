@@ -37,7 +37,8 @@ class NetLoggerTest {
     @Test
     fun `manifestes sans TTFB, signal absent, fermeture idempotente`() {
         val out = StringWriter()
-        val log = NetLogger(out, startS = 0.0) { NetInfo("wifi", null) }
+        val log = NetLogger(out, startS = 0.0, algo = "v6") { NetInfo("wifi", null) }
+        assertTrue(out.toString().startsWith(HEADER + "# algo=v6\n"))
         log.onTransferInitializing(1, 0.0, segment = false)
         log.onTransferStart(1, 0.01)
         log.onBytes(1, 0.03, 1000)

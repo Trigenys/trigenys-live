@@ -29,7 +29,12 @@ const val HEADER = "# netlogger v1\tt_s\tmbit_s\toctets\tactif_s\tttfb_ms\tcoupu
  * Aucune donnée personnelle : ni identifiant d'appareil, ni position, ni adresse, ni URL. Les appels viennent de
  * plusieurs fils du lecteur, d'où la synchronisation.
  */
-class NetLogger(private val out: Writer, private val startS: Double, private val network: () -> NetInfo) {
+class NetLogger(
+    private val out: Writer,
+    private val startS: Double,
+    algo: String? = null, // bras A/B de la séance (exo_default | v6), écrit dans l'en-tête
+    private val network: () -> NetInfo,
+) {
     private class Transfer(val requestS: Double, val segment: Boolean, var firstByte: Boolean = false)
 
     private val transfers = HashMap<Any, Transfer>()
@@ -48,6 +53,7 @@ class NetLogger(private val out: Writer, private val startS: Double, private val
 
     init {
         out.write(HEADER)
+        if (algo != null) out.write("# algo=$algo\n")
     }
 
     /** Requête envoyée (avant la connexion) : point de départ du délai jusqu'au premier octet. */

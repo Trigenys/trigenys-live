@@ -41,12 +41,12 @@ import kotlinx.coroutines.flow.update
 
 /**
  * Lecteur HLS fondé sur Media3/ExoPlayer, sélection de qualité automatique plafonnée par
- * l'économie de données. Une seule instance pour toute l'application, utilisée sur le thread principal.
+ * l'économie de données. Une instance à la fois, recréée quand l'algorithme change ; utilisée sur le thread principal.
  */
 @OptIn(UnstableApi::class)
 class ExoLivePlayer(
     context: Context,
-    private val algo: PlaybackAlgo = PlaybackAlgo.ExoDefault,
+    override val algo: PlaybackAlgo = PlaybackAlgo.ExoDefault,
     private val debugPanel: Boolean = false,
     private val memory: MemoireDepart = MemoireDepart(null, false),
     private val onMemory: (Memoire) -> Unit = {}, // mémoire réseau apprise, remise à la libération du lecteur

@@ -47,7 +47,9 @@ class AppContainer(context: Context) {
         // Journal réseau local seulement après accord explicite (REQ-09) ; rien n'est envoyé.
         // shortcut: ouverture du fichier (et rotation) sur le fil appelant ; à déplacer en tâche de fond si elle se voit.
         val log = if (prefs.telemetryConsent == true) {
-            NetLogger(netLogs.openSession(), System.nanoTime() / 1e9) { NetInfo(network.current(), signal.dbm()) }
+            NetLogger(netLogs.openSession(), System.nanoTime() / 1e9, if (prefs.algoV6) "v6" else "exo_default") {
+                NetInfo(network.current(), signal.dbm())
+            }
         } else null
         if (!prefs.algoV6) return ExoLivePlayer(appContext, PlaybackAlgo.ExoDefault, prefs.debugPanel, netLog = log)
         val key = network.current()
