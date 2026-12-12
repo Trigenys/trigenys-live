@@ -31,7 +31,7 @@ python tools/catalogue-import/rights.py publish catalogue/candidates/cameroun.js
 python tools/catalogue-import/rights.py publish catalogue/candidates/cameroun.json --monetization free --apply  # écrit catalogue/public/
 ```
 
-Cible par défaut : `rights.target` dans [config.json](config.json) (`CM`, `web`, `live`). `--date` fixe la date d'évaluation. `--report` écrit les décisions sans URL. Le code de sortie est 1 si le registre est invalide ou si une fuite est détectée : rien n'est alors écrit. Banc : `python tools/catalogue-import/bench_rights.py`.
+Cible par défaut : `rights.target` dans [config.json](config.json) (`CM`, `web`, `live`). `--date` fixe la date d'évaluation. Sans `--apply`, `publish` n'écrit rien, rapport compris ; avec `--apply`, il écrit le catalogue et, si `--report` est donné, les décisions sans URL. Codes de sortie : 1 si le registre est invalide ou si une fuite est détectée, 2 si la cible est hors liste (option ou `config.json`) ; rien n'est alors écrit. `rights.sharedCdnDomains` liste les CDN partagés, sur lesquels seul un flux épinglé dans `streams` est publiable. Banc : `python tools/catalogue-import/bench_rights.py`.
 
 ## Promouvoir une chaîne
 

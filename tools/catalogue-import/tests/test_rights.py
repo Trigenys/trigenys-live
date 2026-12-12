@@ -156,6 +156,17 @@ class Perimetre(unittest.TestCase):
         self.assertEqual(decide(reg, "https://prov-a.example/x.m3u8").code, "UNKNOWN_SOURCE")
         self.assertEqual(decide(reg, "https://evilprov-a.example/x.m3u8").code, "UNKNOWN_SOURCE")
 
+    def test_hote_de_cdn_partage_exige_un_flux_epingle(self):
+        url = "https://d111.cloudfront.net/alpha/index.m3u8"
+        prov = [{"id": "prov-a", "name": "A", "streamHosts": ["d111.cloudfront.net"]}]
+        shared = ("cloudfront.net",)
+        reg = rights.Registry(data(entry(), providers=prov), SCHEMA, shared)
+        d = decide(reg, url)
+        self.assertEqual((d.allowed, d.code, d.rule), (False, "SHARED_HOST_UNPINNED", "R4"))
+        reg = rights.Registry(data(entry(streams=[rights.stream_id(url)]), providers=prov), SCHEMA, shared)
+        self.assertTrue(decide(reg, url).allowed)
+        self.assertEqual(decide(reg, "https://d111.cloudfront.net/autre.m3u8").code, "SHARED_HOST_UNPINNED")
+
     def test_url_porteuse_d_identifiants(self):
         reg = registry(entry())
         for url in ("https://u:p@cdn.prov-a.example/a.m3u8", "https://cdn.prov-a.example/a.m3u8?token=x",
@@ -211,6 +222,57 @@ class Conflits(unittest.TestCase):
         self.assertEqual(decide(registry(a, b)), decide(registry(b, a)))
 
 
+class Priorites(unittest.TestCase):
+    """Autorisations, refus, restrictions et révocations dont périmètres et dates se chevauchent."""
+
+    def test_refus_limite_a_une_monetisation(self):
+        reg = registry(entry("a"), entry("b-refus-pub", status="DENIED", monetization=["ads"]))
+        self.assertTrue(decide(reg).allowed)  # free
+        d = decide(reg, t=at("2027-06-15", monetization="ads"))
+        self.assertEqual((d.code, d.entry), ("DENIED_BY_HOLDER", "b-refus-pub"))
+
+    def test_refus_date_ou_perime_reste_un_refus(self):
+        reg = registry(entry("a"), entry("b", status="DENIED", validUntil="2027-02-01"))
+        self.assertEqual(decide(reg).code, "DENIED_BY_HOLDER")
+
+    def test_refus_prevaut_sur_revocation_et_autorisation(self):
+        reg = registry(entry("a"), entry("b", status="REVOKED"), entry("c", status="DENIED"))
+        self.assertEqual(decide(reg).rule, "R5")
+
+    def test_revocation_limitee_a_une_monetisation(self):
+        reg = registry(entry("a"), entry("b", status="REVOKED", monetization=["ads"]))
+        self.assertTrue(decide(reg).allowed)
+        self.assertEqual(decide(reg, t=at("2027-06-15", monetization="ads")).code, "REVOKED")
+
+    def test_revocation_le_jour_meme_du_debut_eteint_l_autorisation(self):
+        reg = registry(entry("a", validFrom="2027-03-01"), entry("b", status="REVOKED"))
+        self.assertEqual(decide(reg).code, "REVOKED")
+        reg = registry(entry("a", validFrom="2027-03-02"), entry("b", status="REVOKED"))
+        self.assertTrue(decide(reg).allowed)
+
+    def test_restriction_d_une_entree_ne_retire_pas_une_autre_autorisation(self):
+        reg = registry(entry("a", platforms=["android"]), entry("b", status="RESTRICTED"))
+        self.assertEqual(decide(reg, t=at("2027-06-15", platform="android")).entry, "a")
+        reg = registry(entry("b", status="RESTRICTED"))
+        self.assertEqual(decide(reg, t=at("2027-06-15", platform="android")).code, "RESTRICTION_APPLIES")
+
+    def test_restriction_de_monetisation(self):
+        r = [{"kind": "monetization", "exclude": ["ads"]}]
+        reg = registry(entry(status="RESTRICTED", restrictions=r))
+        self.assertTrue(decide(reg).allowed)
+        self.assertEqual(decide(reg, t=at("2027-06-15", monetization="ads")).code, "RESTRICTION_APPLIES")
+
+
+class Cible(unittest.TestCase):
+
+    def test_cible_stricte(self):
+        for kw in ({"territory": "cm"}, {"territory": "*"}, {"territory": None}, {"platform": "tv"},
+                   {"mode": "Live"}, {"monetization": "pub"}):
+            with self.assertRaises(rights.TargetInvalid, msg=kw):
+                rights.check_target(at("2027-06-15", **kw), SCHEMA)
+        rights.check_target(T, SCHEMA)
+
+
 class RegistreInvalide(unittest.TestCase):
     """Un registre invalide ne produit aucune décision : rien n'est publié."""
 
@@ -235,8 +297,8 @@ class RegistreInvalide(unittest.TestCase):
             "fournisseur inconnu": data(entry(provider="prov-z")),
             "identifiant en double": data(entry("a"), entry("a")),
             "validFrom postérieur": data(entry(validFrom="2028-01-01")),
-            "déclaré par": data(entry(), providers=PROVIDERS + [{"id": "prov-c", "name": "C",
-                                                                   "streamHosts": ["edge.prov-b.example"]}]),
+            "se recouvrent": data(entry(), providers=PROVIDERS + [{"id": "prov-c", "name": "C",
+                                                                     "streamHosts": ["edge.prov-b.example"]}]),
         }
         for expected, d in cases.items():
             self.assertTrue(any(expected in m for m in self.refuse(d)), expected)
@@ -250,6 +312,28 @@ class RegistreInvalide(unittest.TestCase):
                   data(entry(champInconnu=True)), data(entry(history=[])),
                   data(entry(territories=["cm"])), {"schemaVersion": 1, "providers": []}):
             self.refuse(d)
+
+    def test_restrictions_typees_par_kind(self):
+        for kind, bad in (("platform", "andriod"), ("territory", "cm"), ("territory", "*"),
+                          ("mode", "vod"), ("monetization", "pub"), ("platform", ["web", "web"])):
+            r = {"kind": kind, "exclude": bad if isinstance(bad, list) else [bad]}
+            errors = self.refuse(data(entry(status="RESTRICTED", restrictions=[r])))
+            self.assertTrue(any("restrictions" in m for m in errors), (kind, bad, errors))
+        rights.Registry(data(entry(status="RESTRICTED", restrictions=[{"kind": "territory", "exclude": ["SN"]}])), SCHEMA)
+
+    def test_hotes_ambigus_entre_fournisseurs(self):
+        def with_c(*hosts):
+            return data(entry(), providers=PROVIDERS + [{"id": "prov-c", "name": "C", "streamHosts": list(hosts)}])
+        for hosts in (["cdn.prov-a.example"], ["*.cdn.prov-a.example"]):
+            self.assertTrue(any("se recouvrent" in m for m in self.refuse(with_c(*hosts))), hosts)
+        rights.Registry(with_c("cdn.prov-c.example", "*.prov-c.example"), SCHEMA)  # même fournisseur : admis
+        rights.Registry(with_c("prov-a.example"), SCHEMA)  # le joker *.prov-a.example ne couvre pas l'apex
+
+    def test_joker_sur_cdn_partage_refuse(self):
+        d = data(entry(), providers=[{"id": "prov-a", "name": "A", "streamHosts": ["*.cloudfront.net"]}])
+        with self.assertRaises(rights.RegistryInvalid) as ctx:
+            rights.Registry(d, SCHEMA, ("cloudfront.net",))
+        self.assertIn("CDN partagé", ctx.exception.errors[0])
 
     def test_registre_du_depot_conforme(self):
         out = io.StringIO()
@@ -286,6 +370,15 @@ class Publication(unittest.TestCase):
     def test_registre_vide_catalogue_vide(self):
         public, _ = rights.filter_catalogue(catalogue(channel()), registry(), T)
         self.assertEqual(public["channels"], [])
+
+    def test_logo_signe_jamais_publie(self):
+        ch = channel()
+        ch["logo"] = "https://img.example/logo.png?Signature=abc"
+        public, _ = rights.filter_catalogue(catalogue(ch), registry(entry()), T)
+        self.assertIsNone(public["channels"][0]["logo"])
+        public["channels"][0]["logo"] = ch["logo"]
+        self.assertEqual(rights.leaks(json.dumps(public), registry()),
+                         ["catalogue.channels[0].logo : paramètre sensible « Signature »"])
 
     def test_confidentialite_des_preuves(self):
         reg = registry(entry(rightsHolder={"name": "Ayant droit", "legalId": "RC-DLA-2027-B-0001"}))
@@ -375,6 +468,32 @@ class CycleDeVie(unittest.TestCase):
             self.assertIn("Registre refusé", log)
             self.assertEqual(self.out.read_text(encoding="utf-8"), before)
         self.assertEqual(sorted(p.name for p in self.out.parent.iterdir()), ["cm.json"])  # aucun temporaire
+
+    def test_plan_avec_rapport_n_ecrit_rien(self):
+        report = self.tmp / "rapport.json"
+        self.registry.write_text(json.dumps(data(entry())), encoding="utf-8")
+        args = ["--config", str(self.config), "publish", str(self.snapshot), "--monetization", "free",
+                "--date", "2027-06-15", "--out", str(self.out), "--report", str(report)]
+        out = io.StringIO()
+        self.assertEqual(rights.main(args, out=out), 0)
+        self.assertIn("serait écrit", out.getvalue())
+        self.assertFalse(report.exists() or self.out.exists())
+        rights.main(args + ["--apply"], out=io.StringIO())
+        self.assertTrue(report.exists() and self.out.exists())
+        self.assertNotIn("://", report.read_text(encoding="utf-8"))
+
+    def test_cible_invalide_en_option_ou_en_config(self):
+        self.registry.write_text(json.dumps(data(entry())), encoding="utf-8")
+        base = ["publish", str(self.snapshot), "--monetization", "free", "--out", str(self.out), "--apply"]
+        out = io.StringIO()
+        self.assertEqual(rights.main(["--config", str(self.config)] + base + ["--territory", "cm"], out=out), 2)
+        cfg = json.loads(self.config.read_text(encoding="utf-8"))
+        cfg["rights"]["target"]["platform"] = "tv"
+        self.config.write_text(json.dumps(cfg), encoding="utf-8")
+        out = io.StringIO()
+        self.assertEqual(rights.main(["--config", str(self.config)] + base, out=out), 2)
+        self.assertIn("platform 'tv'", out.getvalue())
+        self.assertFalse(self.out.exists())
 
     def test_decide_en_ligne_de_commande(self):
         self.registry.write_text(json.dumps(data(entry())), encoding="utf-8")

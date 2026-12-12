@@ -47,6 +47,7 @@ REASONS = {
     "UNKNOWN_SOURCE": "hôte du flux absent des fournisseurs du registre",
     "NO_RIGHTS_ENTRY": "aucune entrée pour ce fournisseur et cette chaîne : droits inconnus",
     "STREAM_NOT_COVERED": "l'autorisation de cette chaîne ne couvre pas ce flux",
+    "SHARED_HOST_UNPINNED": "hôte de CDN partagé : seule une entrée qui liste ce flux dans `streams` vaut",
     "DENIED_BY_HOLDER": "refus de l'ayant droit pour cette cible",
     "REVOKED": "autorisation révoquée",
     "EXPIRED": "autorisation expirée à la date d'évaluation",
@@ -62,9 +63,11 @@ REASONS = {
 # Règles de priorité, appliquées dans cet ordre (documentées dans ADR-005).
 RULES = {
     "URL_CREDENTIALS": "R1", "UNKNOWN_SOURCE": "R2", "NO_RIGHTS_ENTRY": "R3",
-    "STREAM_NOT_COVERED": "R4", "DENIED_BY_HOLDER": "R5", "ALLOWED": "R7",
+    "STREAM_NOT_COVERED": "R4", "SHARED_HOST_UNPINNED": "R4", "DENIED_BY_HOLDER": "R5", "ALLOWED": "R7",
 }
-# shortcut: liste de noms de paramètres, pas une preuve d'absence de secret ; à étendre si un fournisseur signe autrement.
+# shortcut: heuristique par noms de paramètres, pas une preuve d'absence de secret. Elle ne voit pas un jeton
+# placé dans le chemin (/token/abc/), le fragment ou un paramètre au nom anodin ; à étendre si un fournisseur
+# signe autrement. La revue humaine de chaque ajout au registre reste la garde principale (ADR-005).
 _SECRET_PARAM = re.compile(r"token|key|auth|sig|password|passwd|pwd|secret|session|policy|hdnt", re.I)
 PUBLIC_FIELDS = ("id", "name", "mono", "color", "country", "languages", "genres", "logo")
 
@@ -114,7 +117,31 @@ def url_secret(url: str) -> str | None:
 
 # --- Validation ------------------------------------------------------------
 
-def validate(data: dict, schema: dict) -> list[str]:
+def _under(host: str, domain: str) -> bool:
+    """`host` est `domain` ou l'un de ses sous-domaines."""
+    return host == domain or host.endswith("." + domain)
+
+
+def _host_conflicts(data: dict, shared_cdn: tuple[str, ...]) -> list[str]:
+    """Hôtes dont l'attribution à un fournisseur serait ambiguë ou non probante."""
+    errors = []
+    owned = [(h, p["id"]) for p in data["providers"] for h in p["streamHosts"]]
+    for i, (h1, p1) in enumerate(owned):
+        if h1.startswith("*.") and any(_under(h1[2:], d) for d in shared_cdn):
+            errors.append(f"{h1} ({p1}) : joker sur un CDN partagé, déclarer des hôtes exacts")
+        for h2, p2 in owned[i + 1:]:
+            if p1 == p2:
+                continue
+            a, b = h1.removeprefix("*."), h2.removeprefix("*.")
+            # même hôte, hôte exact couvert par le joker d'un autre, ou deux jokers emboîtés
+            if (h1 == h2 or (h2.startswith("*.") and a.endswith("." + b))
+                    or (h1.startswith("*.") and b.endswith("." + a))
+                    or (h1.startswith("*.") and h2.startswith("*.") and (_under(a, b) or _under(b, a)))):
+                errors.append(f"hôte {h1} ({p1}) et {h2} ({p2}) se recouvrent : attribution ambiguë")
+    return errors
+
+
+def validate(data: dict, schema: dict, shared_cdn: tuple[str, ...] = ()) -> list[str]:
     """Schéma JSON puis règles que le schéma ne sait pas exprimer. Liste vide : conforme."""
     try:
         import jsonschema
@@ -128,15 +155,11 @@ def validate(data: dict, schema: dict) -> list[str]:
     if errors:
         return errors
     providers: dict[str, str] = {}
-    hosts: dict[str, str] = {}
     for p in data["providers"]:
         if p["id"] in providers:
             errors.append(f"fournisseur en double : {p['id']}")
         providers[p["id"]] = p["name"]
-        for host in p["streamHosts"]:
-            if host in hosts and hosts[host] != p["id"]:
-                errors.append(f"hôte {host} déclaré par {hosts[host]} et {p['id']}")
-            hosts[host] = p["id"]
+    errors += _host_conflicts(data, shared_cdn)
     seen: set[str] = set()
     for e in data["entries"]:
         where = f"entrée {e['id']}"
@@ -153,11 +176,13 @@ def validate(data: dict, schema: dict) -> list[str]:
 class Registry:
     """Registre validé et indexé. Ne se construit pas à partir de données invalides."""
 
-    def __init__(self, data: dict, schema: dict):
-        errors = validate(data, schema)
+    def __init__(self, data: dict, schema: dict, shared_cdn: tuple[str, ...] = ()):
+        errors = validate(data, schema, shared_cdn)
         if errors:
             raise RegistryInvalid(errors)
         self.data = data
+        self.schema = schema
+        self.shared_cdn = tuple(shared_cdn)
         self._exact: dict[str, str] = {}
         self._suffix: list[tuple[str, str]] = []
         for p in data["providers"]:
@@ -172,13 +197,18 @@ class Registry:
             self._entries.setdefault((e["provider"], e["channelId"]), []).append(e)
 
     @classmethod
-    def load(cls, path: Path, schema_path: Path) -> "Registry":
+    def load(cls, path: Path, schema_path: Path, shared_cdn: tuple[str, ...] = ()) -> "Registry":
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
             schema = json.loads(schema_path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
             raise RegistryInvalid([f"lecture impossible : {exc}"]) from exc
-        return cls(data, schema)
+        return cls(data, schema, shared_cdn)
+
+    def is_shared(self, url: str) -> bool:
+        """L'hôte est sur un CDN partagé : il ne prouve pas à lui seul le fournisseur."""
+        host = (urlsplit(url).hostname or "").lower().rstrip(".")
+        return any(_under(host, d) for d in self.shared_cdn)
 
     def provider_of(self, url: str) -> str | None:
         host = (urlsplit(url).hostname or "").lower().rstrip(".")
@@ -209,11 +239,16 @@ class Registry:
 # --- Moteur de décision -----------------------------------------------------
 
 def _in_scope(entry: dict, t: Target) -> bool:
-    """La cible est dans le périmètre de l'entrée ; un champ absent couvre tout (entrées DENIED)."""
+    """La cible est dans le périmètre de l'entrée (territoire, plateforme, mode, monétisation).
+
+    Un champ absent couvre tout : un refus sans monétisation vaut pour tous les modèles.
+    Les dates d'une entrée DENIED ou REVOKED ne bornent pas son effet (fail-closed).
+    """
     territories = entry.get("territories")
     return ((territories is None or "*" in territories or t.territory in territories)
             and t.platform in entry.get("platforms", [t.platform])
-            and t.mode in entry.get("modes", [t.mode]))
+            and t.mode in entry.get("modes", [t.mode])
+            and t.monetization in entry.get("monetization", [t.monetization]))
 
 
 def _grant_failure(e: dict, t: Target, revocations: list[dict]) -> tuple[str, str] | None:
@@ -260,7 +295,12 @@ def decide(registry: Registry, channel: str, url: str, t: Target) -> Decision:
     if not entries:
         return Decision(False, "NO_RIGHTS_ENTRY", "R3")
     sid = stream_id(url)
-    scoped = [e for e in entries if "streams" not in e or sid in e["streams"]]
+    if registry.is_shared(url):  # un hôte partagé n'identifie pas le fournisseur : flux épinglé exigé
+        scoped = [e for e in entries if sid in e.get("streams", ())]
+        if not scoped:
+            return Decision(False, "SHARED_HOST_UNPINNED", "R4")
+    else:
+        scoped = [e for e in entries if "streams" not in e or sid in e["streams"]]
     if not scoped:
         return Decision(False, "STREAM_NOT_COVERED", "R4")
     for e in scoped:  # R5 : un refus de l'ayant droit prévaut sur toute autorisation
@@ -292,6 +332,8 @@ def filter_catalogue(catalogue: dict, registry: Registry, t: Target) -> tuple[di
                 kept.append({"url": s["url"], "type": s.get("type", "hls")})
         if kept:
             public = {k: ch[k] for k in PUBLIC_FIELDS if k in ch}
+            if public.get("logo") and url_secret(public["logo"]):
+                public["logo"] = None  # un logo signé ne sort pas ; la chaîne reste publiable
             public.update(streams=kept, active=True)
             channels.append(public)
     channels.sort(key=lambda c: c["id"])
@@ -308,8 +350,18 @@ def filter_catalogue(catalogue: dict, registry: Registry, t: Target) -> tuple[di
 def leaks(text: str, registry: Registry) -> list[str]:
     """Ce qui, dans un artefact public, viendrait du registre ou porterait des identifiants."""
     found = [label for label, value in registry.confidential() if value in text]
-    for ch in json.loads(text)["channels"]:
-        found += [f"flux de {ch['id']} : {url_secret(s['url'])}" for s in ch["streams"] if url_secret(s["url"])]
+
+    def walk(node, where):  # toute URL de l'artefact (flux, logo, champ futur), pas seulement les flux
+        if isinstance(node, dict):
+            for k, v in node.items():
+                walk(v, f"{where}.{k}")
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                walk(v, f"{where}[{i}]")
+        elif isinstance(node, str) and "://" in node and url_secret(node):
+            found.append(f"{where} : {url_secret(node)}")
+
+    walk(json.loads(text), "catalogue")
     return found
 
 
@@ -336,15 +388,41 @@ def _paths(config_path: Path) -> dict:
         "schema": (base / rights["schema"]).resolve(),
         "catalogueSchema": (base / config["schema"]).resolve(),
         "publicDir": (base / rights["publicDir"]).resolve(),
-        "target": rights["target"],
+        "target": rights.get("target", {}),
+        "sharedCdn": tuple(rights.get("sharedCdnDomains", [])),
     }
 
 
+class TargetInvalid(ValueError):
+    pass
+
+
+def check_target(t: Target, schema: dict) -> None:
+    """Cible conforme aux valeurs du schéma du registre (une seule source de vérité), sinon TargetInvalid.
+
+    Le territoire est un code pays précis : le joker « * » ne désigne pas un public réel.
+    """
+    defs = schema["$defs"]
+    errors = []
+    if not isinstance(t.territory, str) or not re.fullmatch(r"[A-Z]{2}", t.territory):
+        errors.append(f"territoire {t.territory!r} : code pays ISO à deux majuscules attendu")
+    for field in ("platform", "mode", "monetization"):
+        allowed = defs[field]["enum"]
+        if getattr(t, field) not in allowed:
+            errors.append(f"{field} {getattr(t, field)!r} : valeurs admises {', '.join(allowed)}")
+    if not isinstance(t.date, dt.date):
+        errors.append("date d'évaluation invalide")
+    if errors:
+        raise TargetInvalid("; ".join(errors))
+
+
 def _target(args, defaults: dict) -> Target:
+    def pick(key):
+        return getattr(args, key) or defaults.get(key)
     return Target(
-        territory=args.territory or defaults["territory"],
-        platform=args.platform or defaults["platform"],
-        mode=args.mode or defaults["mode"],
+        territory=pick("territory"),
+        platform=pick("platform"),
+        mode=pick("mode"),
         monetization=args.monetization,
         date=args.date or dt.datetime.now(dt.timezone.utc).date(),
     )
@@ -352,7 +430,7 @@ def _target(args, defaults: dict) -> Target:
 
 def _load_registry(paths: dict, out) -> Registry | None:
     try:
-        return Registry.load(paths["registry"], paths["schema"])
+        return Registry.load(paths["registry"], paths["schema"], paths["sharedCdn"])
     except RegistryInvalid as exc:
         print(f"Registre refusé ({paths['registry'].name}) : rien n'est publié.", file=out)
         for error in exc.errors:
@@ -377,6 +455,11 @@ def cmd_publish(paths: dict, args, out) -> int:
     if registry is None:
         return 1
     t = _target(args, paths["target"])
+    try:
+        check_target(t, registry.schema)
+    except TargetInvalid as exc:
+        print(f"Cible refusée : {exc}. Rien n'est écrit.", file=out)
+        return 2
     catalogue = json.loads(Path(args.catalogue).read_text(encoding="utf-8"))
     public, decisions = filter_catalogue(catalogue, registry, t)
     text = json.dumps(public, ensure_ascii=False, indent=2) + "\n"
@@ -396,9 +479,13 @@ def cmd_publish(paths: dict, args, out) -> int:
     target = Path(args.out) if args.out else paths["publicDir"] / (
         f"{t.territory}-{t.platform}-{t.mode}-{t.monetization}.json".lower())
     old = target.read_text(encoding="utf-8") if target.exists() else None
-    if args.report:
-        report = {"target": {**t.__dict__, "date": t.date.isoformat()}, "decisions": decisions}
-        write_atomic(Path(args.report), json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    if args.report:  # plan : aucune écriture, rapport compris ; --apply écrit le rapport demandé
+        if args.apply:
+            report = {"target": {**t.__dict__, "date": t.date.isoformat()}, "decisions": decisions}
+            write_atomic(Path(args.report), json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+            print(f"rapport {Path(args.report).name} : écrit", file=out)
+        else:
+            print(f"rapport {Path(args.report).name} : serait écrit (plan, aucune écriture)", file=out)
     if old == text:
         print(f"{target.name} : inchangé", file=out)
     elif args.apply:
@@ -439,8 +526,10 @@ def main(argv: list[str] | None = None, out=None) -> int:
     pub = sub.add_parser("publish", parents=[targets], help="produire le catalogue public filtré")
     pub.add_argument("catalogue", help="catalogue de qualification (format channels.schema.json)")
     pub.add_argument("--out", help="fichier de sortie (défaut : catalogue/public/<cible>.json)")
-    pub.add_argument("--report", help="rapport interne des décisions (identifiants de flux, sans URL)")
-    pub.add_argument("--apply", action="store_true", help="écrire (sinon : plan)")
+    pub.add_argument("--report", help="rapport interne des décisions (identifiants de flux, sans URL), "
+                     "écrit seulement avec --apply")
+    pub.add_argument("--apply", action="store_true",
+                     help="écrire le catalogue public et, si demandé, le rapport (sinon : plan, aucune écriture)")
     args = parser.parse_args(argv)
 
     if args.command == "stream-id":
@@ -454,7 +543,13 @@ def main(argv: list[str] | None = None, out=None) -> int:
     registry = _load_registry(paths, out)
     if registry is None:
         return 1
-    d = decide(registry, args.channel, args.url, _target(args, paths["target"]))
+    t = _target(args, paths["target"])
+    try:
+        check_target(t, registry.schema)
+    except TargetInvalid as exc:
+        print(f"Cible refusée : {exc}.", file=out)
+        return 2
+    d = decide(registry, args.channel, args.url, t)
     print(f"{'AUTORISÉ' if d.allowed else 'REFUSÉ'} {d.code} ({d.reason}) · règle {d.rule}"
           + (f" · entrée {d.entry}" if d.entry else ""), file=out)
     return 0 if d.allowed else 3

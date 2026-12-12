@@ -54,9 +54,20 @@
       "required": ["kind", "exclude"],
       "properties": {
         "kind": { "enum": ["territory", "platform", "mode", "monetization"] },
-        "exclude": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "exclude": { "type": "array", "minItems": 1, "uniqueItems": true },
         "note": { "$ref": "#/$defs/note" }
-      }
+      },
+      "description": "Les valeurs exclues dépendent de kind : une valeur inconnue ou mal orthographiée rend le registre invalide.",
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "territory" } } },
+          "then": { "properties": { "exclude": { "items": { "type": "string", "pattern": "^[A-Z]{2}$" } } } } },
+        { "if": { "properties": { "kind": { "const": "platform" } } },
+          "then": { "properties": { "exclude": { "items": { "$ref": "#/$defs/platform" } } } } },
+        { "if": { "properties": { "kind": { "const": "mode" } } },
+          "then": { "properties": { "exclude": { "items": { "$ref": "#/$defs/mode" } } } } },
+        { "if": { "properties": { "kind": { "const": "monetization" } } },
+          "then": { "properties": { "exclude": { "items": { "$ref": "#/$defs/monetization" } } } } }
+      ]
     },
     "event": {
       "type": "object",

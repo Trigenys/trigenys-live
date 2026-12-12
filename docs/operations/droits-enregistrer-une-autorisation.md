@@ -18,7 +18,7 @@ Dans `providers`, avec les hôtes réels des URL de flux fournies par le partena
 { "id": "amagi", "name": "Amagi", "streamHosts": ["*.amagi.tv"] }
 ```
 
-`*.amagi.tv` couvre `cdn.amagi.tv` mais pas `amagi.tv` lui-même. Un même hôte ne peut appartenir qu'à un fournisseur.
+`*.amagi.tv` couvre `cdn.amagi.tv` mais pas `amagi.tv` lui-même. Deux fournisseurs ne peuvent pas avoir des hôtes qui se recouvrent : le registre serait refusé. Si le flux est servi par un CDN partagé (`cloudfront.net`, `akamaized.net`… liste `rights.sharedCdnDomains` de `config.json`), déclarer l'hôte exact, jamais un joker, et lister le flux dans `streams` de l'entrée (`rights.py stream-id <url>`) : sinon la décision est `SHARED_HOST_UNPINNED`.
 
 ## 3. Ajouter l'entrée
 
@@ -52,7 +52,7 @@ Exemple d'entrée (valeurs à remplacer par celles de l'accord) :
 }
 ```
 
-`validUntil: null` signifie sans date de fin, et seulement si l'accord le dit. Une clause limitative donne `RESTRICTED` avec `restrictions: [{"kind": "platform", "exclude": ["android"], "note": "..."}]`.
+`validUntil: null` signifie sans date de fin, et seulement si l'accord le dit. Une clause limitative donne `RESTRICTED` avec `restrictions: [{"kind": "platform", "exclude": ["android"], "note": "..."}]`. Valeurs admises dans `exclude` : codes pays ISO en majuscules pour `territory`, `web`/`android` pour `platform`, `live`/`replay`/`preview` pour `mode`, `free`/`ads`/`subscription` pour `monetization` ; toute autre valeur fait refuser le registre.
 
 ## 4. Vérifier, puis ouvrir la PR
 
