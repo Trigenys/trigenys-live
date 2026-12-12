@@ -25,6 +25,7 @@ V6.Conn = functools.partial(M.Conn2, "tcp")        # ou "quic"
 ## Données
 
 - `traces_reelles/` : 142 trajets HSDPA en Norvège (Riiser et al., Simula, 2013), dans la version publiée avec Pensieve (Mao et al., SIGCOMM 2017). Débit par seconde.
+- Journaux `netlogger` de l'appli Android (`netlog-NNNNNN.tsv`) : une ligne par fenêtre de 100 ms, `t_s mbit_s octets actif_s ttfb_ms coupure_s reseau signal_dbm`, précédée d'un en-tête `# netlogger v1`. `real_trace()` les lit directement : seules les deux premières colonnes servent, moyennées par seconde. `mbit_s` est le débit sur le temps où un transfert était ouvert ; une fenêtre sans transfert (`actif_s` = 0) reprend le dernier débit mesuré.
 - `traces_cellulaires/` : 4 trajets en voiture aux États-Unis (Winstein et al., NSDI 2013), format mahimahi. Voir le README du dossier.
 
 ## Résultats

@@ -89,6 +89,7 @@ internal fun LiveNavHost(container: AppContainer, startOnFeed: Boolean) {
             composable(Routes.SETTINGS) {
                 SettingsRoute(
                     viewModel = viewModel(factory = SettingsViewModel.factory(container.preferences, container.updates, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, SessionInstaller.failures)),
+                    netLogFiles = container.netLogs::files,
                 )
             }
         }

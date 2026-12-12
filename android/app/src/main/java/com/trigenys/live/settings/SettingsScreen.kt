@@ -35,6 +35,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
+import java.io.File
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -52,7 +54,7 @@ import com.trigenys.live.data.usage.DataSaverMode
 import com.trigenys.live.update.SessionInstaller
 
 @Composable
-fun SettingsRoute(viewModel: SettingsViewModel) {
+fun SettingsRoute(viewModel: SettingsViewModel, netLogFiles: () -> List<File> = { emptyList() }) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     SettingsScreen(
@@ -64,6 +66,9 @@ fun SettingsRoute(viewModel: SettingsViewModel) {
         onCheckUpdate = viewModel::checkForUpdate,
         onDownloadUpdate = viewModel::downloadUpdate,
         onInstallUpdate = { viewModel.installUpdate { SessionInstaller.install(context.applicationContext, it) } },
+        onExportNetLogs = {
+            if (!shareNetLogs(context, netLogFiles())) Toast.makeText(context, "Aucune trace réseau à exporter.", Toast.LENGTH_SHORT).show()
+        },
     )
 }
 
@@ -77,6 +82,7 @@ fun SettingsScreen(
     onInstallUpdate: () -> Unit = {},
     onAlgoV6: (Boolean) -> Unit = {},
     onDebugPanel: (Boolean) -> Unit = {},
+    onExportNetLogs: () -> Unit = {},
 ) {
     // Section avancée cachée : 7 appuis sur « À propos ».
     var taps by remember { mutableIntStateOf(0) }
@@ -140,7 +146,7 @@ fun SettingsScreen(
             }
             SectionTitle("À propos", Modifier.clickable { taps++ })
             if (taps >= 7) {
-                AdvancedSection(state, onAlgoV6, onDebugPanel)
+                AdvancedSection(state, onAlgoV6, onDebugPanel, onExportNetLogs)
             }
             Text(
                 "Les chaînes de cette version sont des flux de démonstration publics et libres de droits.",
@@ -301,13 +307,33 @@ private fun RowSkeleton() {
 }
 
 @Composable
-private fun AdvancedSection(state: SettingsUiState, onAlgoV6: (Boolean) -> Unit, onDebugPanel: (Boolean) -> Unit) {
+private fun AdvancedSection(state: SettingsUiState, onAlgoV6: (Boolean) -> Unit, onDebugPanel: (Boolean) -> Unit, onExportNetLogs: () -> Unit) {
     SwitchRow(
         "Algorithme de lecture v6 (expérimental)",
         if (state.algoV6) "v6 actif : appliqué à la prochaine chaîne ouverte." else "Désactivé : lecteur par défaut.",
         state.algoV6, onAlgoV6, "algo-v6",
     )
     SwitchRow("Panneau de débogage", "Palier, estimation, retard cible et vitesse sur la vidéo (v6 seulement).", state.debugPanel, onDebugPanel, "debug-panel")
+    if (state.debugPanel) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 64.dp)
+                .focusRing(LiveShapes.Card)
+                .clip(LiveShapes.Card)
+                .background(LiveColors.Surface)
+                .border(1.5.dp, LiveColors.Border, LiveShapes.Card)
+                .selectable(selected = false, role = Role.Button, onClick = onExportNetLogs)
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .testTag("export-netlog"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Exporter les traces réseau", style = MaterialTheme.typography.titleMedium, color = LiveColors.On)
+                Text("Enregistrées pendant la lecture si tu as accepté les mesures ; aucune donnée personnelle.", style = MaterialTheme.typography.bodyMedium, color = LiveColors.Muted)
+            }
+        }
+    }
 }
 
 @Composable

@@ -30,8 +30,9 @@ JDK 21 et le SDK Android (compileSdk 37) sont requis ; `local.properties` pointe
 | `feature-feed` | Flux vertical plein cadre, onglets « Pour toi » / « Favoris », plein écran paysage |
 | `feature-channels` | Liste des chaînes, recherche tolérante (casse, accents), filtre par genre |
 | `core-testing` | Doublures partagées par les tests (lecteur, préférences, réseau, catalogue) |
+| `netlogger` | Journal réseau de lecture en Kotlin JVM pur : fenêtres de 100 ms au format de `rd/traces_reelles`, stockage local borné (20 Mo, rotation) |
 
-`telemetry` et `netlogger` sont reportés : l'accord de l'utilisateur est déjà recueilli et stocké (REQ-09), mais rien n'est envoyé tant que ces modules n'existent pas.
+`netlogger` n'enregistre qu'après l'accord de l'utilisateur (REQ-09), avec ExoDefault comme avec v6. Le journal reste sur l'appareil (`files/netlog/`). On l'exporte à la main depuis la section avancée cachée : panneau de débogage activé, puis « Exporter les traces réseau ». Il ne contient ni identifiant d'appareil, ni position, ni URL. `telemetry` (l'envoi) est reporté : rien ne quitte l'appareil.
 
 ## Catalogue et flux
 
