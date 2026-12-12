@@ -107,7 +107,7 @@ La faisabilité sur Cloudflare Pages a été vérifiée dans la documentation of
 | # | Étape | Statut |
 |---|---|---|
 | 1 | Corrections du lecteur, garde SSRF, garde entrante, périmètre interne séparé (`dist-interne/`) et vérifié | PR #29 |
-| 2 | Registre des droits : schéma et validation dans `catalogue-import` (ADR-005) | suivant |
+| 2 | Registre des droits : schéma, moteur de décision, filtre de publication et validation en CI (ADR-005) | **fait** (cette PR) ; build quotidien planifié reporté à l'étape 3 |
 | 3 | Sortie `v<N>/` découpée et `current.json`, refiltrée par le registre (ADR-004) | suivant |
 | 4 | Ingestion incrémentale par ETag | ensuite |
 | 5 | Modèle `Channel` / `Stream` dans l'import et sur Android | ensuite |
@@ -131,7 +131,7 @@ La faisabilité sur Cloudflare Pages a été vérifiée dans la documentation of
 | Time to First Frame | à faire : il faut un flux HLS de test autorisé ou une fixture |
 | Application Android, appareils modestes | à faire, hors de cette PR |
 | Échec partiel de synchronisation | couvert par un test serveur (409, écriture atomique) ; reste à faire côté client |
-| Publication interrompue, retour arrière effectif, expiration et révocation | à faire avec les étapes 2 et 3 |
+| Publication interrompue, retour arrière effectif, expiration et révocation | **fait pour le filtre** : écriture atomique, republication d'un ancien instantané refiltrée, expiration par la date, révocation (tests `test_rights.py`). Reste à l'étape 3 : retrait effectif des versions `v<N>/` déjà servies |
 | Coûts réels de synchronisation et de distribution | à mesurer à l'étape 3 (taille des instantanés × fréquence ; Pages sans coût de bande passante) |
 
 ## 7. Risques

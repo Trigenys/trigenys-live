@@ -1,17 +1,19 @@
 name: Catalogue import CI
 
-# Change-scoped : l'outil d'import, ou le schéma du catalogue qu'il doit respecter.
+# Change-scoped : l'outil d'import, le registre des droits, ou le schéma du catalogue.
 on:
   pull_request:
     paths:
       - "tools/catalogue-import/**"
       - "android/data/schema/**"
+      - "catalogue/rights/**"
       - ".github/workflows/catalogue-import-ci.yml"
   push:
     branches: [main]
     paths:
       - "tools/catalogue-import/**"
       - "android/data/schema/**"
+      - "catalogue/rights/**"
       - ".github/workflows/catalogue-import-ci.yml"
   workflow_dispatch:
 
@@ -29,7 +31,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      # jsonschema active le test de conformité au schéma (sinon ignoré).
-      - run: pip install --quiet jsonschema
+      # Version épinglée : la validation du registre des droits en dépend.
+      - run: pip install --quiet -r tools/catalogue-import/requirements.txt
+
+      # Registre des droits (ADR-005) : un registre invalide bloque la fusion.
+      - run: python tools/catalogue-import/rights.py validate
 
       - run: python -m unittest discover -s tools/catalogue-import/tests -v

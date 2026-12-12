@@ -10,6 +10,13 @@
   "outputDir": "../../catalogue/candidates",
   "schema": "../../android/data/schema/channels.schema.json",
   "publishedCatalogue": "../../android/data/src/main/assets/catalogue/channels.json",
+  "rights": {
+    "registry": "../../catalogue/rights/registry.json",
+    "schema": "../../catalogue/rights/registry.schema.json",
+    "publicDir": "../../catalogue/public",
+    "target": { "territory": "CM", "platform": "web", "mode": "live" },
+    "sharedCdnDomains": ["akamaihd.net", "akamaized.net", "amazonaws.com", "azureedge.net", "b-cdn.net", "cdn77.org", "cloudfront.net", "edgesuite.net", "fastly.net", "llnwd.net"]
+  },
   "mappings": {
     "countries": { "UK": "GB" },
     "languages": {

@@ -27,6 +27,8 @@ tools/**/node_modules/
 
 # Candidats générés par tools/catalogue-import (fichiers de travail, non publiés)
 catalogue/candidates/
+# Catalogue public produit par rights.py publish (artefact de build, refiltré à chaque build)
+catalogue/public/
 
 # Journaux de crash JVM (manque de RAM pendant un build Gradle)
 hs_err_pid*.log

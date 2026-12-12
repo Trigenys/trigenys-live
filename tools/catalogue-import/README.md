@@ -19,16 +19,27 @@ Python 3.10 ou plus, bibliothèque standard uniquement.
 - **Écartés, avec le motif affiché** : flux en http, flux non HLS, flux qui exigent des en-têtes, chaînes sans langue, chaînes déjà publiées, et catégories sans genre Trigenys (listées « à classer à la main »).
 - **Idempotent** : sortie triée et sans horodatage. Un second `--apply` sans changement en amont n'écrit rien.
 
+## Registre des droits et catalogue public
+
+`rights.py` filtre un catalogue de qualification par le [registre des droits](../../catalogue/rights/registry.json) ([ADR-005](../../docs/architecture/adr/ADR-005-registre-des-droits.md)). Une chaîne n'est publiée que si une autorisation couvre son flux, le territoire, la plateforme, le mode, la monétisation et la date. Tout le reste est refusé.
+
+```bash
+pip install -r tools/catalogue-import/requirements.txt              # jsonschema, obligatoire ici
+python tools/catalogue-import/rights.py validate                    # registre conforme ? (aussi en CI)
+python tools/catalogue-import/rights.py decide <chaîne> <url> --monetization free
+python tools/catalogue-import/rights.py publish catalogue/candidates/cameroun.json --monetization free          # plan
+python tools/catalogue-import/rights.py publish catalogue/candidates/cameroun.json --monetization free --apply  # écrit catalogue/public/
+```
+
+Cible par défaut : `rights.target` dans [config.json](config.json) (`CM`, `web`, `live`). `--date` fixe la date d'évaluation. Sans `--apply`, `publish` n'écrit rien, rapport compris ; avec `--apply`, il écrit le catalogue et, si `--report` est donné, les décisions sans URL. Codes de sortie : 1 si le registre est invalide ou si une fuite est détectée, 2 si la cible est hors liste (option ou `config.json`) ; rien n'est alors écrit. `rights.sharedCdnDomains` liste les CDN partagés, sur lesquels seul un flux épinglé dans `streams` est publiable. Banc : `python tools/catalogue-import/bench_rights.py`.
+
 ## Promouvoir une chaîne
 
-1. Obtenir l'accord de diffusion de la chaîne (REQ-10, RAID R-01).
-2. Copier son entrée dans `android/data/src/main/assets/catalogue/channels.json`, compléter `languages` et `genres` si besoin, passer `active` à `true`.
-3. Ouvrir une PR.
+Suivre [Enregistrer une autorisation de diffusion](../../docs/operations/droits-enregistrer-une-autorisation.md) : l'accord est inscrit au registre, puis la chaîne est publiée par `rights.py publish`. Tant que le catalogue public n'alimente pas l'application (étape 3 de la [feuille de route](../../docs/architecture/pipeline-iptv.md)), l'actif Android `channels.json` se met à jour à partir de cette sortie filtrée, et non du fichier candidat.
 
 ## Tests
 
 ```bash
+pip install -r tools/catalogue-import/requirements.txt
 python -m unittest discover -s tools/catalogue-import/tests
 ```
-
-La validation par le schéma s'exécute si `jsonschema` est installé, sinon le test est ignoré.
