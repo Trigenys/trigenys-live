@@ -38,7 +38,7 @@ data class Remplacement(val segment: Segment, val rate: Int)
 /** Coupure mémorisée : poids (décroît avec l'âge) et durée (s). */
 data class Coupure(val poids: Double, val duree: Double)
 
-/** Mémoire d'une session sur un réseau, rejouée à la session suivante (poids divisés par 2). */
+/** Mémoire d'une session sur un réseau, rejouée à la session suivante (poids divisés par 2, sauf reprise). */
 data class Memoire(val target: Double, val gaps: List<Coupure>)
 
 /**
@@ -47,10 +47,13 @@ data class Memoire(val target: Double, val gaps: List<Coupure>)
  * (cf. docs/algorithme/ALGORITHME_V6.md). Conformité : rd/conformite/vecteurs_v6.json. Non thread-safe.
  */
 class ElastiqueV6(
-    private val ladder: List<Int> = LADDER_PAR_DEFAUT,
+    ladder: List<Int> = LADDER_PAR_DEFAUT,
     memoire: Memoire? = null,
     private val minGain: Int = 1,
+    reprise: Boolean = false, // vrai : même session réseau, les poids ne sont pas divisés par 2
 ) {
+    private var ladder: List<Int> = ladder
+
     private val samples = ArrayDeque<Double>() // seuls les 8 derniers servent (risque)
     private var fast: Double? = null
     private var slow: Double? = null
@@ -61,7 +64,7 @@ class ElastiqueV6(
     private var rate = 1.0
     private var now = 0.0
     private val oldGaps: List<Coupure> =
-        (memoire?.gaps ?: emptyList()).map { Coupure(it.poids / 2, it.duree) }.filter { it.poids > 0.05 }
+        (memoire?.gaps ?: emptyList()).map { Coupure(if (reprise) it.poids else it.poids / 2, it.duree) }.filter { it.poids > 0.05 }
     private val newGaps = mutableListOf<Pair<Double, Double>>() // (instant, durée)
 
     /** Retard cible courant (s). */
@@ -95,6 +98,17 @@ class ElastiqueV6(
     /** Forcer la qualité courante (hors choix). */
     fun setCur(r: Int) {
         cur = r
+    }
+
+    /**
+     * Change l'échelle de qualités sans toucher à l'état réseau (estimation, échantillons, coupures, cible, montée) ;
+     * la qualité courante est ramenée au palier valide le plus proche.
+     */
+    fun setLadder(kbps: List<Int>) {
+        val next = kbps.distinct().sorted()
+        require(next.isNotEmpty()) { "échelle vide" }
+        ladder = next
+        cur = cur?.let { c -> next.minByOrNull { abs(it - c) } }
     }
 
     /** Téléchargement abandonné : le débit observé alimente l'estimateur et on repasse au palier le plus bas. */

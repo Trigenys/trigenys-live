@@ -31,6 +31,8 @@ data class SettingsUiState(
     /** null : mises à jour non branchées, la section n'est pas affichée. */
     val versionName: String? = null,
     val update: UpdateUi = UpdateUi.Idle,
+    val algoV6: Boolean = false,
+    val debugPanel: Boolean = false,
 )
 
 sealed interface UpdateUi {
@@ -65,6 +67,8 @@ class SettingsViewModel(
             telemetryConsent = prefs.telemetryConsent,
             versionName = versionName.takeIf { updates != null },
             update = up,
+            algoV6 = prefs.algoV6,
+            debugPanel = prefs.debugPanel,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SettingsUiState())
 
@@ -112,6 +116,14 @@ class SettingsViewModel(
 
     fun setDataSaver(mode: DataSaverMode) {
         viewModelScope.launch { preferences.setDataSaver(mode) }
+    }
+
+    fun setAlgoV6(enabled: Boolean) {
+        viewModelScope.launch { preferences.setAlgoV6(enabled) }
+    }
+
+    fun setDebugPanel(enabled: Boolean) {
+        viewModelScope.launch { preferences.setDebugPanel(enabled) }
     }
 
     fun setTelemetryConsent(granted: Boolean) {

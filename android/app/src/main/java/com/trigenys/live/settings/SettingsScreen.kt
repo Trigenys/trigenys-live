@@ -2,6 +2,7 @@ package com.trigenys.live.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,6 +28,9 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,6 +59,8 @@ fun SettingsRoute(viewModel: SettingsViewModel) {
         state = state,
         onDataSaver = viewModel::setDataSaver,
         onTelemetryConsent = viewModel::setTelemetryConsent,
+        onAlgoV6 = viewModel::setAlgoV6,
+        onDebugPanel = viewModel::setDebugPanel,
         onCheckUpdate = viewModel::checkForUpdate,
         onDownloadUpdate = viewModel::downloadUpdate,
         onInstallUpdate = { viewModel.installUpdate { SessionInstaller.install(context.applicationContext, it) } },
@@ -69,7 +75,11 @@ fun SettingsScreen(
     onCheckUpdate: () -> Unit = {},
     onDownloadUpdate: () -> Unit = {},
     onInstallUpdate: () -> Unit = {},
+    onAlgoV6: (Boolean) -> Unit = {},
+    onDebugPanel: (Boolean) -> Unit = {},
 ) {
+    // Section avancée cachée : 7 appuis sur « À propos ».
+    var taps by remember { mutableIntStateOf(0) }
     Column(
         Modifier
             .fillMaxSize()
@@ -128,7 +138,10 @@ fun SettingsScreen(
                 UpdateRow(version, state.update, onCheckUpdate, onDownloadUpdate, onInstallUpdate)
                 Spacer(Modifier.heightIn(min = 16.dp))
             }
-            SectionTitle("À propos")
+            SectionTitle("À propos", Modifier.clickable { taps++ })
+            if (taps >= 7) {
+                AdvancedSection(state, onAlgoV6, onDebugPanel)
+            }
             Text(
                 "Les chaînes de cette version sont des flux de démonstration publics et libres de droits.",
                 style = MaterialTheme.typography.bodyMedium,
@@ -185,12 +198,12 @@ private fun UpdateRow(
 }
 
 @Composable
-private fun SectionTitle(text: String) {
+private fun SectionTitle(text: String, extra: Modifier = Modifier) {
     Text(
         text,
         style = MaterialTheme.typography.titleMedium,
         color = LiveColors.On,
-        modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+        modifier = extra.padding(top = 8.dp).semantics { heading() },
     )
 }
 
@@ -284,5 +297,48 @@ private fun RowSkeleton() {
         }
         Spacer(Modifier.width(12.dp))
         SkeletonBox(Modifier.size(width = 56.dp, height = 14.dp), shape = LiveShapes.Pill)
+    }
+}
+
+@Composable
+private fun AdvancedSection(state: SettingsUiState, onAlgoV6: (Boolean) -> Unit, onDebugPanel: (Boolean) -> Unit) {
+    SwitchRow(
+        "Algorithme de lecture v6 (expérimental)",
+        if (state.algoV6) "v6 actif : appliqué à la prochaine chaîne ouverte." else "Désactivé : lecteur par défaut.",
+        state.algoV6, onAlgoV6, "algo-v6",
+    )
+    SwitchRow("Panneau de débogage", "Palier, estimation, retard cible et vitesse sur la vidéo (v6 seulement).", state.debugPanel, onDebugPanel, "debug-panel")
+}
+
+@Composable
+private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit, tag: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .focusRing(LiveShapes.Card)
+            .clip(LiveShapes.Card)
+            .background(LiveColors.Surface)
+            .border(1.5.dp, LiveColors.Border, LiveShapes.Card)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = LiveColors.On)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = LiveColors.Muted)
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = LiveColors.Accent,
+                checkedThumbColor = LiveColors.OnAccent,
+                uncheckedTrackColor = LiveColors.Background,
+                uncheckedThumbColor = LiveColors.Muted,
+            ),
+        )
     }
 }

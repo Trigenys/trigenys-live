@@ -3,15 +3,33 @@ package com.trigenys.live.player
 import android.content.Context
 import androidx.annotation.OptIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.TransferListener
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.source.LoadEventInfo
+import androidx.media3.exoplayer.source.MediaLoadData
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import com.trigenys.live.player.v6.OutageDetector
+import com.trigenys.live.player.v6.ThroughputMeter
+import com.trigenys.live.player.v6.V6Engine
+import com.trigenys.live.player.v6.V6SpeedControl
+import com.trigenys.live.player.v6.V6TrackSelectionFactory
 import androidx.media3.ui.compose.ContentFrame
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,9 +41,63 @@ import kotlinx.coroutines.flow.update
  * l'économie de données. Une seule instance pour toute l'application, utilisée sur le thread principal.
  */
 @OptIn(UnstableApi::class)
-class ExoLivePlayer(context: Context) : LivePlayer {
+class ExoLivePlayer(
+    context: Context,
+    private val algo: PlaybackAlgo = PlaybackAlgo.ExoDefault,
+    private val debugPanel: Boolean = false,
+) : LivePlayer {
 
-    private val exo: ExoPlayer = ExoPlayer.Builder(context.applicationContext).build()
+    private val clockS: () -> Double = { System.nanoTime() / 1e9 }
+    private val engine: V6Engine? = if (algo == PlaybackAlgo.V6) V6Engine(clockS) { d -> _state.update { it.copy(debug = d) } } else null
+    private val exo: ExoPlayer = buildExo(context.applicationContext)
+
+    /** ExoDefault : lecteur inchangé. V6 : sélection, vitesse et mesures confiées au cœur v6. */
+    private fun buildExo(app: Context): ExoPlayer {
+        val engine = engine ?: return ExoPlayer.Builder(app).build()
+        val outages = OutageDetector { _, dead -> engine.onOutage(dead) }
+        val meter = ThroughputMeter()
+        val transfers = object : TransferListener {
+            override fun onTransferInitializing(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
+            override fun onTransferStart(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) {
+                if (isNetwork) {
+                    outages.onTransferStart(clockS())
+                    meter.onTransferStart(dataSpec.uri.toString(), clockS())
+                }
+            }
+            override fun onBytesTransferred(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean, bytesTransferred: Int) {
+                if (isNetwork) {
+                    outages.onBytes(clockS(), bytesTransferred)
+                    meter.onBytes(dataSpec.uri.toString(), clockS(), bytesTransferred)
+                }
+            }
+            override fun onTransferEnd(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) {
+                if (isNetwork) {
+                    outages.onTransferEnd(clockS())
+                    meter.onTransferEnd(dataSpec.uri.toString(), clockS())
+                }
+            }
+        }
+        val http = DefaultHttpDataSource.Factory()
+            .setConnectTimeoutMs(V6_HTTP_TIMEOUT_MS)
+            .setReadTimeoutMs(V6_HTTP_TIMEOUT_MS)
+            .setTransferListener(transfers)
+        val exo = ExoPlayer.Builder(app)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(app, http)))
+            .setTrackSelector(DefaultTrackSelector(app, V6TrackSelectionFactory(engine, clockS)))
+            .setLivePlaybackSpeedControl(V6SpeedControl(engine))
+            .build()
+        exo.addAnalyticsListener(object : AnalyticsListener {
+            override fun onLoadCompleted(eventTime: AnalyticsListener.EventTime, loadEventInfo: LoadEventInfo, mediaLoadData: MediaLoadData) {
+                // Segments vidéo seulement ; débit de la seconde moitié du transfert, rattaché par l'URI.
+                if (mediaLoadData.dataType == C.DATA_TYPE_MEDIA && mediaLoadData.trackType == C.TRACK_TYPE_VIDEO) {
+                    val kbps = meter.claim(loadEventInfo.dataSpec.uri.toString()) ?: meter.claim(loadEventInfo.uri.toString())
+                    if (kbps != null) engine.observe(kbps)
+                    engine.onSegmentAppended(exo.totalBufferedDuration / 1e3)
+                }
+            }
+        })
+        return exo
+    }
     private val _state = MutableStateFlow(PlayerState())
     override val state: StateFlow<PlayerState> = _state.asStateFlow()
 
@@ -35,7 +107,9 @@ class ExoLivePlayer(context: Context) : LivePlayer {
     private val fallbacks = ArrayDeque<String>()
 
     private val listener = object : Player.Listener {
-        override fun onPlaybackStateChanged(playbackState: Int) = publish()
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            publish()
+        }
 
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = publish()
 
@@ -72,7 +146,8 @@ class ExoLivePlayer(context: Context) : LivePlayer {
         current = source
         fallbacks.clear()
         fallbacks.addAll(source.fallbackUrls)
-        _state.update { it.copy(sourceId = source.id, videoHeight = null) }
+        engine?.reset()
+        _state.update { it.copy(sourceId = source.id, videoHeight = null, debug = null) }
         load(source.id, source.url)
     }
 
@@ -119,6 +194,7 @@ class ExoLivePlayer(context: Context) : LivePlayer {
         exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
             .setMaxVideoBitrate(kbps?.let { it * 1000 } ?: Int.MAX_VALUE)
             .build()
+        engine?.setCap(kbps) // le plafond devient le palier maximal de l'échelle du cœur
         _state.update { it.copy(maxBitrateKbps = kbps) }
     }
 
@@ -134,6 +210,10 @@ class ExoLivePlayer(context: Context) : LivePlayer {
             modifier = modifier,
             contentScale = if (fill) ContentScale.Crop else ContentScale.Fit,
         )
+        if (debugPanel) {
+            val d by state.collectAsState()
+            d.debug?.let { DebugPanel(it, modifier) }
+        }
     }
 
     private fun publish() {
