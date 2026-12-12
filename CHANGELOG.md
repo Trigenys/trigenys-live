@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.5.0](https://github.com/Trigenys/trigenys-live/compare/v0.4.0...v0.5.0) (2026-12-12)
+
+
+### Features
+
+* **catalogue:** registre des droits de distribution (ADR-005) ([1637d75](https://github.com/Trigenys/trigenys-live/commit/1637d75e1aa603d8be4f61b031e784545a8cb143))
+* **catalogue:** registre des droits de distribution et filtre de publication (ADR-005) ([3cfd32d](https://github.com/Trigenys/trigenys-live/commit/3cfd32df2ab8c9b5cf2abd911c8f6ff19bd51cfa))
+* **catalogue:** sortie versionnée v&lt;N&gt;/ découpée par genre et pointeur current.json (ADR-004) ([2a96444](https://github.com/Trigenys/trigenys-live/commit/2a964441f038990398abeb779d29be361368a98a))
+* **catalogue:** sortie versionnée v&lt;N&gt;/ et pointeur current.json (ADR-004) ([2fd3878](https://github.com/Trigenys/trigenys-live/commit/2fd38789f07b8d75d01db1f10753c216f5b2f0ae))
+* **netlogger:** journal réseau de lecture local, après accord (WP R1) ([5908848](https://github.com/Trigenys/trigenys-live/commit/5908848b60c3b61dfcf46af72a459834e1c28447))
+* **netlogger:** journal réseau de lecture local, après accord (WP R1) ([2e08b75](https://github.com/Trigenys/trigenys-live/commit/2e08b759e86a7e959ccfcef9c4c3d5a59c443334))
+* **web:** lecteur Prisme branché sur v6 derrière ?algo=v6 ([fd67339](https://github.com/Trigenys/trigenys-live/commit/fd67339805b072ecca87ec254fdc17b350fa1efb))
+* **web:** lecteur Prisme branché sur v6 derrière ?algo=v6 ([4bcdba5](https://github.com/Trigenys/trigenys-live/commit/4bcdba54996b5707277674229a29ceae1cce5224))
+
+
+### Bug Fixes
+
+* **player:** recréer le lecteur quand l'interrupteur v6 change ([099ac10](https://github.com/Trigenys/trigenys-live/commit/099ac10c1d637477dbfed911c8e085628c2c4f2b))
+* **player:** recréer le lecteur quand l'interrupteur v6 change ([b08eadc](https://github.com/Trigenys/trigenys-live/commit/b08eadc8c45b154f94447f1c3caefe7852e511df))
+* **rights:** restrictions typées, hôtes ambigus et CDN partagés, refus par monétisation, logos contrôlés, cible stricte, rapport seulement avec --apply ([0ae8cf4](https://github.com/Trigenys/trigenys-live/commit/0ae8cf46281747b4553570312021b1a994fb76e0))
+
 ## [0.4.0](https://github.com/Trigenys/trigenys-live/compare/v0.3.0...v0.4.0) (2026-12-12)
 
 
