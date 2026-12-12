@@ -30,7 +30,7 @@ Risques, hypothèses, problèmes et dépendances (TEOS APL v0.1, modèle C). Pro
 |---|---|---|---|
 | I-01 | L'application GitHub Claude n'a pas d'accès en écriture à ce dépôt ni à appfactory : les contributions arrivent en patch ou en bundle | Admin de l'organisation | Accorder l'accès dans les réglages de l'organisation GitHub, ou contribuer manuellement |
 | I-02 | ~~Aucun responsable produit désigné : G0 bloqué~~ **Clos le 2026-12-11** : le propriétaire du dépôt est responsable produit, budget zéro (voir la charte) | Propriétaire du dépôt | Aucune |
-| I-03 | Le libellé de l'interrupteur v6 dit « appliqué à la prochaine chaîne ouverte », mais le lecteur n'est créé qu'au démarrage de l'app : le choix ne s'applique qu'après fermeture complète | Développement | Corriger le libellé ou recréer le lecteur au changement ; d'ici là, le [guide d'essai](ESSAI_TERRAIN.md) demande de fermer l'app |
+| I-03 | ~~Le libellé de l'interrupteur v6 dit « appliqué à la prochaine chaîne ouverte », mais le lecteur n'était créé qu'au démarrage de l'app~~ **Clos le 2026-12-12** : le fil recrée le lecteur quand l'interrupteur change, et chaque trace netlogger inscrit son bras (`# algo=`) | Développement | Aucune |
 
 ## Dépendances
 

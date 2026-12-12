@@ -17,16 +17,15 @@ But : recueillir des traces réseau réelles au Cameroun, puis comparer le lecte
 
 Réglages, puis appuyer **7 fois sur le titre « À propos »**. Trois réglages apparaissent :
 
-- **Algorithme de lecture v6 (expérimental)** : choix du lecteur. Malgré le libellé, il ne s'applique qu'après fermeture complète de l'app (voir plus bas).
+- **Algorithme de lecture v6 (expérimental)** : choix du lecteur, appliqué dès le retour sur le fil (la chaîne repart sur le nouveau lecteur).
 - **Panneau de débogage** : palier, estimation, retard cible et vitesse sur la vidéo (v6 seulement).
 - **Exporter les traces réseau** : visible seulement quand le panneau de débogage est activé.
 
 ## 4. Mener les séances
 
 - **Une séance = un seul lecteur**, d'au moins 10 minutes sur la même chaîne. Alterner d'une séance à l'autre : v6 désactivée, puis v6 activée, puis désactivée, et ainsi de suite.
-- Après avoir changé de lecteur, **fermer complètement l'app** (la retirer des applications récentes), puis la rouvrir : le lecteur n'est créé qu'au démarrage.
-- Chaque ouverture de l'app produit un fichier `netlog-NNNNNN.tsv`, numérotés dans l'ordre. Fermer l'app à la fin de chaque séance pour que les fichiers ne mélangent pas deux lecteurs.
-- Noter chaque séance sur une ligne : heure de début, lecteur (défaut ou v6), lieu, opérateur, réseau affiché par le téléphone, et ce qui a été vu (coupures, image floue, retard). L'ordre des séances permet de retrouver le fichier.
+- Chaque lecteur créé ouvre un nouveau fichier `netlog-NNNNNN.tsv`, numérotés dans l'ordre. Son en-tête indique le bras : `# algo=exo_default` ou `# algo=v6`. Changer d'interrupteur ferme le fichier en cours et en ouvre un autre : un fichier ne mélange jamais deux lecteurs.
+- Noter chaque séance sur une ligne : heure de début, lieu, opérateur, réseau affiché par le téléphone, et ce qui a été vu (coupures, image floue, retard). Le lecteur utilisé est déjà dans le fichier ; la note sert au contexte.
 
 Conditions à couvrir, avec chaque lecteur, sur au moins 2 opérateurs et 2 villes (Douala, Yaoundé) :
 
