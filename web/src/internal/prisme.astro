@@ -1,0 +1,528 @@
+---
+import "../styles/prisme.css";
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prisme Web — Trigenys Live</title>
+    <meta name="description" content="Interface web Prisme pour Trigenys Live : chaînes en direct, films, animés, lecteur HLS complet et réglages." />
+    <meta name="theme-color" content="#0E0E10" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="prisme-perimetre" content="interne" />
+    <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/png" href="/brand/favicon.png" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Desktop Sidebar -->
+      <aside class="sidebar" aria-label="Navigation principale">
+        <a class="brand" href="/">
+          <img class="brand-ico" src="/brand/prisme-icon.webp" alt="" width="26" height="26" />
+          <span>Prisme</span>
+          <span class="brand-badge">WEB</span>
+        </a>
+
+        <nav class="nav-group" aria-label="TV en direct">
+          <span class="nav-label">TV en direct</span>
+          <button class="nav-item" type="button" data-tab="home" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+            Pour vous
+            <span class="nav-count tnum" data-nav-count="home">0</span>
+          </button>
+          <button class="nav-item" type="button" data-tab="tv">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M8 2l4 4 4-4"/></svg>
+            Toutes les chaînes
+            <span class="nav-count tnum" data-nav-count="tv">0</span>
+          </button>
+          <button class="nav-item" type="button" data-tab="tv" data-tab-genre="Sport">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            Sport
+            <span class="nav-count tnum" data-nav-count="tv:Sport">0</span>
+          </button>
+          <button class="nav-item" type="button" data-tab="tv" data-tab-genre="Info">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            Info
+            <span class="nav-count tnum" data-nav-count="tv:Info">0</span>
+          </button>
+          <button class="nav-item" type="button" data-tab="tv" data-tab-genre="Musique">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            Musique
+            <span class="nav-count tnum" data-nav-count="tv:Musique">0</span>
+          </button>
+          <button class="nav-item" type="button" data-tab="tv" data-tab-genre="Docs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            Documentaires
+            <span class="nav-count tnum" data-nav-count="tv:Docs">0</span>
+          </button>
+          <button class="nav-item" type="button" data-tab="tv" data-tab-genre="Tech & Science">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+            Tech & Science
+            <span class="nav-count tnum" data-nav-count="tv:Tech & Science">0</span>
+          </button>
+          <button class="nav-item" type="button" data-tab="tv" data-tab-genre="Radio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>
+            Radio
+            <span class="nav-count tnum" data-nav-count="tv:Radio">0</span>
+          </button>
+        </nav>
+
+        <nav class="nav-group" aria-label="VOD">
+          <span class="nav-label">VOD</span>
+          <button class="nav-item" type="button" data-tab="vod">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Tout le VOD
+            <span class="nav-count tnum" data-nav-count="vod">0</span>
+          </button>
+          <button class="nav-item" type="button" data-tab="films">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 12h18"/></svg>
+            Films & Séries
+            <span class="nav-count tnum" data-nav-count="films">0</span>
+          </button>
+          <button class="nav-item" type="button" data-tab="animes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9.3l-4 4 1 5.7-5-2.7-5 2.7 1-5.7-4-4 5.5-.8L12 3Z"/></svg>
+            Animés
+            <span class="nav-count tnum" data-nav-count="animes">0</span>
+          </button>
+        </nav>
+
+        <nav class="nav-group" aria-label="Bibliothèque">
+          <span class="nav-label">Bibliothèque</span>
+          <button class="nav-item" type="button" data-tab="favorites">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.8 6.4 4.8c2 0 3.5 1.1 4.3 2.4h2.6c.8-1.3 2.3-2.4 4.3-2.4 3.4 0 5.5 3.5 4 6.9C19.5 16.4 12 21 12 21Z"/></svg>
+            Favoris
+            <span class="nav-count tnum" id="fav-count">0</span>
+          </button>
+          <button class="nav-item" type="button" data-tab="sources">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            Sources M3U
+          </button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <div class="net-pill" id="net-pill">
+            <i aria-hidden="true"></i>
+            <span id="net-pill-text">Réseau prêt · HLS adaptatif</span>
+          </div>
+          <a class="nav-item" href="/">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            Retour à l'accueil
+          </a>
+        </div>
+      </aside>
+
+      <!-- Workspace -->
+      <div class="workspace">
+        <header class="topbar">
+          <button class="menu-btn" id="drawer-open" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-drawer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="search-input" type="search" placeholder="Rechercher une chaîne, un film, un animé…" aria-label="Rechercher" />
+            <span class="search-kbd" aria-hidden="true">/</span>
+          </div>
+
+          <div class="topbar-actions">
+            <button class="icon-btn" id="open-settings" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.82-.33 1.7 1.7 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.08-1.51 1.7 1.7 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .33-1.82 1.7 1.7 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.51-1.08 1.7 1.7 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.82.33h.08a1.7 1.7 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.33 1.82v.08a1.7 1.7 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
+              Réglages
+            </button>
+          </div>
+        </header>
+
+        <main class="content">
+          <section class="featured" id="featured-banner" aria-label="À la une"></section>
+
+          <section class="sources-box" id="sources-panel" hidden>
+            <div class="sources-hero">
+              <div class="sources-hero-lead">
+                <span class="sources-hero-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>
+                </span>
+                <div>
+                  <h1>Sources & Flux</h1>
+                  <p>Chaque univers dispose de son propre bloc. Activez, actualisez ou videz chaque bouquet indépendamment.</p>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="apple-action" type="button" id="prune-dead-btn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  Vérifier & nettoyer les flux morts
+                </button>
+              </div>
+            </div>
+
+            <div class="tasks-dock" id="tasks-dock" hidden></div>
+            <div class="verify-bar" id="verify-bar"><i id="verify-bar-fill"></i></div>
+            <p id="m3u-msg" style="font-size:0.86rem;color:var(--orange);margin:0" aria-live="polite"></p>
+
+            <div class="sources-top-grid">
+              <div>
+                <div class="apple-group-head">
+                  <h2>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                    État du catalogue
+                  </h2>
+                </div>
+                <div class="apple-group">
+                  <div class="health-card" id="custom-sources-list"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="apple-group-head">
+                  <h2>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Importer une URL ou un fichier
+                  </h2>
+                </div>
+                <div class="apple-group" style="height:calc(100% - 28px);display:flex;align-items:center">
+                  <form class="sources-form" id="m3u-form" style="width:100%">
+                    <input id="m3u-url" type="url" placeholder="Coller une URL .m3u ou .m3u8…" aria-label="URL M3U ou HLS" />
+                    <button class="apple-action primary" type="submit">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                      Ajouter
+                    </button>
+                    <label class="apple-action" style="cursor:pointer">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                      Fichier .m3u
+                      <input id="m3u-file" type="file" accept=".m3u,.m3u8,text/plain" class="sr" />
+                    </label>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="apple-group-head">
+                <h2>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+                  Bouquets par univers
+                </h2>
+              </div>
+              <div class="bouquets-grid" id="bouquets-list"></div>
+            </div>
+
+            <div>
+              <div class="apple-group-head">
+                <h2>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  Moteurs Animés (3 sources)
+                </h2>
+                <button class="apple-action" type="button" id="check-anime-sources-btn">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                  Tester
+                </button>
+              </div>
+              <div class="apple-group">
+                <div class="apple-row">
+                  <div class="apple-row-info">
+                    <span class="apple-row-badge" aria-hidden="true">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                    </span>
+                    <div><strong>Consumet API</strong><small id="status-consumet">URL locale (ex. http://127.0.0.1:3000)</small></div>
+                  </div>
+                  <input class="mini-input" id="url-consumet" type="url" placeholder="http://127.0.0.1:3000" aria-label="URL Consumet" />
+                </div>
+                <div class="apple-row">
+                  <div class="apple-row-info">
+                    <span class="apple-row-badge" aria-hidden="true">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    </span>
+                    <div><strong>Aniwatch / HiAnime API</strong><small id="status-aniwatch">URL locale (ex. http://127.0.0.1:4000)</small></div>
+                  </div>
+                  <input class="mini-input" id="url-aniwatch" type="url" placeholder="http://127.0.0.1:4000" aria-label="URL Aniwatch" />
+                </div>
+                <div class="apple-row">
+                  <div class="apple-row-info">
+                    <span class="apple-row-badge" aria-hidden="true">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                    </span>
+                    <div><strong>Mangayomi JS Extensions</strong><small id="status-mangayomi">Mallyd11/mangayomi-anime-extensions</small></div>
+                  </div>
+                  <span class="apple-action" id="badge-mangayomi" style="cursor:default">—</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="filters-section" aria-label="Filtres">
+            <div class="filter-bar">
+              <div class="chips" id="genre-chips"></div>
+              <select class="lang-select" id="lang-filter" aria-label="Filtrer par langue">
+                <option value="all">Toutes les langues</option>
+                <option value="fr">Français</option>
+                <option value="en">English</option>
+                <option value="pg">Pidgin</option>
+                <option value="du">Duala</option>
+              </select>
+            </div>
+          </section>
+
+          <section id="catalogue-section" aria-label="Catalogue">
+            <div class="sec-head">
+              <h2 id="section-title">Pour vous · Chaînes & sélection</h2>
+              <span class="tnum" id="section-count"></span>
+            </div>
+            <div class="cards-grid" id="cards-grid"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer (<dialog>) -->
+    <dialog class="Drawer" id="mobile-drawer" aria-label="Menu de navigation">
+      <div class="Drawer-scroller">
+        <nav class="Drawer-sheet" aria-label="Menu mobile">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span class="brand" style="padding:0"><span class="brand-dot"></span>Prisme <span class="brand-badge">WEB</span></span>
+            <button class="icon-btn" id="drawer-close" type="button" aria-label="Fermer le menu" autofocus>✕</button>
+          </div>
+          <div class="nav-group">
+            <span class="nav-label">TV en direct</span>
+            <button class="nav-item" type="button" data-tab="home" aria-current="page">Pour vous <span class="nav-count tnum" data-nav-count="home">0</span></button>
+            <button class="nav-item" type="button" data-tab="tv">Toutes les chaînes <span class="nav-count tnum" data-nav-count="tv">0</span></button>
+            <button class="nav-item" type="button" data-tab="tv" data-tab-genre="Sport">Sport <span class="nav-count tnum" data-nav-count="tv:Sport">0</span></button>
+            <button class="nav-item" type="button" data-tab="tv" data-tab-genre="Info">Info <span class="nav-count tnum" data-nav-count="tv:Info">0</span></button>
+            <button class="nav-item" type="button" data-tab="tv" data-tab-genre="Musique">Musique <span class="nav-count tnum" data-nav-count="tv:Musique">0</span></button>
+            <button class="nav-item" type="button" data-tab="tv" data-tab-genre="Docs">Documentaires <span class="nav-count tnum" data-nav-count="tv:Docs">0</span></button>
+            <button class="nav-item" type="button" data-tab="tv" data-tab-genre="Tech & Science">Tech & Science <span class="nav-count tnum" data-nav-count="tv:Tech & Science">0</span></button>
+            <button class="nav-item" type="button" data-tab="tv" data-tab-genre="Radio">Radio <span class="nav-count tnum" data-nav-count="tv:Radio">0</span></button>
+          </div>
+          <div class="nav-group">
+            <span class="nav-label">VOD</span>
+            <button class="nav-item" type="button" data-tab="vod">Tout le VOD <span class="nav-count tnum" data-nav-count="vod">0</span></button>
+            <button class="nav-item" type="button" data-tab="films">Films & Séries <span class="nav-count tnum" data-nav-count="films">0</span></button>
+            <button class="nav-item" type="button" data-tab="animes">Animés <span class="nav-count tnum" data-nav-count="animes">0</span></button>
+          </div>
+          <div class="nav-group">
+            <span class="nav-label">Bibliothèque</span>
+            <button class="nav-item" type="button" data-tab="favorites">Favoris</button>
+            <button class="nav-item" type="button" data-tab="sources">Sources M3U</button>
+          </div>
+          <div class="sidebar-foot">
+            <button class="icon-btn" id="open-settings-mobile" type="button">Réglages</button>
+            <a class="nav-item" href="/">Retour à l'accueil</a>
+          </div>
+        </nav>
+      </div>
+    </dialog>
+
+    <!-- Modern Apple TV+ / Netflix-style Video Player Modal (<dialog>) -->
+    <dialog class="player-dialog" id="player-dialog" closedby="any" aria-labelledby="p-title">
+      <div class="player-stage hud-visible" id="player-stage">
+        <div class="video-wrap" id="video-wrap">
+          <video id="video-el" playsinline></video>
+          <div class="stats-hud tnum" id="p-stats-hud"></div>
+          <div class="player-overlay-state" id="p-loading">
+            <div class="spinner" aria-hidden="true"></div>
+            <span>Connexion au flux HLS…</span>
+          </div>
+          <div class="player-overlay-state" id="p-error">
+            <strong style="color:var(--red)">Flux indisponible</strong>
+            <span id="p-error-msg" style="color:var(--muted)"></span>
+            <div style="display:flex;gap:8px">
+              <button class="icon-btn primary" id="p-retry" type="button">Réessayer</button>
+              <button class="icon-btn" id="p-remove-ch" type="button">Retirer cette chaîne</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="player-hud" id="player-hud">
+          <!-- Top Overlay -->
+          <div class="player-head">
+            <div class="player-title-wrap">
+              <button class="live-jump" id="p-live-btn" type="button" title="Revenir au direct"><i></i>DIRECT</button>
+              <div>
+                <h1 id="p-title">Lecteur</h1>
+                <p id="p-sub"></p>
+              </div>
+            </div>
+            <div style="display:flex;gap:4px;align-items:center">
+              <button class="p-icon-btn" id="p-stats-btn" type="button" aria-label="Télémétrie réseau" title="Stats réseau (I)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+              </button>
+              <button class="p-icon-btn" id="p-rail-toggle" type="button" aria-label="Liste des chaînes" title="Chaînes">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+              </button>
+              <button class="p-icon-btn" id="p-close" type="button" aria-label="Fermer le lecteur" title="Fermer (Échap)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Center Minimal Transport -->
+          <div class="player-center">
+            <button class="orb-btn" id="p-prev-ch" type="button" aria-label="Chaîne précédente" title="Chaîne précédente (P)">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6V5Zm3.5 7L19 5v14l-9.5-7Z"/></svg>
+            </button>
+            <button class="orb-btn play-main" id="p-play-center" type="button" aria-label="Lecture / Pause">
+              <svg id="p-play-center-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7V5Zm7 0h3v14h-3V5Z"/></svg>
+            </button>
+            <button class="orb-btn" id="p-next-ch" type="button" aria-label="Chaîne suivante" title="Chaîne suivante (N)">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2V5ZM5 5l9.5 7L5 19V5Z"/></svg>
+            </button>
+          </div>
+
+          <!-- Bottom Sleek Bar -->
+          <div class="player-controls">
+            <div class="seek-row">
+              <input id="p-seek" type="range" min="0" max="100" value="0" aria-label="Position de lecture" />
+              <span class="tnum" id="p-time">00:00</span>
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-left">
+                <button class="p-icon-btn" id="p-play" type="button" aria-label="Lecture / Pause" autofocus>
+                  <svg id="p-play-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7V5Zm7 0h3v14h-3V5Z"/></svg>
+                </button>
+                <button class="p-icon-btn" id="p-back10" type="button" aria-label="Reculer de 10 secondes" title="-10s (J)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M10.5 15v-5l-1.5 1M14.5 10c1 0 1.5 1 1.5 2.5s-.5 2.5-1.5 2.5-1.5-1-1.5-2.5.5-2.5 1.5-2.5Z"/></svg>
+                </button>
+                <button class="p-icon-btn" id="p-fwd10" type="button" aria-label="Avancer de 10 secondes" title="+10s (L)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M10.5 15v-5l-1.5 1M14.5 10c1 0 1.5 1 1.5 2.5s-.5 2.5-1.5 2.5-1.5-1-1.5-2.5.5-2.5 1.5-2.5Z"/></svg>
+                </button>
+                <div class="vol-group">
+                  <button class="p-icon-btn" id="p-mute" type="button" aria-label="Couper le son" title="Muet (M)">
+                    <svg id="p-vol-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+                  </button>
+                  <input class="vol-slider" id="p-vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume" />
+                </div>
+              </div>
+
+              <div class="ctrl-right">
+                <button class="p-icon-btn" id="p-subs" type="button" aria-label="Sous-titres" title="Sous-titres" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10H8a2 2 0 0 0 0 4h2M17 10h-2a2 2 0 0 0 0 4h2"/></svg>
+                </button>
+                <button class="p-icon-btn" id="p-menu-btn" type="button" aria-label="Options vidéo" title="Qualité, vitesse & audio">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.82-.33 1.7 1.7 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.08-1.51 1.7 1.7 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .33-1.82 1.7 1.7 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.51-1.08 1.7 1.7 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.82.33h.08a1.7 1.7 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.33 1.82v.08a1.7 1.7 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
+                </button>
+                <button class="p-icon-btn" id="p-pip" type="button" aria-label="Picture-in-Picture" title="Mini-lecteur (PiP)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="5" rx="1" fill="currentColor"/></svg>
+                </button>
+                <button class="p-icon-btn" id="p-fs" type="button" aria-label="Plein écran" title="Plein écran (F)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Glass Popover for Quality / Speed / Audio -->
+          <div class="player-popover" id="p-popover">
+            <div class="pop-field">
+              <label for="p-quality">Qualité</label>
+              <select class="ctrl-select" id="p-quality"><option value="-1">Auto</option></select>
+            </div>
+            <div class="pop-field">
+              <label for="p-speed">Vitesse</label>
+              <select class="ctrl-select" id="p-speed">
+                <option value="0.75">0.75x</option>
+                <option value="1" selected>Normale (1x)</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+              </select>
+            </div>
+            <div class="pop-field" id="p-audio-wrap" hidden>
+              <label for="p-audio">Piste audio</label>
+              <select class="ctrl-select" id="p-audio"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide-over Zapping Drawer -->
+        <aside class="player-rail" id="p-rail" aria-label="Zapping rapide">
+          <div class="player-rail-head">
+            <span>Chaînes</span>
+            <button class="p-icon-btn" id="p-rail-close" type="button" aria-label="Fermer la liste">✕</button>
+          </div>
+          <div class="player-rail-list" id="p-rail-list"></div>
+        </aside>
+      </div>
+    </dialog>
+
+    <!-- Anime Episode Picker Modal (<dialog>) -->
+    <dialog class="settings-dialog" id="anime-dialog" closedby="any" aria-labelledby="anime-dlg-title">
+      <div class="settings-head">
+        <h1 id="anime-dlg-title">Animé</h1>
+        <button class="icon-btn" id="close-anime-dlg" type="button" autofocus>Fermer</button>
+      </div>
+      <div id="anime-dlg-meta" style="font-size:0.86rem;color:var(--muted)"></div>
+      <div id="anime-dlg-eps" class="ep-grid"></div>
+      <div id="anime-dlg-streams" style="display:grid;gap:8px"></div>
+    </dialog>
+
+    <!-- Settings Modal (<dialog>) -->
+    <dialog class="settings-dialog" id="settings-dialog" closedby="any" aria-labelledby="settings-title">
+      <div class="settings-head">
+        <h1 id="settings-title">Réglages Prisme</h1>
+        <button class="icon-btn" id="close-settings" type="button" autofocus>Fermer</button>
+      </div>
+
+      <div class="settings-list">
+        <div class="setting-row">
+          <div>
+            <strong>Qualité par défaut</strong>
+            <small>Plafonner le débit sur les forfaits limités.</small>
+          </div>
+          <select class="ctrl-select" id="s-quality" aria-label="Qualité par défaut">
+            <option value="auto">Auto (adaptatif)</option>
+            <option value="eco">Économie (360p max)</option>
+            <option value="hd">Haute définition</option>
+          </select>
+        </div>
+
+        <label class="setting-row" for="s-datasaver">
+          <div>
+            <strong>Mode économie de données</strong>
+            <small>Coupe les aperçus vidéo au survol et réduit le buffer.</small>
+          </div>
+          <input type="checkbox" id="s-datasaver" />
+        </label>
+
+        <label class="setting-row" for="s-hover">
+          <div>
+            <strong>Aperçu vidéo sur les cartes</strong>
+            <small>Lance un aperçu muet au survol d'une chaîne.</small>
+          </div>
+          <input type="checkbox" id="s-hover" />
+        </label>
+
+        <label class="setting-row" for="s-autoplay">
+          <div>
+            <strong>Lecture automatique</strong>
+            <small>Démarre le flux dès l'ouverture du lecteur.</small>
+          </div>
+          <input type="checkbox" id="s-autoplay" />
+        </label>
+
+        <label class="setting-row" for="s-stats">
+          <div>
+            <strong>Afficher la télémétrie réseau</strong>
+            <small>Affiche débit, buffer et résolution dans le lecteur.</small>
+          </div>
+          <input type="checkbox" id="s-stats" />
+        </label>
+
+        <div class="setting-row" style="flex-direction:column;align-items:flex-start">
+          <div>
+            <strong>Langues préférées (« Pour vous »)</strong>
+            <small>Filtre l'accueil selon vos langues.</small>
+          </div>
+          <div class="lang-checks">
+            <label><input type="checkbox" data-set-lang="fr" /> Français</label>
+            <label><input type="checkbox" data-set-lang="en" /> English</label>
+            <label><input type="checkbox" data-set-lang="pg" /> Pidgin</label>
+            <label><input type="checkbox" data-set-lang="du" /> Duala</label>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <script>
+      import "../scripts/prisme.ts";
+    </script>
+  </body>
+</html>

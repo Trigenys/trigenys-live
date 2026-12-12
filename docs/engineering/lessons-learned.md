@@ -15,3 +15,23 @@
 - **Symptôme** : `hs_err_pid*.log`, « insufficient memory for the Java Runtime Environment », pendant `lintDebug`/`assembleDebug`.
 - **Cause racine** : la machine de développement est saturée (souvent moins de 3 Go libres). Le démon Gradle avec 2 Go de tas, le démon Kotlin et lint ne tiennent pas.
 - **Résolution / prévention** : la preuve de build se fait dans la CI GitHub (dépôt public, runners de 16 Go). En local, `--max-workers=2` puis `./gradlew --stop`. Les journaux de crash JVM sont ignorés par Git.
+
+## 2026-12-11 — Pipeline IPTV du lecteur web : proxy ouvert, 429 comptés morts, troncature silencieuse
+
+- **Contexte** : audit du lecteur Prisme web (`docs/architecture/pipeline-iptv.md`).
+- **Symptômes et causes racines** :
+  - `/api/proxy` relayait n'importe quelle URL avec CORS `*`, ce qui permettait une SSRF vers le réseau local et les métadonnées cloud. Cause : un outil de développement servi sans garde.
+  - Un 429 ou un 5xx était compté comme flux mort. Cause : un booléen « vivant/mort » au lieu d'états. Effet : 70 flux sains perdus sur 5 000 dès que la concurrence augmente.
+  - `limit: 500` par source, appliqué sans message. Effet : 96 % du catalogue perdu à 50 000 entrées.
+  - Pendant le premier banc « après », la 1re carte n'apparaissait pas avant 120 s à 5 000 chaînes. Cause : un `astro build` réécrivait le `dist` servi par le banc. 11 passages sur 11 réussis sur une copie figée.
+- **Classification** : sécurité (SSRF), correction (états de santé), perte de données silencieuse, méthode de mesure.
+- **Résolution** :
+  - garde `web/safe-upstream.mjs` (adresses publiques vérifiées à la connexion, redirections revalidées, plafond de 2 Mo, API locale seulement) ;
+  - état `transient` ;
+  - pas de troncature silencieuse ;
+  - bancs sur une copie figée du build.
+- **Prévention** : `npm test` (8 tests SSRF) et la garde « aucune source dans le build public » dans `web-ci.yml`.
+- **Leçon** :
+  - Un outil local qui relaie des URL est une surface d'attaque : il refuse par défaut et ne s'expose jamais.
+  - Une erreur passagère n'est pas une absence.
+  - Ne jamais ignorer un échec de banc : chercher la cause (horodatages) avant de conclure.
