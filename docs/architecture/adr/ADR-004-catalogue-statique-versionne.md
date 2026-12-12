@@ -39,6 +39,24 @@ Source : documentation officielle, consultée le 2026-12-11.
 - Limites : 20 000 fichiers par déploiement, 25 Mio par fichier, 100 règles dans `_headers`.
 - Un retour arrière restaure le déploiement entier, contenus compris. D'où le point 5.
 
+## Mise en œuvre (2026-12-12)
+
+- Commande `rights.py release` ([release.py](../../../tools/catalogue-import/release.py), tests [test_release.py](../../../tools/catalogue-import/tests/test_release.py)). Elle reprend le filtrage d'ADR-005 (`build_public` : registre, cible stricte, contrôle des fuites, schéma) puis écrit `web/public/catalogue/`.
+- Découpage par genre (`genres` du schéma), en pages de `pageSize` chaînes (200). Chaque page est un document `channels.schema.json` complet.
+- `current.json` porte la version, une empreinte SHA-256 du contenu et la liste des pages par genre. Même empreinte : aucune écriture.
+- Ordre d'écriture : `v<N>/` dans `.v<N>.tmp/` puis renommage, puis pointeur atomique, puis retrait des versions au-delà de K = 2. Les deux publications interrompues (pendant l'écriture des pages, avant le pointeur) sont testées : le pointeur vise toujours une version complète.
+- Cache : `web/public/_headers` (`immutable` sur `/catalogue/*`, détaché puis `no-cache` sur `current.json`, conformément à la documentation Pages sur les règles cumulées).
+- Volume : 50 000 chaînes donnent 385 fichiers par version, soit environ 1 200 avec les deux versions conservées, pour une limite de 20 000.
+
+Restent hors de cette étape :
+- le lecteur web et Android qui lisent `current.json` (le lecteur `prisme.ts` n'est pas modifié tant que la coordination en cours n'est pas close) ;
+- le build quotidien planifié ;
+- l'ingestion par ETag (étape 4) ;
+- le contrôle géographique des visiteurs et la purge des caches ;
+- le retrait immédiat d'une révocation. Le pointeur ne vise plus la chaîne dès la publication suivante, mais les K versions conservées restent accessibles par leur URL jusqu'à ce que K autres publications les retirent. En cas d'urgence, il faut supprimer ces dossiers avant le déploiement.
+
+Tant que ces points ne sont pas faits, aucune publication commerciale ne repose sur cette sortie.
+
 ## Options écartées
 
 - **Client seul (A).** Pas de contrôle des droits, charge répétée sur les fournisseurs, pas de retour arrière.

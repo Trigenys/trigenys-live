@@ -107,8 +107,8 @@ La faisabilité sur Cloudflare Pages a été vérifiée dans la documentation of
 | # | Étape | Statut |
 |---|---|---|
 | 1 | Corrections du lecteur, garde SSRF, garde entrante, périmètre interne séparé (`dist-interne/`) et vérifié | PR #29 |
-| 2 | Registre des droits : schéma, moteur de décision, filtre de publication et validation en CI (ADR-005) | **fait** (cette PR) ; build quotidien planifié reporté à l'étape 3 |
-| 3 | Sortie `v<N>/` découpée et `current.json`, refiltrée par le registre (ADR-004) | suivant |
+| 2 | Registre des droits : schéma, moteur de décision, filtre de publication et validation en CI (ADR-005) | **fait** (PR #32) |
+| 3 | Sortie `v<N>/` découpée et `current.json`, refiltrée par le registre (ADR-004) | **fait** (cette PR) ; lecture par les clients et build quotidien planifié restent à faire |
 | 4 | Ingestion incrémentale par ETag | ensuite |
 | 5 | Modèle `Channel` / `Stream` dans l'import et sur Android | ensuite |
 | 6 | Lecteur public alimenté par le catalogue publié | quand une chaîne sera AUTHORIZED |

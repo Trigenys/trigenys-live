@@ -33,6 +33,20 @@ python tools/catalogue-import/rights.py publish catalogue/candidates/cameroun.js
 
 Cible par défaut : `rights.target` dans [config.json](config.json) (`CM`, `web`, `live`). `--date` fixe la date d'évaluation. Sans `--apply`, `publish` n'écrit rien, rapport compris ; avec `--apply`, il écrit le catalogue et, si `--report` est donné, les décisions sans URL. Codes de sortie : 1 si le registre est invalide ou si une fuite est détectée, 2 si la cible est hors liste (option ou `config.json`) ; rien n'est alors écrit. `rights.sharedCdnDomains` liste les CDN partagés, sur lesquels seul un flux épinglé dans `streams` est publiable. Banc : `python tools/catalogue-import/bench_rights.py`.
 
+### Catalogue versionné servi par Pages (ADR-004)
+
+```bash
+python tools/catalogue-import/rights.py release <instantané.json> --monetization free          # plan
+python tools/catalogue-import/rights.py release <instantané.json> --monetization free --apply  # écrit
+```
+
+`release` refiltre l'instantané par le registre en vigueur, puis écrit dans `rights.release.dir` (`web/public/catalogue/`) :
+
+- `v<N>/<genre>-<page>.json` : pages de `pageSize` chaînes, chacune conforme à `channels.schema.json` ; une chaîne figure dans chacun de ses genres ;
+- `current.json` : version, empreinte du contenu, et pour chaque genre son effectif et ses pages.
+
+Ordre d'écriture : `v<N>/` complet (dossier temporaire puis renommage), puis le pointeur, puis le retrait des versions au-delà de `keep` (K = 2 précédentes). Une publication interrompue laisse le pointeur sur une version complète. Un contenu identique ne crée pas de version (« inchangé »). Un retour arrière est un `release` de l'ancien instantané : il crée une nouvelle version, refiltrée. Les en-têtes de cache sont dans [web/public/_headers](../../web/public/_headers) (`immutable` pour `v<N>/`, `no-cache` pour le pointeur). Code de sortie 2 si `rights.release` est invalide. À 50 000 chaînes et `pageSize` 200 : 385 fichiers par version, 77 Kio au plus par page, 0,6 s.
+
 ## Promouvoir une chaîne
 
 Suivre [Enregistrer une autorisation de diffusion](../../docs/operations/droits-enregistrer-une-autorisation.md) : l'accord est inscrit au registre, puis la chaîne est publiée par `rights.py publish`. Tant que le catalogue public n'alimente pas l'application (étape 3 de la [feuille de route](../../docs/architecture/pipeline-iptv.md)), l'actif Android `channels.json` se met à jour à partir de cette sortie filtrée, et non du fichier candidat.
