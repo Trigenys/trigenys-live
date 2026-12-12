@@ -144,7 +144,19 @@ def simulate(strategy, trace):
                 conn.start(t)
             elif getattr(strategy, "replace", False) and playing and not stalled and int(t / DT) % 5 == 0:
                 pick = strategy.pick_replacement(t, play, [g for g in segs if g["start"] >= play], buffer_s)
-                if pick:
+                if pick and strategy.replace == "tail":
+                    # fin de tampon (ce que permettent Media3 et hls.js) : jeter du segment visé à la fin,
+                    # puis recharger par le chemin normal, le premier segment au palier visé
+                    sg, b = pick
+                    drop = [g for g in segs if g["start"] >= sg["start"]]
+                    wasted += sum(g["r"] * SEG for g in drop)
+                    segs = [g for g in segs if g["start"] < sg["start"]]
+                    downloaded_end = sg["start"]
+                    seg_idx = int(round(sg["start"] / SEG))
+                    replaced += 1
+                    dl = {"r": b, "left": b * SEG, "size": b * SEG, "wait": RTT, "t0": t, "half": None, "rep": None}
+                    conn.start(t)
+                elif pick:
                     sg, b = pick
                     dl = {"r": b, "left": b * SEG, "size": b * SEG, "wait": RTT, "t0": t, "half": None, "rep": sg}
                     conn.start(t)
