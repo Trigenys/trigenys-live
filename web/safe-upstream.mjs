@@ -25,34 +25,35 @@ export function isPublicAddress(ip) {
   return !blocked.check(ip, "ipv6");
 }
 
-function guardedLookup(hostname, options, callback) {
+// `allow` is injectable only so tests can stand a "public" fixture on 127.0.0.1.
+const guardedLookup = (allow) => (hostname, options, callback) => {
   dns.lookup(hostname, { ...options, all: true }, (err, addresses) => {
     if (err) return callback(err);
-    const bad = addresses.find((a) => !isPublicAddress(a.address));
+    const bad = addresses.find((a) => !allow(a.address));
     if (bad || addresses.length === 0) {
       return callback(Object.assign(new Error(`Blocked address for ${hostname}`), { code: "EBLOCKED" }));
     }
     if (options.all) return callback(null, addresses);
     callback(null, addresses[0].address, addresses[0].family);
   });
-}
+};
 
-export function checkTarget(raw) {
+export function checkTarget(raw, allow = isPublicAddress) {
   let u;
   try { u = new URL(raw); } catch { return null; }
   if (u.protocol !== "http:" && u.protocol !== "https:") return null;
   if (u.username || u.password) return null;
   const host = u.hostname.replace(/^\[|\]$/g, "");
   // IP literals skip the lookup hook, so check them here.
-  if (net.isIP(host) && !isPublicAddress(host)) return null;
+  if (net.isIP(host) && !allow(host)) return null;
   if (host === "localhost" || host.endsWith(".localhost")) return null;
   return u;
 }
 
-function requestOnce(u, { headers, signal, timeoutMs }) {
+function requestOnce(u, { headers, signal, timeoutMs, allow }) {
   return new Promise((resolve, reject) => {
     const mod = u.protocol === "https:" ? https : http;
-    const req = mod.request(u, { method: "GET", headers, lookup: guardedLookup, signal, timeout: timeoutMs });
+    const req = mod.request(u, { method: "GET", headers, lookup: guardedLookup(allow), signal, timeout: timeoutMs });
     req.on("response", resolve);
     req.on("timeout", () => req.destroy(Object.assign(new Error("Upstream timeout"), { code: "ETIMEDOUT" })));
     req.on("error", reject);
@@ -61,15 +62,15 @@ function requestOnce(u, { headers, signal, timeoutMs }) {
 }
 
 /** GET with manual, re-validated redirects. Resolves { res, url } where res is an IncomingMessage. */
-export async function guardedGet(raw, { headers = {}, signal, timeoutMs = 8000, maxRedirects = 5 } = {}) {
-  let u = checkTarget(raw);
+export async function guardedGet(raw, { headers = {}, signal, timeoutMs = 8000, maxRedirects = 5, allow = isPublicAddress } = {}) {
+  let u = checkTarget(raw, allow);
   for (let hop = 0; u; hop++) {
-    const res = await requestOnce(u, { headers, signal, timeoutMs });
+    const res = await requestOnce(u, { headers, signal, timeoutMs, allow });
     const loc = res.headers.location;
     if (res.statusCode >= 300 && res.statusCode < 400 && loc) {
       res.resume();
       if (hop >= maxRedirects) throw Object.assign(new Error("Too many redirects"), { code: "EREDIRECT" });
-      u = checkTarget(new URL(loc, u).toString());
+      u = checkTarget(new URL(loc, u).toString(), allow);
       continue;
     }
     return { res, url: u.toString() };
@@ -96,9 +97,3 @@ export function readCapped(res, maxBytes) {
   });
 }
 
-/** A request is local only if it reached us on loopback and was not forwarded by a reverse proxy. */
-export function isLocalRequest(req) {
-  const fwd = req.headers["x-forwarded-for"] || req.headers.forwarded || req.headers["x-real-ip"];
-  const ra = req.socket.remoteAddress || "";
-  return !fwd && (ra === "127.0.0.1" || ra === "::1" || ra === "::ffff:127.0.0.1");
-}

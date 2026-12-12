@@ -34,9 +34,11 @@ jobs:
 
       - run: npm ci --silent
 
-      - run: npm run build
-      - name: Aucune source sans droits dans le build public (ADR-007)
-        run: '! grep -rlE "BuddyChewChew|freecasthub|iptv-org\.github\.io" dist'
-      # Lecteur Prisme interne : garde SSRF du serveur local, puis build avec la page /prisme.
       - run: npm test
+      - run: npm run build
+      # Lecteur Prisme interne : artefact séparé (dist-interne/), jamais publié.
       - run: npm run build:interne
+      - name: Périmètre public (ADR-007) — routes, API, sources et marqueur internes absents de dist/
+        run: npm run verify:perimetre
+      - name: Le build interne est refusé sur Cloudflare Pages
+        run: '! CF_PAGES=1 npm run build:interne'

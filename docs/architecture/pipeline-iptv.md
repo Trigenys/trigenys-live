@@ -106,12 +106,17 @@ La faisabilité sur Cloudflare Pages a été vérifiée dans la documentation of
 
 | # | Étape | Statut |
 |---|---|---|
-| 1 | Corrections du lecteur, garde SSRF, périmètre interne | cette PR |
+| 1 | Corrections du lecteur, garde SSRF, garde entrante, périmètre interne séparé (`dist-interne/`) et vérifié | PR #29 |
 | 2 | Registre des droits : schéma et validation dans `catalogue-import` (ADR-005) | suivant |
 | 3 | Sortie `v<N>/` découpée et `current.json`, refiltrée par le registre (ADR-004) | suivant |
 | 4 | Ingestion incrémentale par ETag | ensuite |
 | 5 | Modèle `Channel` / `Stream` dans l'import et sur Android | ensuite |
 | 6 | Lecteur public alimenté par le catalogue publié | quand une chaîne sera AUTHORIZED |
+
+**AppFactory (Reuse-first, FinOps).** Audit fait pour la PR #29. Le dépôt utilise déjà l'automatisation de projet, le provisionnement Pages par l'API AppFactory (intégration Git, chemin canonique) et une CI filtrée par chemins.
+- **Impact-aware CI (`reusable-impact-analysis.yml`) : reportée.** Les filtres de chemins suffisent pour trois surfaces indépendantes, et un job d'analyse de plus coûterait des minutes à chaque passage. On l'adoptera à l'étape 3, quand le catalogue publié alimentera à la fois le web et Android.
+- **Visual QA (`reusable-visual-qa.yml`) : candidate.** Captures Playwright, axe et Lighthouse en garde de compatibilité de la landing. À adopter en même temps que le lecteur public (étape 6).
+- **`reusable-pages-deploy` : écartée.** C'est le chemin d'exception documenté, et son contrat ne vérifie pas le périmètre. La garde reste `verify:perimetre` dans la CI web.
 
 ## 6. Qualification complémentaire (DEC-05)
 
@@ -120,7 +125,7 @@ La faisabilité sur Cloudflare Pages a été vérifiée dans la documentation of
 | Recherche et navigation à 50 000 chaînes | **fait** : recherche en 16 ms, 1re carte en 441 ms, tas de 31,5 Mo |
 | Reproductibilité des bancs | **fait** : 11 passages sur 11, cause de l'expiration initiale établie |
 | Limites de concurrence par fournisseur | **fait sur mock** : tableau en section 2 ; reste à confirmer sur fournisseurs autorisés |
-| SSRF | **8 tests** : formes IPv4 alternatives, IPv6 mappée, NAT64, 6to4, plafond de taille, requêtes locales. Non couvert : redirection vers une adresse privée de bout en bout, car le banc ne peut pas atteindre une première adresse publique sans affaiblir la garde |
+| SSRF et serveur local | **13 tests** : formes IPv4 alternatives, IPv6 mappée, NAT64, 6to4, plafond de taille, requêtes locales. S'y ajoutent les redirections vers des destinations interdites de bout en bout : une politique d'adresses injectée fait jouer à 127.0.0.1 le rôle d'Internet, et l'on vérifie zéro accès à la fixture privée. Sont aussi couverts l'expiration et l'annulation, le confinement des fichiers statiques (encodages, frère `dist-evil`, lien symbolique), Host et Origin (421 et 403 sur le serveur lancé) et les types relayés |
 | Chargement à froid sans cache | à faire (le scénario « pack » est à froid côté catalogue, mais pas côté HTTP) |
 | 3G / 4G, connexion instable, reprise après coupure | à faire : ajouter l'émulation réseau CDP à `browser.mjs` |
 | Time to First Frame | à faire : il faut un flux HLS de test autorisé ou une fixture |
@@ -132,6 +137,6 @@ La faisabilité sur Cloudflare Pages a été vérifiée dans la documentation of
 ## 7. Risques
 
 - **Droits :** aucune source actuelle n'a de preuve de droits. Rien n'est publiable tant que le registre est vide.
-- **Territoire :** un site statique ne sait pas où est l'utilisateur. L'application territoriale demandera soit des builds par territoire, soit une Pages Function qui lit le pays de la requête. Ce choix est à qualifier, pas encore fait.
+- **Territoire :** le périmètre initial est le Cameroun (`CM`), avec un seul build. Une Pages Function de géolocalisation ne sera étudiée qu'avec un second territoire (ADR-005).
 - **Fraîcheur :** un instantané vieillit entre deux imports. La santé est donc observée côté client.
 - **Mesures simulées :** les gains de rendu sont robustes. Le temps de qualification réel dépendra des fournisseurs et du réseau.

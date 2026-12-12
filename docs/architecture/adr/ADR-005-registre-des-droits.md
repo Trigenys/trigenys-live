@@ -50,7 +50,5 @@ Une chaîne ne peut être publiée que si son ayant droit l'autorise, pour le te
 
 - Il faut ajouter le schéma, le validateur et le filtre dans `tools/catalogue-import`. Les tests couvrent chaque statut, une expiration à la date du build, un territoire hors périmètre et une republication après révocation.
 - Le registre étant vide, le catalogue public est vide tant qu'aucune chaîne n'est `AUTHORIZED`.
-- **Point ouvert, à qualifier :** un site statique ne connaît pas le pays du visiteur. Deux options :
-  - des builds par territoire ;
-  - une Pages Function qui lit le pays de la requête et filtre.
-  Le choix se fera avec la première chaîne à restriction territoriale.
+- **Territoire initial : Cameroun (`CM`).** C'est le seul périmètre commercial de départ. Le build public est donc un build `CM` unique, sans infrastructure supplémentaire. Une chaîne n'est publiée que si son autorisation couvre `CM`.
+- **Extension internationale, non décidée.** Un site statique ne connaît pas le pays du visiteur. Une Pages Function légère qui lit le pays de la requête ne sera étudiée que lorsqu'un second territoire le justifiera.

@@ -2,13 +2,16 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { guardedGet, readCapped, isLocalRequest } from "./safe-upstream.mjs";
+import { guardedGet, readCapped } from "./safe-upstream.mjs";
+import { allowedHosts, isAllowedHost, isApiCallerAllowed, resolveStatic, relayedContentType, RELAY_HEADERS } from "./local-guard.mjs";
 
 const MAX_MANIFEST_BYTES = 2 * 1024 * 1024;
 const MAX_JSON_BODY_BYTES = 20 * 1024 * 1024;
+const API_TIMEOUT_MS = 10000; // third-party JSON APIs (AniList, scrapers): never hang a request
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DIST_DIR = path.join(__dirname, "dist");
+// The internal build (npm run build:interne) has its own output folder, never the public dist/.
+const DIST_DIR = path.resolve(process.env.PRISME_DIST_DIR || path.join(__dirname, "dist-interne"));
 const PROFILE_FILE = process.env.PRISME_PROFILE_FILE || path.join(__dirname, ".prisme-profile.json");
 
 function normLogoName(s) {
@@ -134,14 +137,23 @@ async function handleProxy(req, res, targetRaw) {
     const { res: upstream, url: finalUrl } = await guardedGet(targetRaw, { headers, signal: ac.signal });
     const ct = upstream.headers["content-type"] || "application/octet-stream";
     const isManifest = /mpegurl|m3u8/i.test(ct) || /\.m3u8(\?|$)/i.test(finalUrl);
-    const outHeaders = { "Content-Type": ct, "Cache-Control": "no-store" };
 
     if (isManifest) {
       const text = await readCapped(upstream, MAX_MANIFEST_BYTES);
-      res.writeHead(upstream.statusCode, outHeaders);
+      // Always relabelled: a manifest URL serving HTML must not render as HTML here.
+      res.writeHead(upstream.statusCode, { ...RELAY_HEADERS, "Content-Type": "application/vnd.apple.mpegurl" });
       res.end(rewriteM3u8(text, finalUrl));
       return;
     }
+
+    const relayed = relayedContentType(ct);
+    if (!relayed) {
+      upstream.destroy();
+      res.writeHead(415, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Unsupported content type");
+      return;
+    }
+    const outHeaders = { ...RELAY_HEADERS, "Content-Type": relayed };
 
     for (const h of ["content-length", "content-range", "accept-ranges"]) {
       if (upstream.headers[h]) outHeaders[h] = upstream.headers[h];
@@ -160,26 +172,16 @@ async function handleProxy(req, res, targetRaw) {
   }
 }
 
-function serveStatic(res, urlPath) {
-  let clean = decodeURIComponent(urlPath.split("?")[0]);
-  if (clean.endsWith("/")) clean += "index.html";
-  let filePath = path.join(DIST_DIR, clean);
-  if (!filePath.startsWith(DIST_DIR)) {
-    res.writeHead(403);
-    res.end();
+function serveStatic(res, rawPath) {
+  const { file, status } = resolveStatic(DIST_DIR, rawPath);
+  if (!file) {
+    res.writeHead(status, { "Content-Type": "text/plain" });
+    res.end(status === 404 ? "Not found" : "Bad path");
     return;
   }
-  if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
-    filePath = path.join(filePath, "index.html");
-  }
-  if (!fs.existsSync(filePath)) {
-    res.writeHead(404, { "Content-Type": "text/plain" });
-    res.end("Not found");
-    return;
-  }
-  const ext = path.extname(filePath).toLowerCase();
-  res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
-  fs.createReadStream(filePath).pipe(res);
+  const ext = path.extname(file).toLowerCase();
+  res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream", "X-Content-Type-Options": "nosniff" });
+  fs.createReadStream(file).on("error", () => res.destroy()).pipe(res);
 }
 
 const MANGAYOMI_ANIME_INDEX =
@@ -236,6 +238,7 @@ async function handleAnimeCatalog(res, url) {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ query, variables }),
+      signal: AbortSignal.timeout(API_TIMEOUT_MS),
     });
     const json = await r.json();
     const raw = json?.data?.Page?.media || [];
@@ -272,7 +275,7 @@ async function handleAnimeSources(res, url) {
 
   let mangayomi = { configured: true, ok: false, count: 0, sources: [] };
   try {
-    const r = await fetch(MANGAYOMI_ANIME_INDEX);
+    const r = await fetch(MANGAYOMI_ANIME_INDEX, { signal: AbortSignal.timeout(API_TIMEOUT_MS) });
     if (r.ok) {
       const list = await r.json();
       const seen = new Set();
@@ -307,13 +310,13 @@ async function handleAnimeStreams(res, url) {
 
   if (consumetUrl && title) {
     try {
-      const s = await fetch(`${consumetUrl}/anime/gogoanime/${encodeURIComponent(title)}`).then((r) => r.json());
+      const s = await fetch(`${consumetUrl}/anime/gogoanime/${encodeURIComponent(title)}`, { signal: AbortSignal.timeout(API_TIMEOUT_MS) }).then((r) => r.json());
       const firstId = s?.results?.[0]?.id;
       if (firstId) {
-        const info = await fetch(`${consumetUrl}/anime/gogoanime/info/${encodeURIComponent(firstId)}`).then((r) => r.json());
+        const info = await fetch(`${consumetUrl}/anime/gogoanime/info/${encodeURIComponent(firstId)}`, { signal: AbortSignal.timeout(API_TIMEOUT_MS) }).then((r) => r.json());
         const epObj = info?.episodes?.find((e) => Number(e.number) === ep) || info?.episodes?.[ep - 1];
         if (epObj?.id) {
-          const watch = await fetch(`${consumetUrl}/anime/gogoanime/watch/${encodeURIComponent(epObj.id)}`).then((r) => r.json());
+          const watch = await fetch(`${consumetUrl}/anime/gogoanime/watch/${encodeURIComponent(epObj.id)}`, { signal: AbortSignal.timeout(API_TIMEOUT_MS) }).then((r) => r.json());
           for (const src of watch?.sources || []) {
             if (src?.url) {
               candidates.push({ provider: "Consumet", quality: src.quality || "Auto", url: src.url, subtitles: watch?.subtitles || [] });
@@ -328,13 +331,13 @@ async function handleAnimeStreams(res, url) {
 
   if (aniwatchUrl && title) {
     try {
-      const s = await fetch(`${aniwatchUrl}/api/v2/hianime/search?q=${encodeURIComponent(title)}`).then((r) => r.json());
+      const s = await fetch(`${aniwatchUrl}/api/v2/hianime/search?q=${encodeURIComponent(title)}`, { signal: AbortSignal.timeout(API_TIMEOUT_MS) }).then((r) => r.json());
       const animeId = s?.data?.animes?.[0]?.id;
       if (animeId) {
-        const eps = await fetch(`${aniwatchUrl}/api/v2/hianime/anime/${encodeURIComponent(animeId)}/episodes`).then((r) => r.json());
+        const eps = await fetch(`${aniwatchUrl}/api/v2/hianime/anime/${encodeURIComponent(animeId)}/episodes`, { signal: AbortSignal.timeout(API_TIMEOUT_MS) }).then((r) => r.json());
         const epObj = eps?.data?.episodes?.find((e) => Number(e.number) === ep) || eps?.data?.episodes?.[ep - 1];
         if (epObj?.episodeId) {
-          const watch = await fetch(`${aniwatchUrl}/api/v2/hianime/episode/sources?animeEpisodeId=${encodeURIComponent(epObj.episodeId)}`).then((r) => r.json());
+          const watch = await fetch(`${aniwatchUrl}/api/v2/hianime/episode/sources?animeEpisodeId=${encodeURIComponent(epObj.episodeId)}`, { signal: AbortSignal.timeout(API_TIMEOUT_MS) }).then((r) => r.json());
           for (const src of watch?.data?.sources || []) {
             if (src?.url) {
               candidates.push({ provider: "Aniwatch", quality: src.quality || "Auto", url: src.url, subtitles: watch?.data?.tracks || [] });
@@ -377,8 +380,22 @@ function readBody(req, res, onBody) {
   req.on("end", () => onBody(Buffer.concat(chunks).toString("utf8")));
 }
 
+const HOSTS = allowedHosts(HOST, PORT);
+
 const server = http.createServer((req, res) => {
-  const url = new URL(req.url || "/", `http://${HOST}:${PORT}`);
+  // DNS rebinding: a hostile name resolving to 127.0.0.1 still sends its own Host header.
+  if (!isAllowedHost(req, HOSTS)) {
+    res.writeHead(421, { "Content-Type": "text/plain" });
+    res.end("Unknown host");
+    return;
+  }
+  const rawPath = (req.url || "/").split("?")[0];
+  let url;
+  try { url = new URL(req.url || "/", "http://local"); } catch {
+    res.writeHead(400);
+    res.end();
+    return;
+  }
   if (req.method === "OPTIONS") {
     res.writeHead(204);
     res.end();
@@ -386,7 +403,7 @@ const server = http.createServer((req, res) => {
   }
   // The API (proxy, profile writes, scrapers) is for the local player only: never
   // for remote clients, requests relayed by a reverse proxy, or other websites.
-  const apiAllowed = isLocalRequest(req) && req.headers["sec-fetch-site"] !== "cross-site";
+  const apiAllowed = isApiCallerAllowed(req, HOSTS);
   if (url.pathname === "/api/health") {
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ ok: true, proxy: apiAllowed }));
@@ -469,12 +486,12 @@ const server = http.createServer((req, res) => {
     handleProxy(req, res, target);
     return;
   }
-  serveStatic(res, url.pathname);
+  serveStatic(res, rawPath);
 });
 
 if (!fs.existsSync(path.join(DIST_DIR, "prisme"))) {
-  console.warn("dist/prisme absent : lancez d'abord `npm run build:interne` (la page n'est pas dans le build public).");
+  console.warn(`${DIST_DIR}${path.sep}prisme absent : lancez d'abord \`npm run build:interne\`.`);
 }
 server.listen(PORT, HOST, () => {
-  console.log(`Prisme Web + Proxy CORS ready on http://${HOST}:${PORT}/prisme/`);
+  console.log(`Prisme (interne) ready on http://${HOST}:${server.address().port}/prisme/`);
 });

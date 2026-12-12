@@ -43,7 +43,7 @@ Tout le réseau externe est simulé par `page.route` (`https://mock.test/**`) : 
 ```
 cd web && npm run build:interne && cd ../tools/iptv-bench
 npm i --no-save playwright && npx playwright install chromium-headless-shell
-node browser.mjs ../../web/dist after 500,5000,20000,50000 500     # tailles en cache + pack de 500
+node browser.mjs ../../web/dist-interne after 500,5000,20000,50000 500     # tailles en cache + pack de 500
 ```
 `PLAYWRIGHT_FROM` (package.json qui installe Playwright) et `PW_CHROMIUM` (exécutable) permettent d'utiliser une installation existante.
 Résultats : `browser-<label>.json`. Lecture des chiffres : `docs/architecture/pipeline-iptv.md`.

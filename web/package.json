@@ -7,6 +7,7 @@
     "dev:interne": "astro dev",
     "build": "astro build",
     "build:interne": "astro build",
+    "verify:perimetre": "node scripts/verify-perimetre.mjs dist dist-interne",
     "preview": "astro preview",
     "start": "node server.mjs",
     "test": "node --test safe-upstream.test.mjs"
