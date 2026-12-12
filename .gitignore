@@ -36,3 +36,5 @@ replay_pid*.log
 
 # Profil local du lecteur Prisme (données personnelles)
 web/.prisme-profile.json
+# Publication ADR-004 interrompue
+web/public/catalogue/.v*.tmp/

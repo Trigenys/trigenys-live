@@ -390,6 +390,7 @@ def _paths(config_path: Path) -> dict:
         "publicDir": (base / rights["publicDir"]).resolve(),
         "target": rights.get("target", {}),
         "sharedCdn": tuple(rights.get("sharedCdnDomains", [])),
+        "release": rights.get("release", {}),
     }
 
 
@@ -450,7 +451,8 @@ def cmd_validate(paths: dict, out) -> int:
     return 0
 
 
-def cmd_publish(paths: dict, args, out) -> int:
+def build_public(paths: dict, args, out) -> tuple[dict, str, Target] | int:
+    """Catalogue public filtré, contrôlé (fuites, schéma) et résumé ; sinon le code de sortie (1, 2)."""
     registry = _load_registry(paths, out)
     if registry is None:
         return 1
@@ -476,9 +478,6 @@ def cmd_publish(paths: dict, args, out) -> int:
           f"{len(public['channels'])} chaînes, {codes['ALLOWED']} flux publiables.", file=out)
     for code, count in codes.most_common():
         print(f"  {count:>6} × {code} ({REASONS[code]})", file=out)
-    target = Path(args.out) if args.out else paths["publicDir"] / (
-        f"{t.territory}-{t.platform}-{t.mode}-{t.monetization}.json".lower())
-    old = target.read_text(encoding="utf-8") if target.exists() else None
     if args.report:  # plan : aucune écriture, rapport compris ; --apply écrit le rapport demandé
         if args.apply:
             report = {"target": {**t.__dict__, "date": t.date.isoformat()}, "decisions": decisions}
@@ -486,6 +485,17 @@ def cmd_publish(paths: dict, args, out) -> int:
             print(f"rapport {Path(args.report).name} : écrit", file=out)
         else:
             print(f"rapport {Path(args.report).name} : serait écrit (plan, aucune écriture)", file=out)
+    return public, text, t
+
+
+def cmd_publish(paths: dict, args, out) -> int:
+    built = build_public(paths, args, out)
+    if isinstance(built, int):
+        return built
+    public, text, t = built
+    target = Path(args.out) if args.out else paths["publicDir"] / (
+        f"{t.territory}-{t.platform}-{t.mode}-{t.monetization}.json".lower())
+    old = target.read_text(encoding="utf-8") if target.exists() else None
     if old == text:
         print(f"{target.name} : inchangé", file=out)
     elif args.apply:
@@ -494,6 +504,22 @@ def cmd_publish(paths: dict, args, out) -> int:
     else:
         print(f"{target.name} : serait {'créé' if old is None else 'mis à jour'} (plan, aucune écriture)", file=out)
     return 0
+
+
+def cmd_release(paths: dict, args, out) -> int:
+    """Sortie versionnée (ADR-004), refiltrée par le registre en vigueur ; plan sans --apply."""
+    import release
+    cfg = paths["release"]
+    page_size, keep = cfg.get("pageSize"), cfg.get("keep")
+    if not cfg.get("dir") or type(page_size) is not int or page_size < 1 or type(keep) is not int or keep < 0:
+        print("Configuration refusée : rights.release attend dir, pageSize (entier ≥ 1) et keep (entier ≥ 0). "
+              "Rien n'est écrit.", file=out)
+        return 2
+    built = build_public(paths, args, out)
+    if isinstance(built, int):
+        return built
+    root = Path(args.out) if args.out else (args.config.parent / cfg["dir"]).resolve()
+    return release.release(built[0], root, page_size, keep, args.apply, out)
 
 
 def validate_catalogue(catalogue: dict, schema: dict) -> list[str]:
@@ -530,6 +556,11 @@ def main(argv: list[str] | None = None, out=None) -> int:
                      "écrit seulement avec --apply")
     pub.add_argument("--apply", action="store_true",
                      help="écrire le catalogue public et, si demandé, le rapport (sinon : plan, aucune écriture)")
+    rel = sub.add_parser("release", parents=[targets], help="publier la version suivante du catalogue découpé (ADR-004)")
+    rel.add_argument("catalogue", help="instantané de qualification (format channels.schema.json)")
+    rel.add_argument("--out", help="dossier servi sous /catalogue/ (défaut : rights.release.dir)")
+    rel.add_argument("--report", help="rapport interne des décisions, écrit seulement avec --apply")
+    rel.add_argument("--apply", action="store_true", help="écrire v<N>/ puis current.json (sinon : plan)")
     args = parser.parse_args(argv)
 
     if args.command == "stream-id":
@@ -540,6 +571,8 @@ def main(argv: list[str] | None = None, out=None) -> int:
         return cmd_validate(paths, out)
     if args.command == "publish":
         return cmd_publish(paths, args, out)
+    if args.command == "release":
+        return cmd_release(paths, args, out)
     registry = _load_registry(paths, out)
     if registry is None:
         return 1
