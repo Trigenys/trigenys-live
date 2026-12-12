@@ -24,8 +24,8 @@ JDK 21 et le SDK Android (compileSdk 37) sont requis ; `local.properties` pointe
 | `app` | Activité, navigation, conteneur de dépendances manuel (`AppContainer`), écran Réglages |
 | `core-ui` | Thème (palette, formes 8/20/pilule, police de titre Onest), icônes, composants, geste de glissement avec ressort |
 | `data` | Catalogue (JSON + schéma), préférences (DataStore), connectivité, estimation Mo/h par mode d'économie |
-| `player` | Interface `LivePlayer` et son implémentation ExoPlayer ; aucune logique v6 tant que l'adaptateur n'existe pas |
-| `elastique` | Cœur v6 en Kotlin JVM pur (sans lecteur), testé par les vecteurs de `rd/conformite/` ; pas encore branché au lecteur |
+| `player` | Interface `LivePlayer` et son implémentation ExoPlayer : ExoDefault par défaut, adaptateur v6 (sélection de qualité, vitesse, détection des coupures, mémoire réseau par réseau) derrière l'interrupteur du panneau caché |
+| `elastique` | Cœur v6 en Kotlin JVM pur (sans lecteur), testé par les vecteurs de `rd/conformite/`, utilisé par l'adaptateur v6 de `player` |
 | `feature-onboarding` | Bienvenue, genres à glisser (« J'aime » / « Bof »), langues, accord pour les mesures |
 | `feature-feed` | Flux vertical plein cadre, onglets « Pour toi » / « Favoris », plein écran paysage |
 | `feature-channels` | Liste des chaînes, recherche tolérante (casse, accents), filtre par genre |
@@ -57,6 +57,7 @@ JDK 21 et le SDK Android (compileSdk 37) sont requis ; `local.properties` pointe
 
 ## Suite
 
-- CI ciblée sur `android/**` (règle change-scoped) : build, tests, lint, vérification des captures.
-- Modules `netlogger` (traces réseau camerounaises) et `telemetry` (mesures anonymes avec accord).
-- Lecteur v6 : spécification dans `../docs/algorithme/ALGORITHME_V6.md`.
+**Statut du lot v6** : le cœur, l'adaptateur Media3, la mémoire réseau et le netlogger sont livrés derrière interrupteur (désactivé par défaut) et **ne sont pas acceptés**. La règle 5 (remplacement de segments) est reportée (`../docs/algorithme/SPIKE_REGLE5.md`). Spécification : `../docs/algorithme/ALGORITHME_V6.md`.
+
+- Prochaine étape : traces terrain au Cameroun (`../docs/project/ESSAI_TERRAIN.md`), puis A/B ExoDefault contre v6.
+- Module `telemetry` (envoi de mesures anonymes avec accord) : reporté.
