@@ -14,7 +14,7 @@
     "registry": "../../catalogue/rights/registry.json",
     "schema": "../../catalogue/rights/registry.schema.json",
     "publicDir": "../../catalogue/public",
-    "release": { "dir": "../../web/public/catalogue", "pageSize": 200, "keep": 2 },
+    "release": { "dir": "../../web/public/catalogue", "pageSize": 200, "keep": 2, "horizonDays": 2 },
     "target": { "territory": "CM", "platform": "web", "mode": "live" },
     "sharedCdnDomains": ["akamaihd.net", "akamaized.net", "amazonaws.com", "azureedge.net", "b-cdn.net", "cdn77.org", "cloudfront.net", "edgesuite.net", "fastly.net", "llnwd.net"]
   },

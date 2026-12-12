@@ -18,6 +18,8 @@ Python 3.10 ou plus, bibliothèque standard uniquement.
 - **Sortie** : `catalogue/candidates/<sélection>.json`, ignoré par Git. Chaque chaîne est à `active: false`. Chaque flux garde sa provenance dans `source`.
 - **Écartés, avec le motif affiché** : flux en http, flux non HLS, flux qui exigent des en-têtes, chaînes sans langue, chaînes déjà publiées, et catégories sans genre Trigenys (listées « à classer à la main »).
 - **Idempotent** : sortie triée et sans horodatage. Un second `--apply` sans changement en amont n'écrit rien.
+- **Ingestion incrémentale** : avec `--apply`, chaque source est gardée dans `catalogue/candidates/.sync/<id>.m3u`, avec son `ETag`, son `Last-Modified` et son empreinte SHA-256 dans `state.json`. La lecture suivante envoie `If-None-Match` et `If-Modified-Since` ; une réponse 304 ou une empreinte identique compte comme « inchangée ». Les sources sont lues en parallèle (4 au plus), avec un délai de 60 s et deux nouvelles tentatives espacées (2 s puis 4 s) sur erreur réseau, 429 ou 5xx ; un 4xx n'est pas réessayé. Une source indisponible ou vide garde son dernier instantané valide. Sans instantané, rien n'est réécrit et le code de sortie vaut 1.
+- **Rapport** : `--report sync.json` (avec `--apply`) écrit, par source, le statut, le code HTTP, les octets, l'empreinte, les tentatives et la durée, et par sélection les ajouts, retraits et modifications.
 
 ## Registre des droits et catalogue public
 
@@ -42,10 +44,14 @@ python tools/catalogue-import/rights.py release <instantané.json> --monetizatio
 
 `release` refiltre l'instantané par le registre en vigueur, puis écrit dans `rights.release.dir` (`web/public/catalogue/`) :
 
-- `v<N>/<genre>-<page>.json` : pages de `pageSize` chaînes, chacune conforme à `channels.schema.json` ; une chaîne figure dans chacun de ses genres ;
-- `current.json` : version, empreinte du contenu, et pour chaque genre son effectif et ses pages.
+- `v<empreinte>/<genre>-<page>.json` : pages de `pageSize` chaînes, chacune conforme à `channels.schema.json` ; une chaîne figure dans chacun de ses genres. La version est `v` suivi des 16 premiers caractères hexadécimaux du SHA-256 des pages et de la mention de cible : même contenu, même adresse ; contenu différent, adresse différente, même depuis un checkout propre ;
+- `current.json` : version, empreinte complète, versions précédentes conservées, et pour chaque genre son effectif et ses pages.
 
-Ordre d'écriture : `v<N>/` complet (dossier temporaire puis renommage), puis le pointeur, puis le retrait des versions au-delà de `keep` (K = 2 précédentes). Une publication interrompue laisse le pointeur sur une version complète. Un contenu identique ne crée pas de version (« inchangé »). Un retour arrière est un `release` de l'ancien instantané : il crée une nouvelle version, refiltrée. Les en-têtes de cache sont dans [web/public/_headers](../../web/public/_headers) (`immutable` pour `v<N>/`, `no-cache` pour le pointeur). Code de sortie 2 si `rights.release` est invalide. À 50 000 chaînes et `pageSize` 200 : 385 fichiers par version, 77 Kio au plus par page, 0,6 s.
+Ordre d'écriture : `v…/` complet (dossier temporaire puis renommage), puis le pointeur, puis le retrait des versions qui ne sont plus retenues. Une version précédente n'est retenue que si elle est présente, intacte, dans les `keep` (2) plus récentes, et si tous ses flux restent autorisés : une révocation retire aussi les anciennes versions à la publication suivante. Les dossiers orphelins sont retirés. Une publication interrompue laisse le pointeur sur une version complète et la suivante reprend. Un verrou `.release.lock` refuse une publication concurrente (code 3). Un contenu identique n'écrit rien (« inchangé »). Un retour arrière est un `release` de l'ancien instantané, refiltré par le registre en vigueur.
+
+Garanties techniques exigées (R9) : un flux doit rester autorisé `horizonDays` (2) jours après la date d'évaluation, et son entrée doit couvrir le monde entier sans restriction territoriale, car Pages sert chaque fichier à tout visiteur. Cache : [web/public/_headers](../../web/public/_headers) (`max-age=300` pour les versions, `no-cache` pour le pointeur). Code de sortie 2 si `rights.release` est invalide. À 50 000 chaînes et `pageSize` 200 : 385 fichiers par version, 77 Kio au plus par page, 0,6 s.
+
+Publication planifiée : [catalogue-sync.yml](../../.github/workflows/catalogue-sync.yml) (voir ADR-004, « Publication automatisée »).
 
 ## Promouvoir une chaîne
 

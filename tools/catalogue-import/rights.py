@@ -28,7 +28,7 @@ import re
 import sys
 import tempfile
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
@@ -59,6 +59,8 @@ REASONS = {
     "TERRITORY_NOT_COVERED": "territoire non couvert",
     "RIGHTS_PENDING": "demande d'autorisation en cours",
     "RIGHTS_UNKNOWN": "droits inconnus",
+    "TERRITORY_NOT_ENFORCEABLE": ("autorisation limitée à des territoires : l'hébergement statique ne peut pas "
+                                  "restreindre l'accès par pays"),
 }
 # Règles de priorité, appliquées dans cet ordre (documentées dans ADR-005).
 RULES = {
@@ -222,6 +224,11 @@ class Registry:
     def entries_for(self, provider: str, channel: str) -> list[dict]:
         return self._entries.get((provider, channel), [])
 
+    def worldwide(self, entry_id: str) -> bool:
+        """L'entrée autorise tous les territoires, sans exclusion territoriale."""
+        e = next(e for e in self.data["entries"] if e["id"] == entry_id)
+        return "*" in e["territories"] and not any(r["kind"] == "territory" for r in e.get("restrictions", []))
+
     def confidential(self) -> list[tuple[str, str]]:
         """Valeurs qui ne doivent jamais sortir du registre : (étiquette, valeur)."""
         out = []
@@ -319,13 +326,23 @@ def decide(registry: Registry, channel: str, url: str, t: Target) -> Decision:
 
 # --- Publication ------------------------------------------------------------
 
-def filter_catalogue(catalogue: dict, registry: Registry, t: Target) -> tuple[dict, list[dict]]:
-    """Catalogue public (flux autorisés seulement, champs de lecture seulement) et décisions."""
+def filter_catalogue(catalogue: dict, registry: Registry, t: Target, until: dt.date | None = None,
+                     worldwide_only: bool = False) -> tuple[dict, list[dict]]:
+    """Catalogue public (flux autorisés seulement, champs de lecture seulement) et décisions.
+
+    `until` : le flux doit rester autorisé jusqu'à cette date (fichier servi jusqu'à la publication suivante).
+    `worldwide_only` : l'hébergement ne sait pas restreindre par pays (R9).
+    """
     channels, decisions = [], []
     for ch in catalogue.get("channels", []):
         kept = []
         for s in ch.get("streams", []):
             d = decide(registry, ch["id"], s["url"], t)
+            if d.allowed and until:
+                later = decide(registry, ch["id"], s["url"], replace(t, date=until))
+                d = d if later.allowed else Decision(False, later.code, "R9", later.entry)
+            if d.allowed and worldwide_only and not registry.worldwide(d.entry):
+                d = Decision(False, "TERRITORY_NOT_ENFORCEABLE", "R9", d.entry)
             decisions.append({"channel": ch["id"], "stream": stream_id(s["url"]), "allowed": d.allowed,
                               "code": d.code, "rule": d.rule, "entry": d.entry})
             if d.allowed:
@@ -451,7 +468,8 @@ def cmd_validate(paths: dict, out) -> int:
     return 0
 
 
-def build_public(paths: dict, args, out) -> tuple[dict, str, Target] | int:
+def build_public(paths: dict, args, out, until_days: int | None = None,
+                 worldwide_only: bool = False) -> tuple[dict, str, Target] | int:
     """Catalogue public filtré, contrôlé (fuites, schéma) et résumé ; sinon le code de sortie (1, 2)."""
     registry = _load_registry(paths, out)
     if registry is None:
@@ -463,7 +481,8 @@ def build_public(paths: dict, args, out) -> tuple[dict, str, Target] | int:
         print(f"Cible refusée : {exc}. Rien n'est écrit.", file=out)
         return 2
     catalogue = json.loads(Path(args.catalogue).read_text(encoding="utf-8"))
-    public, decisions = filter_catalogue(catalogue, registry, t)
+    until = t.date + dt.timedelta(days=until_days) if until_days else None
+    public, decisions = filter_catalogue(catalogue, registry, t, until, worldwide_only)
     text = json.dumps(public, ensure_ascii=False, indent=2) + "\n"
     problems = leaks(text, registry)
     schema_errors = validate_catalogue(public, json.loads(paths["catalogueSchema"].read_text(encoding="utf-8")))
@@ -473,7 +492,8 @@ def build_public(paths: dict, args, out) -> tuple[dict, str, Target] | int:
             print(f"  - {p}", file=out)
         return 1
     codes = Counter(d["code"] for d in decisions)
-    print(f"Cible {t.territory} · {t.platform} · {t.mode} · {t.monetization}, évaluée le {t.date}.", file=out)
+    print(f"Cible {t.territory} · {t.platform} · {t.mode} · {t.monetization}, évaluée le {t.date}"
+          f"{f' et le {until}' if until else ''}.", file=out)
     print(f"{len(catalogue.get('channels', []))} chaînes, {len(decisions)} flux examinés → "
           f"{len(public['channels'])} chaînes, {codes['ALLOWED']} flux publiables.", file=out)
     for code, count in codes.most_common():
@@ -510,12 +530,14 @@ def cmd_release(paths: dict, args, out) -> int:
     """Sortie versionnée (ADR-004), refiltrée par le registre en vigueur ; plan sans --apply."""
     import release
     cfg = paths["release"]
-    page_size, keep = cfg.get("pageSize"), cfg.get("keep")
-    if not cfg.get("dir") or type(page_size) is not int or page_size < 1 or type(keep) is not int or keep < 0:
-        print("Configuration refusée : rights.release attend dir, pageSize (entier ≥ 1) et keep (entier ≥ 0). "
-              "Rien n'est écrit.", file=out)
+    page_size, keep, horizon = cfg.get("pageSize"), cfg.get("keep"), cfg.get("horizonDays")
+    if (not cfg.get("dir") or type(page_size) is not int or page_size < 1 or type(keep) is not int or keep < 0
+            or type(horizon) is not int or horizon < 1):
+        print("Configuration refusée : rights.release attend dir, pageSize (entier ≥ 1), keep (entier ≥ 0) "
+              "et horizonDays (entier ≥ 1). Rien n'est écrit.", file=out)
         return 2
-    built = build_public(paths, args, out)
+    # Pages sert tout fichier au monde entier jusqu'à la publication suivante : horizon et R9 (ADR-004).
+    built = build_public(paths, args, out, until_days=horizon, worldwide_only=True)
     if isinstance(built, int):
         return built
     root = Path(args.out) if args.out else (args.config.parent / cfg["dir"]).resolve()
@@ -560,7 +582,7 @@ def main(argv: list[str] | None = None, out=None) -> int:
     rel.add_argument("catalogue", help="instantané de qualification (format channels.schema.json)")
     rel.add_argument("--out", help="dossier servi sous /catalogue/ (défaut : rights.release.dir)")
     rel.add_argument("--report", help="rapport interne des décisions, écrit seulement avec --apply")
-    rel.add_argument("--apply", action="store_true", help="écrire v<N>/ puis current.json (sinon : plan)")
+    rel.add_argument("--apply", action="store_true", help="écrire la version puis current.json (sinon : plan)")
     args = parser.parse_args(argv)
 
     if args.command == "stream-id":

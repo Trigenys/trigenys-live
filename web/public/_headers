@@ -1,6 +1,7 @@
-# Catalogue versionné (ADR-004) : fichiers v<N>/ immuables, pointeur jamais mis en cache.
+# Catalogue versionné (ADR-004) : versions adressées par leur contenu, pointeur jamais mis en cache.
+# Pas de cache immuable d'un an : une révocation doit expirer chez le client en 5 minutes au plus.
 /catalogue/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=300
 
 /catalogue/current.json
   ! Cache-Control
