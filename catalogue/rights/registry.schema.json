@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trigenys.github.io/trigenys-live/rights-registry.schema.json",
+  "title": "Registre des droits de distribution Prisme (ADR-005)",
+  "description": "Une entrée par couple fournisseur × chaîne (et, au besoin, par sous-ensemble de flux). Le registre ne porte que des références de preuve, jamais les documents.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "providers", "entries"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "providers": { "type": "array", "items": { "$ref": "#/$defs/provider" } },
+    "entries": { "type": "array", "items": { "$ref": "#/$defs/entry" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,79}$" },
+    "date": { "type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "territory": { "type": "string", "pattern": "^([A-Z]{2}|\\*)$" },
+    "platform": { "enum": ["web", "android"] },
+    "mode": { "enum": ["live", "replay", "preview"] },
+    "monetization": { "enum": ["free", "ads", "subscription"] },
+    "note": { "type": "string", "maxLength": 500 },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "streamHosts"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "streamHosts": {
+          "description": "Hôtes des flux de ce fournisseur. « *.exemple.com » couvre les sous-domaines, pas exemple.com lui-même.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^(\\*\\.)?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$" }
+        }
+      }
+    },
+    "proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ref"],
+      "properties": {
+        "kind": { "enum": ["contract", "holder-authorization", "open-licence", "official-terms"] },
+        "ref": {
+          "description": "Référence interne de la preuve (cote d'archive). Ni URL, ni contenu du document.",
+          "type": "string",
+          "pattern": "^(?!.*://)[A-Za-z0-9][A-Za-z0-9._:/#-]{2,119}$"
+        }
+      }
+    },
+    "restriction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "exclude"],
+      "properties": {
+        "kind": { "enum": ["territory", "platform", "mode", "monetization"] },
+        "exclude": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "note": { "$ref": "#/$defs/note" }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "event"],
+      "properties": {
+        "date": { "$ref": "#/$defs/date" },
+        "event": { "enum": ["requested", "granted", "modified", "verified", "renewed", "expired", "revoked", "denied"] },
+        "by": { "type": "string", "maxLength": 80 },
+        "note": { "$ref": "#/$defs/note" }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "provider", "channelId", "status", "history"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "rightsHolder": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "legalId": { "type": "string", "maxLength": 80 }
+          }
+        },
+        "provider": { "$ref": "#/$defs/id" },
+        "channelId": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "streams": {
+          "description": "Identifiants des flux couverts (rights.py stream-id <url>). Absent : tous les flux de ce fournisseur pour cette chaîne.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^[0-9a-f]{16}$" }
+        },
+        "proof": { "$ref": "#/$defs/proof" },
+        "territories": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/territory" } },
+        "platforms": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/platform" } },
+        "modes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/mode" } },
+        "monetization": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/monetization" } },
+        "validFrom": { "$ref": "#/$defs/date" },
+        "validUntil": { "oneOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }] },
+        "restrictions": { "type": "array", "items": { "$ref": "#/$defs/restriction" } },
+        "status": { "enum": ["UNKNOWN", "PENDING", "AUTHORIZED", "RESTRICTED", "EXPIRED", "REVOKED", "DENIED"] },
+        "revokedAt": { "$ref": "#/$defs/date" },
+        "lastVerifiedAt": { "$ref": "#/$defs/date" },
+        "history": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/event" } }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "enum": ["AUTHORIZED", "RESTRICTED", "REVOKED"] } } },
+          "then": {
+            "required": ["rightsHolder", "proof", "territories", "platforms", "modes", "monetization", "validFrom", "validUntil", "lastVerifiedAt"]
+          }
+        },
+        {
+          "if": { "properties": { "status": { "const": "RESTRICTED" } } },
+          "then": { "required": ["restrictions"], "properties": { "restrictions": { "minItems": 1 } } }
+        },
+        {
+          "if": { "properties": { "status": { "const": "REVOKED" } } },
+          "then": { "required": ["revokedAt"] },
+          "else": { "not": { "required": ["revokedAt"] } }
+        }
+      ]
+    }
+  }
+}

@@ -10,6 +10,12 @@
   "outputDir": "../../catalogue/candidates",
   "schema": "../../android/data/schema/channels.schema.json",
   "publishedCatalogue": "../../android/data/src/main/assets/catalogue/channels.json",
+  "rights": {
+    "registry": "../../catalogue/rights/registry.json",
+    "schema": "../../catalogue/rights/registry.schema.json",
+    "publicDir": "../../catalogue/public",
+    "target": { "territory": "CM", "platform": "web", "mode": "live" }
+  },
   "mappings": {
     "countries": { "UK": "GB" },
     "languages": {
