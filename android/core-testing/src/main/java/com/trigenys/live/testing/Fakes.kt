@@ -99,6 +99,14 @@ class InMemoryPreferencesRepository(initial: UserPreferences = UserPreferences()
             it.copy(favorites = if (channelId in it.favorites) it.favorites - channelId else it.favorites + channelId)
         }
     }
+
+    override suspend fun setAlgoV6(enabled: Boolean) {
+        current.update { it.copy(algoV6 = enabled) }
+    }
+
+    override suspend fun setDebugPanel(enabled: Boolean) {
+        current.update { it.copy(debugPanel = enabled) }
+    }
 }
 
 class FakeConnectivity(online: Boolean = true) : ConnectivityMonitor {

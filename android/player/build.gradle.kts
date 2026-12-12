@@ -14,6 +14,7 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.foundation)
     api(libs.kotlinx.coroutines.core)
+    api(project(":elastique")) // Memoire fait partie de l'API publique du lecteur
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.exoplayer.hls)
     implementation(libs.media3.ui.compose)

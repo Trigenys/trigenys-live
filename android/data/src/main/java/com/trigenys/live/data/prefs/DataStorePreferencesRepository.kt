@@ -30,6 +30,8 @@ class DataStorePreferencesRepository(
                 dataSaver = DataSaverMode.fromName(p[DATA_SAVER]),
                 telemetryConsent = p[TELEMETRY_CONSENT],
                 favorites = p[FAVORITES].orEmpty(),
+                algoV6 = p[ALGO_V6] ?: false,
+                debugPanel = p[DEBUG_PANEL] ?: false,
             )
         }
 
@@ -56,7 +58,17 @@ class DataStorePreferencesRepository(
         }
     }
 
+    override suspend fun setAlgoV6(enabled: Boolean) {
+        dataStore.edit { it[ALGO_V6] = enabled }
+    }
+
+    override suspend fun setDebugPanel(enabled: Boolean) {
+        dataStore.edit { it[DEBUG_PANEL] = enabled }
+    }
+
     companion object {
+        private val ALGO_V6 = booleanPreferencesKey("algo_v6")
+        private val DEBUG_PANEL = booleanPreferencesKey("debug_panel")
         private val LIKED_GENRES = stringSetPreferencesKey("liked_genres")
         private val LANGUAGES = stringSetPreferencesKey("languages")
         private val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
