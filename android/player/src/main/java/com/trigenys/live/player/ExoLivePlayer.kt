@@ -26,6 +26,7 @@ import androidx.media3.exoplayer.source.LoadEventInfo
 import androidx.media3.exoplayer.source.MediaLoadData
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import com.trigenys.live.elastique.Memoire
+import com.trigenys.live.netlogger.NetLogger
 import com.trigenys.live.player.v6.MemoireDepart
 import com.trigenys.live.player.v6.OutageDetector
 import com.trigenys.live.player.v6.ThroughputMeter
@@ -49,44 +50,58 @@ class ExoLivePlayer(
     private val debugPanel: Boolean = false,
     private val memory: MemoireDepart = MemoireDepart(null, false),
     private val onMemory: (Memoire) -> Unit = {}, // mémoire réseau apprise, remise à la libération du lecteur
+    private val netLog: NetLogger? = null, // journal réseau local, seulement si l'utilisateur a consenti (REQ-09)
 ) : LivePlayer {
 
     private val clockS: () -> Double = { System.nanoTime() / 1e9 }
     private val engine: V6Engine? = if (algo == PlaybackAlgo.V6) V6Engine(clockS, memory.memoire, memory.reprise) { d -> _state.update { it.copy(debug = d) } } else null
     private val exo: ExoPlayer = buildExo(context.applicationContext)
 
-    /** ExoDefault : lecteur inchangé. V6 : sélection, vitesse et mesures confiées au cœur v6. */
+    /**
+     * ExoDefault : lecteur inchangé (le journal réseau, s'il est consenti, ne fait qu'écouter les transferts).
+     * V6 : sélection, vitesse et mesures confiées au cœur v6.
+     */
     private fun buildExo(app: Context): ExoPlayer {
-        val engine = engine ?: return ExoPlayer.Builder(app).build()
-        val outages = OutageDetector { _, dead -> engine.onOutage(dead) }
-        val meter = ThroughputMeter()
+        val engine = engine
+        val log = netLog
+        if (engine == null && log == null) return ExoPlayer.Builder(app).build()
+        val outages = OutageDetector { now, dead ->
+            engine?.onOutage(dead)
+            log?.onOutage(now, dead)
+        }
+        val meter = engine?.let { ThroughputMeter() } // sans cœur, personne ne réclame les mesures
         val transfers = object : TransferListener {
-            override fun onTransferInitializing(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
+            override fun onTransferInitializing(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) {
+                if (isNetwork) log?.onTransferInitializing(dataSpec, clockS(), segment = dataSpec.uri.lastPathSegment?.endsWith(".m3u8") != true)
+            }
             override fun onTransferStart(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) {
                 if (isNetwork) {
                     outages.onTransferStart(clockS())
-                    meter.onTransferStart(dataSpec.uri.toString(), clockS())
+                    meter?.onTransferStart(dataSpec.uri.toString(), clockS())
+                    log?.onTransferStart(dataSpec, clockS())
                 }
             }
             override fun onBytesTransferred(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean, bytesTransferred: Int) {
                 if (isNetwork) {
                     outages.onBytes(clockS(), bytesTransferred)
-                    meter.onBytes(dataSpec.uri.toString(), clockS(), bytesTransferred)
+                    meter?.onBytes(dataSpec.uri.toString(), clockS(), bytesTransferred)
+                    log?.onBytes(dataSpec, clockS(), bytesTransferred)
                 }
             }
             override fun onTransferEnd(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) {
                 if (isNetwork) {
                     outages.onTransferEnd(clockS())
-                    meter.onTransferEnd(dataSpec.uri.toString(), clockS())
+                    meter?.onTransferEnd(dataSpec.uri.toString(), clockS())
+                    log?.onTransferEnd(dataSpec, clockS())
                 }
             }
         }
-        val http = DefaultHttpDataSource.Factory()
-            .setConnectTimeoutMs(V6_HTTP_TIMEOUT_MS)
-            .setReadTimeoutMs(V6_HTTP_TIMEOUT_MS)
-            .setTransferListener(transfers)
+        val http = DefaultHttpDataSource.Factory().setTransferListener(transfers)
+        val sources = DefaultMediaSourceFactory(DefaultDataSource.Factory(app, http))
+        if (engine == null || meter == null) return ExoPlayer.Builder(app).setMediaSourceFactory(sources).build()
+        http.setConnectTimeoutMs(V6_HTTP_TIMEOUT_MS).setReadTimeoutMs(V6_HTTP_TIMEOUT_MS)
         val exo = ExoPlayer.Builder(app)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(app, http)))
+            .setMediaSourceFactory(sources)
             .setTrackSelector(DefaultTrackSelector(app, V6TrackSelectionFactory(engine, clockS)))
             .setLivePlaybackSpeedControl(V6SpeedControl(engine))
             .build()
@@ -206,6 +221,7 @@ class ExoLivePlayer(
         engine?.memoryOut()?.let(onMemory)
         exo.removeListener(listener)
         exo.release()
+        netLog?.close(clockS())
     }
 
     @Composable

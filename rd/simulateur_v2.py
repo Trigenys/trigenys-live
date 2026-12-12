@@ -71,13 +71,24 @@ def synth_trace(kind, seed):
 
 
 def real_trace(path):
-    """Trace réelle (temps s, Mbit/s) -> débit kbit/s par seconde, rejouée en boucle."""
+    """Trace réelle (temps s, Mbit/s) -> débit kbit/s par seconde, rejouée en boucle.
+
+    Lit aussi les journaux netlogger (lignes `#` ignorées, colonnes au-delà de la 2e ignorées) : leurs fenêtres
+    de 100 ms sont moyennées par seconde."""
     pts = []
+    netlog = False
     with open(path) as f:
         for line in f:
             p = line.split()
-            if len(p) >= 2:
+            if p and p[0].startswith("#"):
+                netlog = netlog or line.startswith("# netlogger")
+            elif len(p) >= 2:
                 pts.append((float(p[0]), float(p[1]) * 1000))
+    if netlog:
+        bins = {}
+        for t, v in pts:
+            bins.setdefault(int(t), []).append(v)
+        pts = [(float(k), sum(v) / len(v)) for k, v in sorted(bins.items())]
     span = pts[-1][0]
     out = []
     j = 0

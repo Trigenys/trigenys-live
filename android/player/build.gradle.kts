@@ -15,6 +15,7 @@ dependencies {
     implementation(libs.androidx.compose.foundation)
     api(libs.kotlinx.coroutines.core)
     api(project(":elastique")) // Memoire fait partie de l'API publique du lecteur
+    api(project(":netlogger")) // NetLogger est passé au constructeur du lecteur
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.exoplayer.hls)
     implementation(libs.media3.ui.compose)
