@@ -17,6 +17,7 @@ import com.trigenys.live.data.usage.DataSaverMode
 import com.trigenys.live.player.LivePlayer
 import com.trigenys.live.player.LiveSource
 import com.trigenys.live.player.PlaybackStatus
+import com.trigenys.live.player.PlaybackAlgo
 import com.trigenys.live.player.PlayerState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +26,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /** Lecteur en mémoire : chaque appel est journalisé et l'état se pilote depuis le test. */
-class FakeLivePlayer : LivePlayer {
+class FakeLivePlayer(override val algo: PlaybackAlgo = PlaybackAlgo.ExoDefault) : LivePlayer {
     private val _state = MutableStateFlow(PlayerState())
     override val state: StateFlow<PlayerState> = _state.asStateFlow()
 

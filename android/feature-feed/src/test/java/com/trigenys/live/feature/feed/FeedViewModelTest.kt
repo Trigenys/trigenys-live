@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelStore
 import com.trigenys.live.data.catalogue.CatalogueRepository
 import com.trigenys.live.data.prefs.UserPreferences
 import com.trigenys.live.data.usage.DataSaverMode
+import com.trigenys.live.player.PlaybackAlgo
 import com.trigenys.live.testing.FakeConnectivity
 import com.trigenys.live.testing.FakeLivePlayer
 import com.trigenys.live.testing.InMemoryPreferencesRepository
@@ -31,9 +32,29 @@ class FeedViewModelTest {
     private val network = FakeConnectivity()
 
     private fun viewModel(repository: CatalogueRepository = TestChannels.repository()) =
-        FeedViewModel(repository, prefs, network, player)
+        FeedViewModel(repository, prefs, network) { player }
 
     private fun FeedViewModel.ids() = state.value.channels.map { it.id }
+
+    @Test
+    fun `toggling v6 then opening a channel plays on a new player of the right type`() {
+        val made = mutableListOf<FakeLivePlayer>()
+        val vm = FeedViewModel(TestChannels.repository(), prefs, network) {
+            FakeLivePlayer(if (prefs.current.value.algoV6) PlaybackAlgo.V6 else PlaybackAlgo.ExoDefault).also { made += it }
+        }
+        vm.setActive(true)
+        vm.setActive(false) // passage par les Réglages
+        prefs.current.value = prefs.current.value.copy(algoV6 = true)
+        assertEquals("pas de recréation tant que le fil est caché", 1, made.size)
+
+        vm.setActive(true)
+        vm.next()
+
+        assertEquals(2, made.size)
+        assertTrue("l'ancien lecteur est libéré", made[0].released)
+        assertEquals(PlaybackAlgo.V6, vm.player.value.algo)
+        assertEquals(listOf("play:alpha", "play:bravo"), made[1].calls)
+    }
 
     @Test
     fun `active feed plays the first channel with sound on`() {

@@ -48,6 +48,9 @@ data class PlayerState(
 interface LivePlayer {
     val state: StateFlow<PlayerState>
 
+    /** Algorithme fixé à la création : en changer veut dire recréer le lecteur. */
+    val algo: PlaybackAlgo get() = PlaybackAlgo.ExoDefault
+
     fun play(source: LiveSource)
 
     fun pause()

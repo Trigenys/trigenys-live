@@ -56,7 +56,7 @@ import com.trigenys.live.player.PlaybackStatus
 /** Point d'entrée du flux : lecture active tant que l'écran est démarré et affiché. */
 @Composable
 fun FeedRoute(viewModel: FeedViewModel) {
-    val player = viewModel.player
+    val player by viewModel.player.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleStartEffect(viewModel) {
         viewModel.setActive(true)
