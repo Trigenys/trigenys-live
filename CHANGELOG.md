@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.6.0](https://github.com/Trigenys/trigenys-live/compare/v0.5.0...v0.6.0) (2026-12-30)
+
+
+### Features
+
+* **web:** lecteur plus fluide, chaînes mortes masquées, sous-titres sans doublon ([ffa5cf6](https://github.com/Trigenys/trigenys-live/commit/ffa5cf62f67401759b0c1eb1933d04ecc8c559ae))
+* **web:** lecteur plus fluide, chaînes mortes masquées, sous-titres sans doublon ([e004434](https://github.com/Trigenys/trigenys-live/commit/e0044348ec4d9e78bd3cf1b177a51f47d9f77967))
+
+
+### Bug Fixes
+
+* **web:** afficher les logos imgur dans le lecteur Prisme ([5c2a816](https://github.com/Trigenys/trigenys-live/commit/5c2a816e6d77e065237e2b2752454aa2bf90b3ff))
+* **web:** afficher les logos imgur dans le lecteur Prisme ([88ea6f4](https://github.com/Trigenys/trigenys-live/commit/88ea6f4e16e3d5a6bf0299267bb3c4c6c08aa184))
+
 ## [0.5.0](https://github.com/Trigenys/trigenys-live/compare/v0.4.0...v0.5.0) (2026-12-12)
 
 
