@@ -35,3 +35,10 @@
   - Un outil local qui relaie des URL est une surface d'attaque : il refuse par défaut et ne s'expose jamais.
   - Une erreur passagère n'est pas une absence.
   - Ne jamais ignorer un échec de banc : chercher la cause (horodatages) avant de conclure.
+
+## 2026-12-30 — Logos imgur absents dans Prisme web
+
+- **Contexte** : la recherche de logos manquants était annoncée corrigée après un test de l'endpoint seul ; dans le navigateur, les logos imgur ne s'affichaient pas (carte avec initiales).
+- **Cause racine** : `i.imgur.com` refuse (403) les requêtes d'image portant le Referer de la page.
+- **Résolution** : `referrerpolicy="no-referrer"` sur les deux `<img>` de logo de `web/src/scripts/prisme.ts`.
+- **Prévention** : vérifier un correctif d'affichage dans le navigateur (images chargées, `naturalWidth > 0`), pas seulement la réponse de l'API.
