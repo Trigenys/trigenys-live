@@ -1,5 +1,10 @@
 import Hls, { type HlsConfig } from "hls.js";
 import { algoDepuisUrl, preparerV6, PLAFOND_ECO_KBPS } from "../lib/elastique/hlsv6";
+import { HEALTH_GLOBAL_LIMIT, runPool } from "../lib/lecteur/pool";
+import { DELAI_CONFIRMATION_MS, chaineIndisponible, entreeSuivante, estInjouable, estPerime, ordonnerFlux, reseauProuve, reseauSuspect, ressourceSuivante,
+  verdictErreur, verdictHttp, type EntreeSante, type StreamHealth } from "../lib/lecteur/sante";
+import { retardDirect } from "../lib/lecteur/direct";
+import { Reserve } from "../lib/lecteur/reserve";
 import { PRISME_CATALOGUE, LANG_LABELS, type PrismeChannel, type MediaKind } from "../data/prisme";
 
 type TabId = "home" | MediaKind | "vod" | "favorites" | "sources";
@@ -10,6 +15,7 @@ interface Settings {
   hoverPreview: boolean;
   showStats: boolean;
   autoplay: boolean;
+  showUnavailable: boolean;
   languages: string[];
 }
 
@@ -19,6 +25,7 @@ const DEFAULT_SETTINGS: Settings = {
   hoverPreview: true,
   showStats: false,
   autoplay: true,
+  showUnavailable: false,
   languages: ["fr", "en", "pg", "du"],
 };
 
@@ -196,6 +203,21 @@ const computeAllItems = (): PrismeChannel[] => {
   });
 };
 
+const fluxDe = (ch: PrismeChannel) => [ch.streamUrl, ...(ch.altStreams ?? [])];
+const estIndisponible = (ch: PrismeChannel) => chaineIndisponible(fluxDe(ch), healthCache, Date.now());
+/** Les favoris restent toujours visibles : l'utilisateur les a choisis. */
+const estMasquee = (ch: PrismeChannel) => !settings.showUnavailable && !favorites.has(ch.id) && estIndisponible(ch);
+
+let visiblesCache: { src: PrismeChannel[]; cle: string; favs: Set<string>; out: PrismeChannel[] } | null = null;
+/** Chaînes proposées partout (grille, rail, zapping) : sans celles dont tous les flux sont injouables. */
+function visibleItems(): PrismeChannel[] {
+  const src = allItems();
+  const cle = `${santeVersion}|${settings.showUnavailable}|${favorites.size}`;
+  if (visiblesCache?.src === src && visiblesCache.cle === cle && visiblesCache.favs === favorites) return visiblesCache.out;
+  visiblesCache = { src, cle, favs: favorites, out: src.filter((ch) => !estMasquee(ch)) };
+  return visiblesCache.out;
+}
+
 // DOM refs
 const mainGrid = document.getElementById("cards-grid")!;
 const sectionTitle = document.getElementById("section-title")!;
@@ -244,9 +266,9 @@ function syncNetPill() {
   }
 }
 
-function filteredItems(): PrismeChannel[] {
+function filteredItems(source = visibleItems()): PrismeChannel[] {
   const q = searchQuery.trim().toLowerCase();
-  return allItems().filter((item) => {
+  return source.filter((item) => {
     if (activeTab === "favorites" && !favorites.has(item.id)) return false;
     if (activeTab === "tv" && item.kind !== "tv") return false;
     if (activeTab === "vod" && item.kind !== "films" && item.kind !== "animes" && !item.genres.includes("Séries & Télénovelas")) return false;
@@ -267,7 +289,7 @@ function filteredItems(): PrismeChannel[] {
 
 function renderGenres() {
   genreChipsEl.style.display = navGenreLocked ? "none" : "";
-  const items = allItems().filter((i) => {
+  const items = visibleItems().filter((i) => {
     if (activeTab === "vod") return i.kind === "films" || i.kind === "animes" || i.genres.includes("Séries & Télénovelas");
     if (activeTab === "films") return i.kind === "films" || i.genres.includes("Séries & Télénovelas");
     if (activeTab === "tv" || activeTab === "animes") return i.kind === activeTab;
@@ -285,7 +307,7 @@ function renderGenres() {
 
 function renderFeatured() {
   const pool = filteredItems();
-  const hero = pool[0] ?? allItems()[0];
+  const hero = pool[0] ?? visibleItems()[0];
   if (!hero) {
     featuredEl.hidden = true;
     featuredEl.innerHTML = "";
@@ -316,8 +338,78 @@ function renderFeatured() {
   `;
 }
 
+// ---------- Lectures hls.js : réglages communs et préparation à l'avance ----------
+const BUFFER_S = 30;
+const APERCU_BUFFER_S = 4;
+
+/** Lecture hls.js standard. Le retard sur le direct est fixé à la première playlist, avant le premier segment. */
+/**
+ * Sous-titres incrustés dans la vidéo (CEA-608) ignorés : beaucoup de flux y répètent leur piste texte, que le bouton
+ * CC pilote seule, et le navigateur affichait alors les deux.
+ */
+const SANS_SOUS_TITRES_INTEGRES = { enableCEA708Captions: false } as const;
+
+function creerLecture(reglages: Partial<HlsConfig> = {}): Hls {
+  const lecture = new Hls({
+    enableWorker: true,
+    lowLatencyMode: false, ...SANS_SOUS_TITRES_INTEGRES, // priorité à la continuité : quelques secondes de retard contre moins de coupures
+    capLevelToPlayerSize: true,
+    maxMaxBufferLength: settings.dataSaver ? 12 : BUFFER_S,
+    ...reglages,
+  });
+  lecture.once(Hls.Events.LEVEL_UPDATED, (_e, { details }) => {
+    const retard = details.live ? retardDirect(details) : null;
+    if (retard !== null) lecture.targetLatency = retard;
+  });
+  return lecture;
+}
+
+/** Le cœur v6 est lié à son lecteur dès sa création : une lecture préparée ne peut pas lui être cédée. */
+const prechargePossible = () => Hls.isSupported() && !settings.dataSaver && algoDepuisUrl(location.search) !== "v6"
+  && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+
+const reserve = new Reserve<Hls>();
+
+/** Charge manifeste et playlist, sans segment : la chaîne démarre plus vite et une chaîne morte est repérée. */
+function preparer(url: string, siMorte?: () => void) {
+  if (!prechargePossible() || reserve.contient(url) || hoverUrl === url) return;
+  const lecture = creerLecture();
+  reserve.poser(url, lecture);
+  // Une fois cédée au lecteur, cette lecture ne doit plus être arrêtée ni jugée d'ici.
+  const enReserve = () => reserve.garde(lecture);
+  lecture.once(Hls.Events.LEVEL_LOADED, () => { if (enReserve()) lecture.stopLoad(); });
+  lecture.on(Hls.Events.ERROR, (_e, data) => {
+    if (!data.fatal || !enReserve()) return;
+    noterSante(url, verdictErreur(data.details, data.response?.code));
+    reserve.vider();
+    siMorte?.();
+  });
+  lecture.loadSource(proxify(url));
+}
+
+/** Reprend l'aperçu en cours ou la lecture en réserve pour ce flux ; `null` s'il faut partir de zéro. */
+function reprendreLecture(url: string): Hls | null {
+  if (!prechargePossible()) return null;
+  let lecture: Hls | null = null;
+  if (hoverHls && hoverUrl === url) {
+    lecture = hoverHls;
+    hoverHls = null;
+    lecture.detachMedia();
+    lecture.config.maxBufferLength = BUFFER_S;
+    // Le débit est déjà mesuré par l'aperçu : partir de la qualité qu'il permet, pas de la plus basse.
+    lecture.config.testBandwidth = false;
+    lecture.startLevel = -1;
+  }
+  lecture ??= reserve.prendre(url);
+  if (!lecture) return null;
+  // Manifeste pas encore reçu : laisser son chargement finir, l'arrêter ferait tout recommencer.
+  if (lecture.levels.length > 0) lecture.stopLoad();
+  return lecture;
+}
+
 // Active hover preview HLS instance (only one at a time)
 let hoverHls: Hls | null = null;
+let hoverUrl = "";
 let hoverTimer: number | null = null;
 
 function stopHoverPreview(wrap?: HTMLElement | null) {
@@ -329,6 +421,7 @@ function stopHoverPreview(wrap?: HTMLElement | null) {
     hoverHls.destroy();
     hoverHls = null;
   }
+  hoverUrl = "";
   previewVideo.pause();
   previewVideo.removeAttribute("src");
   previewVideo.load();
@@ -350,19 +443,40 @@ function startHoverPreview(wrap: HTMLElement, streamUrl: string) {
     wrap.insertBefore(video, wrap.querySelector(".ch-top-badges"));
     video.muted = true;
     video.playsInline = true;
+    const lireApercu = () => {
+      video.play().then(() => wrap.classList.add("previewing")).catch(() => {});
+    };
     if (Hls.isSupported()) {
-      hoverHls = new Hls({ maxBufferLength: 4, startLevel: 0, capLevelToPlayerSize: true });
-      hoverHls.loadSource(proxify(streamUrl));
-      hoverHls.attachMedia(video);
-      hoverHls.on(Hls.Events.MANIFEST_PARSED, () => {
-        video.play().then(() => wrap.classList.add("previewing")).catch(() => {});
+      const apercu = creerLecture({ maxBufferLength: APERCU_BUFFER_S, startLevel: 0 });
+      hoverHls = apercu;
+      hoverUrl = streamUrl;
+      apercu.loadSource(proxify(streamUrl));
+      apercu.attachMedia(video);
+      apercu.on(Hls.Events.MANIFEST_PARSED, () => { if (hoverHls === apercu) lireApercu(); });
+      apercu.on(Hls.Events.ERROR, (_e, data) => {
+        if (!data.fatal || hoverHls !== apercu) return;
+        noterSante(streamUrl, verdictErreur(data.details, data.response?.code));
+        stopHoverPreview(wrap);
       });
     } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
       video.src = proxify(streamUrl);
-      video.play().then(() => wrap.classList.add("previewing")).catch(() => {});
+      lireApercu();
     }
   }, 360);
 }
+
+function syncSectionCount(nb = filteredItems().length) {
+  const total = `${nb} élément${nb > 1 ? "s" : ""}`;
+  const nbIndisponibles = filteredItems(allItems()).filter((ch) => estIndisponible(ch) && !favorites.has(ch.id)).length;
+  sectionCount.innerHTML = nbIndisponibles === 0 ? total
+    : `${total} · <button class="lien-indispo" type="button" id="toggle-indispo">${settings.showUnavailable ? "Masquer" : "Afficher"} ${nbIndisponibles} indisponible${nbIndisponibles > 1 ? "s" : ""}</button>`;
+}
+sectionCount.addEventListener("click", (e) => {
+  if (!(e.target as HTMLElement).closest("#toggle-indispo")) return;
+  settings.showUnavailable = !settings.showUnavailable;
+  saveSettings();
+  renderAll();
+});
 
 function renderCards() {
   favCountBadge.textContent = String(favorites.size);
@@ -377,7 +491,7 @@ function renderCards() {
     sources: "Sources & Playlists M3U",
   };
   sectionTitle.textContent = navGenreLocked ? `${titles[activeTab]} · ${activeGenre === "Docs" ? "Documentaires" : activeGenre}` : titles[activeTab];
-  sectionCount.textContent = `${items.length} élément${items.length > 1 ? "s" : ""}`;
+  syncSectionCount(items.length);
 
   const filtersSec = document.getElementById("filters-section");
   const catalogueSec = document.getElementById("catalogue-section");
@@ -472,11 +586,13 @@ function appendGridChunk() {
   } else if (gridWithAnilist) {
     mainGrid.insertAdjacentHTML("beforeend", renderAnilistCardsHtml());
   }
+  planifierVerification();
 }
 
 function cardHtml(ch: PrismeChannel): string {
       const isFav = favorites.has(ch.id);
       const isLive = ch.kind === "tv";
+      const indispo = estIndisponible(ch);
       const hue = channelHue(ch.name);
       const stageStyle = ch.logo
         ? `background:radial-gradient(circle at 50% 45%, hsla(${hue}, 65%, 48%, 0.26), #111116 74%)`
@@ -485,11 +601,11 @@ function cardHtml(ch: PrismeChannel): string {
         ? `<img class="ch-stage-logo" src="${escapeHtml(ch.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />`
         : `<img class="ch-bg" src="${escapeHtml(ch.poster)}" alt="" loading="lazy" />`;
       return `
-      <article class="ch-card" data-id="${escapeHtml(ch.id)}">
-        <div class="ch-preview" style="${stageStyle}" tabindex="0" role="button" aria-label="Lire ${escapeHtml(ch.name)}" data-play="${escapeHtml(ch.id)}" data-stream="${escapeHtml(ch.streamUrl)}">
+      <article class="ch-card${indispo ? " indisponible" : ""}" data-id="${escapeHtml(ch.id)}">
+        <div class="ch-preview" style="${stageStyle}" tabindex="0" role="button" aria-label="Lire ${escapeHtml(ch.name)}" data-play="${escapeHtml(ch.id)}" data-stream="${escapeHtml(ordonnerFlux(fluxDe(ch), healthCache, Date.now())[0])}">
           ${visualHtml}
           <div class="ch-top-badges">
-            <span class="ch-badge ${isLive ? "is-live" : ""}"><i></i>${isLive ? "EN DIRECT" : ch.year ?? "VOD"}</span>
+            <span class="ch-badge ${isLive && !indispo ? "is-live" : ""}"><i></i>${indispo ? "INDISPONIBLE" : isLive ? "EN DIRECT" : ch.year ?? "VOD"}</span>
             <button class="fav-btn" type="button" data-fav="${escapeHtml(ch.id)}" aria-label="${isFav ? "Retirer des favoris" : "Ajouter aux favoris"}" aria-pressed="${isFav}">
               <svg viewBox="0 0 24 24" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.8 6.4 4.8c2 0 3.5 1.1 4.3 2.4h2.6c.8-1.3 2.3-2.4 4.3-2.4 3.4 0 5.5 3.5 4 6.9C19.5 16.4 12 21 12 21Z"/></svg>
             </button>
@@ -536,8 +652,15 @@ mainGrid.addEventListener("keydown", (e) => {
   }
 });
 
+// Bouton « Regarder maintenant » : préparer la chaîne dès que le pointeur approche.
+featuredEl.addEventListener("mouseover", (e) => {
+  const id = (e.target as HTMLElement).closest<HTMLElement>("[data-play]")?.dataset.play;
+  const ch = id && allItems().find((c) => c.id === id);
+  if (ch) preparer(ordonnerFlux(fluxDe(ch), healthCache, Date.now())[0]);
+});
+
 function syncNavCounts() {
-  const all = allItems();
+  const all = visibleItems();
   const tvItems = all.filter((i) => i.kind === "tv");
   const navCounts: Record<string, number> = {
     home: all.length,
@@ -718,35 +841,54 @@ async function enrichMissingLogos() {
 
 // ---------- Stream health (kept apart from catalogue metadata) ----------
 // Technical availability only: it says nothing about publication rights.
-type StreamHealth = "ok" | "dead" | "geo" | "auth" | "incompatible" | "transient" | "unknown";
-const HEALTH_TTL_MS: Record<StreamHealth, number> = {
-  ok: 24 * 3600e3, dead: 24 * 3600e3, geo: 24 * 3600e3, auth: 24 * 3600e3, incompatible: 7 * 24 * 3600e3,
-  transient: 3600e3, unknown: 0,
-};
 // Bench (5k, mock 429 above 4 in flight/origin): 32 global at 2-4/origin = 70 s, no 429; batches of 16 = 611 s.
-const HEALTH_GLOBAL_LIMIT = 32;
 // Behind the local proxy every check hits one host, and browsers allow 6 connections per host.
 const HEALTH_PROXY_LIMIT = 6;
-const HEALTH_PER_ORIGIN_LIMIT = 4;
 const STORAGE_HEALTH = "prisme.health.v1";
-let healthCache = new Map<string, { s: StreamHealth; at: number }>();
+let healthCache = new Map<string, EntreeSante>();
+/** Change à chaque verdict : invalide la liste des chaînes visibles. */
+let santeVersion = 0;
+let dernierSucces = 0;
+let santeTimer: ReturnType<typeof setTimeout> | undefined;
 
-/** Removable from the user's list: they cannot play it. Transient and unknown (CORS without proxy) stay. */
-const isUnplayable = (s: StreamHealth) => s === "dead" || s === "geo" || s === "auth" || s === "incompatible";
+function noterSante(url: string, s: StreamHealth, poids = 1) {
+  const maintenant = Date.now();
+  if (s === "ok") dernierSucces = maintenant;
+  const avant = healthCache.get(url);
+  const apres = entreeSuivante(avant, s, maintenant, navigator.onLine && reseauProuve(dernierSucces, maintenant), poids);
+  if (!apres || apres === avant) return;
+  healthCache.set(url, apres);
+  santeVersion++;
+  clearTimeout(santeTimer);
+  santeTimer = setTimeout(saveHealthCache, 2000);
+}
 
+/** Suit le flux jusqu'au premier segment : un manifeste qui répond ne prouve pas que la chaîne passe. */
 async function checkStream(url: string): Promise<StreamHealth> {
   const ac = new AbortController();
-  const t = setTimeout(() => ac.abort(), 4500);
+  const t = setTimeout(() => ac.abort(), 9000);
   try {
-    const res = await fetch(proxify(url), { signal: ac.signal });
-    if (res.status === 401) return "auth";
-    if (res.status === 403 || res.status === 451) return "geo";
-    if (res.status === 429 || res.status >= 500) return "transient";
-    if (!res.ok) return "dead";
-    const ct = (res.headers.get("content-type") || "").toLowerCase();
-    if (ct.includes("text/html")) return "incompatible";
-    if (ct.includes("mpegurl") || url.includes(".m3u8")) {
-      return (await res.text()).includes("#EXTM3U") ? "ok" : "incompatible";
+    let cible = proxify(url);
+    for (let etape = 0; etape < 3; etape++) {
+      const res = await fetch(cible, { signal: ac.signal });
+      if (!res.ok) {
+        const v = verdictHttp(res.status);
+        return v === "dead" && etape > 0 ? "transient" : v;
+      }
+      const ct = (res.headers.get("content-type") || "").toLowerCase();
+      if (ct.includes("text/html")) return "incompatible";
+      if (!ct.includes("mpegurl") && !(etape === 0 && url.includes(".m3u8"))) return "ok";
+      const texte = await res.text();
+      if (!texte.includes("#EXTM3U")) return "incompatible";
+      const suite = ressourceSuivante(texte);
+      if (!suite) return "transient"; // playlist vide : direct pas encore démarré ou en panne
+      // Derrière le proxy, les adresses du manifeste passent déjà par lui.
+      cible = new URL(suite.uri, res.url).href;
+      if (suite.type === "segment") {
+        const seg = await fetch(cible, { signal: ac.signal });
+        const v = verdictHttp(seg.status);
+        return v === "dead" ? "transient" : v;
+      }
     }
     return "ok";
   } catch {
@@ -760,40 +902,10 @@ async function checkStream(url: string): Promise<StreamHealth> {
 
 async function cachedHealth(url: string): Promise<StreamHealth> {
   const hit = healthCache.get(url);
-  if (hit && Date.now() - hit.at < HEALTH_TTL_MS[hit.s]) return hit.s;
+  if (hit && !estPerime(hit, Date.now())) return hit.s;
   const s = await checkStream(url);
-  if (s !== "unknown") healthCache.set(url, { s, at: Date.now() });
+  noterSante(url, s);
   return s;
-}
-
-/** Bounded pool: at most `globalLimit` in flight overall and `perOrigin` per upstream host. No batch barrier. */
-async function runPool<T, R>(items: T[], key: (item: T) => string, worker: (item: T) => Promise<R>,
-  onDone?: (done: number) => void, globalLimit = HEALTH_GLOBAL_LIMIT, perOrigin = HEALTH_PER_ORIGIN_LIMIT): Promise<R[]> {
-  const results = new Array<R>(items.length);
-  const inFlight = new Map<string, number>();
-  const queue = items.map((_, i) => i);
-  let done = 0;
-  let active = 0;
-  return new Promise((resolve) => {
-    const pump = () => {
-      if (done === items.length) return resolve(results);
-      for (let q = 0; q < queue.length && active < globalLimit; ) {
-        const i = queue[q];
-        const k = key(items[i]);
-        if ((inFlight.get(k) ?? 0) >= perOrigin) { q++; continue; }
-        queue.splice(q, 1);
-        inFlight.set(k, (inFlight.get(k) ?? 0) + 1);
-        active++;
-        worker(items[i]).then((r) => { results[i] = r; }, () => {}).finally(() => {
-          inFlight.set(k, inFlight.get(k)! - 1);
-          active--;
-          onDone?.(++done);
-          pump();
-        });
-      }
-    };
-    if (items.length === 0) resolve(results); else pump();
-  });
 }
 
 function originOf(url: string): string {
@@ -804,11 +916,15 @@ async function loadHealthCache() {
   try {
     const db = await openPrismeDb();
     const req = db.transaction("kv", "readonly").objectStore("kv").get(STORAGE_HEALTH);
-    const saved = await new Promise<[string, { s: StreamHealth; at: number }][] | undefined>((resolve) => {
+    const saved = await new Promise<[string, EntreeSante][] | undefined>((resolve) => {
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => resolve(undefined);
     });
-    if (Array.isArray(saved)) healthCache = new Map(saved);
+    if (Array.isArray(saved)) {
+      healthCache = new Map([...saved, ...healthCache]);
+      santeVersion++;
+      if (saved.some(([, e]) => e.s !== "ok")) renderAll();
+    }
   } catch {}
 }
 
@@ -824,7 +940,7 @@ async function qualifyInBackground(channels: PrismeChannel[], onProgress?: (done
   const verdicts = await runPool(urls, originOf, cachedHealth, (done) => onProgress?.(done, 0),
     proxyAvailable ? HEALTH_PROXY_LIMIT : HEALTH_GLOBAL_LIMIT);
   saveHealthCache();
-  const bad = new Set(urls.filter((_, i) => isUnplayable(verdicts[i])));
+  const bad = new Set(urls.filter((_, i) => estInjouable(verdicts[i])));
   if (bad.size === 0) return 0;
   const before = customChannels.length;
   // Une chaîne n'est retirée que si tous ses flux sont injouables ; sinon le premier flux sain devient principal.
@@ -839,6 +955,75 @@ async function qualifyInBackground(channels: PrismeChannel[], onProgress?: (done
   renderAll();
   return before - customChannels.length;
 }
+
+// ---------- Vérification des chaînes affichées ----------
+const VERIF_LOT = 8;
+const VERIF_SIMULTANEES = 3; // le navigateur ouvre 6 connexions par hôte : en laisser à l'aperçu et aux logos
+const VERIF_MASQUEES_MAX = 40; // chaînes masquées revérifiées par session, pour les faire revenir
+let verifEnCours = false;
+let verifTimer: ReturnType<typeof setTimeout> | undefined;
+let masqueesRestantes = VERIF_MASQUEES_MAX;
+const sansVerdict = new Set<string>(); // CORS sans proxy : inutile de réessayer dans la session
+
+function planifierVerification(delaiMs = 800) {
+  clearTimeout(verifTimer);
+  verifTimer = setTimeout(verifierAffichees, delaiMs);
+}
+
+/** Jamais pendant une lecture : le contrôle ne doit pas prendre de débit à la vidéo. */
+const verificationPossible = () =>
+  !playerDialog.open && !document.hidden && navigator.onLine && !settings.dataSaver && activeTab !== "sources";
+
+function aVerifier(ch: PrismeChannel): boolean {
+  return fluxDe(ch).some((u) => !sansVerdict.has(u) && estPerime(healthCache.get(u), Date.now()));
+}
+
+async function verifierAffichees() {
+  if (verifEnCours || !verificationPossible()) return;
+  verifEnCours = true;
+  let aConfirmer = false;
+  try {
+    while (verificationPossible()) {
+      let lot = gridItems.slice(0, gridRendered).filter(aVerifier).slice(0, VERIF_LOT);
+      if (lot.length === 0) {
+        lot = allItems().filter((ch) => estMasquee(ch) && aVerifier(ch)).slice(0, Math.min(VERIF_LOT, masqueesRestantes));
+        masqueesRestantes -= lot.length;
+      }
+      if (lot.length === 0) break;
+      const urls = [...new Set(lot.flatMap(fluxDe))].filter((u) => !sansVerdict.has(u) && estPerime(healthCache.get(u), Date.now()));
+      const verdicts = await runPool(urls, originOf, checkStream, undefined, VERIF_SIMULTANEES);
+      // Les succès d'abord : ils prouvent que le réseau de l'utilisateur marche, donc que les échecs comptent.
+      const ordre = urls.map((u, i) => [u, verdicts[i] ?? "unknown"] as const).sort((a, b) => Number(b[1] === "ok") - Number(a[1] === "ok"));
+      // Chaînes saines déjà en cache : rien ne prouve que le réseau marche, on revérifie l'une d'elles comme témoin.
+      if (verdicts.includes("transient") && !verdicts.includes("ok") && !reseauProuve(dernierSucces, Date.now())) {
+        const temoin = [...healthCache].find(([u, e]) => e.s === "ok" && !urls.includes(u))?.[0];
+        if (temoin && await checkStream(temoin) === "ok") noterSante(temoin, "ok");
+      }
+      const suspect = reseauSuspect(verdicts);
+      for (const [u, v] of ordre) {
+        if (!(v === "transient" && suspect)) noterSante(u, v);
+        if (v === "transient") aConfirmer = true;
+        if (estPerime(healthCache.get(u), Date.now())) sansVerdict.add(u);
+      }
+      for (const ch of lot) actualiserCarte(ch);
+      syncSectionCount();
+      syncNavCounts();
+    }
+  } finally {
+    verifEnCours = false;
+  }
+  if (aConfirmer) planifierVerification(DELAI_CONFIRMATION_MS + 1000);
+}
+
+/** Sous l'écran, la carte disparaît ; à l'écran, elle est seulement grisée pour ne rien déplacer sous le curseur. */
+function actualiserCarte(ch: PrismeChannel) {
+  const carte = mainGrid.querySelector<HTMLElement>(`.ch-card[data-id="${CSS.escape(ch.id)}"]`);
+  if (!carte || carte.classList.contains("indisponible") === estIndisponible(ch)) return;
+  if (estMasquee(ch) && carte.getBoundingClientRect().top > innerHeight) carte.remove();
+  else carte.outerHTML = cardHtml(ch);
+}
+
+document.addEventListener("visibilitychange", () => planifierVerification());
 
 const PLEX_REGIONS: { id: string; label: string; url: string }[] = [
   { id: "all", label: "Toutes les régions (Plex All)", url: "https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/plex_all.m3u" },
@@ -1132,7 +1317,7 @@ function destroyPlayer() {
 }
 
 function renderPlayerRail() {
-  const list = allItems();
+  const list = allItems().filter((ch) => ch.id === currentChannel?.id || !estMasquee(ch));
   pRailList.innerHTML = list
     .map(
       (ch) => `
@@ -1151,14 +1336,17 @@ function renderPlayerRail() {
   });
 }
 
-function openPlayer(channelId: string, streamIndex = 0) {
-  stopHoverPreview();
+function openPlayer(channelId: string, fluxRestants?: string[]) {
   const ch = allItems().find((c) => c.id === channelId);
   if (!ch) return;
   // Flux alternatifs (même chaîne, même pays) : essayés dans l'ordre si le flux courant échoue.
-  const streams = [ch.streamUrl, ...(ch.altStreams ?? [])];
-  const streamUrl = streams[streamIndex] ?? ch.streamUrl;
-  const tryNext = () => streamIndex + 1 < streams.length && (openPlayer(channelId, streamIndex + 1), true);
+  const streams = fluxRestants ?? ordonnerFlux(fluxDe(ch), healthCache, Date.now());
+  const streamUrl = streams[0];
+  const tryNext = () => streams.length > 1 && (openPlayer(channelId, streams.slice(1)), true);
+  const reprise = reprendreLecture(streamUrl);
+  stopHoverPreview();
+  reserve.vider();
+  clearTimeout(prechargeTimer);
   currentChannel = ch;
   pTitle.textContent = ch.name;
   pSub.textContent = `${ch.nowPlaying} · ${ch.genres.join(", ")}`;
@@ -1172,6 +1360,8 @@ function openPlayer(channelId: string, streamIndex = 0) {
   }
 
   destroyPlayer();
+  fluxCourant = streamUrl;
+  premiereImage = false;
   pPopover.classList.remove("on");
   pRail.classList.remove("on");
   pQuality.innerHTML = `<option value="-1">Auto</option>`;
@@ -1191,52 +1381,63 @@ function openPlayer(channelId: string, streamIndex = 0) {
     const eco = settings.dataSaver || settings.quality === "eco";
     v6 = algoDepuisUrl(location.search) === "v6" ? preparerV6(Hls, { capKbps: eco ? PLAFOND_ECO_KBPS : null }) : null;
     const capLevel = eco && !v6 ? 0 : -1; // en v6, le plafond d'économie passe par le cœur
-    hls = new Hls({
-      enableWorker: true,
-      lowLatencyMode: ch.kind === "tv",
-      capLevelToPlayerSize: true,
-      maxMaxBufferLength: settings.dataSaver ? 12 : 30,
+    const lecture = reprise ?? (v6
       // Le cœur v6 ne dépend pas des types hls.js (contexte de chargeur minimal) : conversion ici, au branchement.
-      ...(v6?.config as Partial<HlsConfig> | undefined),
-    });
-    hls.loadSource(proxify(streamUrl));
-    hls.attachMedia(videoEl);
-    v6?.attach(hls, videoEl);
+      // Il gère lui-même son retard sur le direct.
+      ? new Hls({ enableWorker: true, capLevelToPlayerSize: true, ...SANS_SOUS_TITRES_INTEGRES, ...(v6?.config as unknown as Partial<HlsConfig>) })
+      : creerLecture());
+    hls = lecture;
 
-    hls.on(Hls.Events.MANIFEST_PARSED, (_e, data) => {
+    const surManifeste = () => {
       const opts = [`<option value="-1">Auto</option>`];
-      data.levels.forEach((lvl, idx) => {
+      lecture.levels.forEach((lvl, idx) => {
         const label = lvl.height ? `${lvl.height}p` : `${Math.round(lvl.bitrate / 1000)} kbps`;
         opts.push(`<option value="${idx}">${label}</option>`);
       });
       pQuality.innerHTML = opts.join("");
-      if (capLevel >= 0 && data.levels.length > 0) {
-        hls!.currentLevel = 0;
+      if (capLevel >= 0 && lecture.levels.length > 0) {
+        lecture.currentLevel = 0;
         pQuality.value = "0";
       }
       startPlay();
-    });
-
-    hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, (_e, data) => {
-      if (data.audioTracks.length > 1) {
+    };
+    const surPistesAudio = () => {
+      if (lecture.audioTracks.length > 1) {
         pAudioWrap.hidden = false;
-        pAudio.innerHTML = data.audioTracks
+        pAudio.innerHTML = lecture.audioTracks
           .map((t, idx) => `<option value="${idx}">${escapeHtml(t.name || t.lang || `Piste ${idx + 1}`)}</option>`)
           .join("");
       }
-    });
+    };
+    const surSousTitres = () => {
+      pSubs.hidden = lecture.subtitleTracks.length === 0;
+      pSubs.classList.toggle("active", lecture.subtitleTrack >= 0); // une piste peut être activée par défaut par le flux
+    };
 
-    hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, (_e, data) => {
-      pSubs.hidden = data.subtitleTracks.length === 0;
-    });
+    if (!reprise) lecture.loadSource(proxify(streamUrl));
+    lecture.attachMedia(videoEl);
+    v6?.attach(lecture, videoEl);
+    lecture.on(Hls.Events.MANIFEST_PARSED, surManifeste);
+    if (lecture.levels.length > 0) {
+      // Lecture préparée : ces événements sont déjà passés.
+      surManifeste();
+      surPistesAudio();
+      surSousTitres();
+      lecture.startLoad(-1);
+    }
 
-    hls.on(Hls.Events.ERROR, (_e, data) => {
-      if (data.fatal) {
-        if (tryNext()) return;
-        pLoading.classList.remove("on");
-        pError.classList.add("on");
-        pErrorMsg.textContent = `Lecture interrompue (${data.details}).`;
-      }
+    lecture.on(Hls.Events.AUDIO_TRACKS_UPDATED, surPistesAudio);
+    lecture.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, surSousTitres);
+    lecture.on(Hls.Events.SUBTITLE_TRACK_SWITCH, surSousTitres);
+
+    lecture.on(Hls.Events.ERROR, (_e, data) => {
+      if (!data.fatal || hls !== lecture) return;
+      // Une coupure en cours de lecture ne prouve pas que la chaîne est morte.
+      if (!premiereImage) noterSante(streamUrl, verdictErreur(data.details, data.response?.code), 2);
+      if (tryNext()) return;
+      pLoading.classList.remove("on");
+      pError.classList.add("on");
+      pErrorMsg.textContent = `Lecture interrompue (${data.details}).`;
     });
   } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
     videoEl.src = proxify(streamUrl);
@@ -1260,12 +1461,49 @@ function openPlayer(channelId: string, streamIndex = 0) {
   statsInterval = window.setInterval(updateStatsHud, 1000);
 }
 
-function zapChannel(delta: number) {
+// ---------- Préchargement de la chaîne suivante ----------
+const PRECHARGE_APRES_MS = 8000; // lecture d'abord stabilisée
+const PRECHARGE_BUFFER_MIN_S = 8;
+const PRECHARGE_ESSAIS = 3;
+let prechargeTimer: ReturnType<typeof setTimeout> | undefined;
+let fluxCourant = "";
+let premiereImage = false;
+let sensZapping = 1;
+
+function preparerVoisine(essais = PRECHARGE_ESSAIS) {
+  if (!playerDialog.open || videoEl.paused || essais === 0) return;
+  const { buffered, currentTime } = videoEl;
+  const avance = buffered.length ? buffered.end(buffered.length - 1) - currentTime : 0;
+  if (avance < PRECHARGE_BUFFER_MIN_S) return; // réseau juste : tout pour la chaîne regardée
+  const ch = voisine(sensZapping);
+  if (ch) preparer(ordonnerFlux(fluxDe(ch), healthCache, Date.now())[0], () => preparerVoisine(essais - 1));
+}
+
+videoEl.addEventListener("playing", () => {
+  if (!premiereImage && fluxCourant) {
+    premiereImage = true;
+    noterSante(fluxCourant, "ok");
+  }
+  clearTimeout(prechargeTimer);
+  prechargeTimer = setTimeout(() => preparerVoisine(), PRECHARGE_APRES_MS);
+});
+
+/** Chaîne visible la plus proche dans ce sens, même si la chaîne courante vient d'être masquée. */
+function voisine(sens: number): PrismeChannel | null {
   const list = allItems();
-  if (!currentChannel || list.length === 0) return;
-  const idx = list.findIndex((c) => c.id === currentChannel!.id);
-  const nextIdx = (idx + delta + list.length) % list.length;
-  openPlayer(list[nextIdx].id);
+  const idx = list.findIndex((c) => c.id === currentChannel?.id);
+  if (idx < 0) return null;
+  for (let pas = 1; pas < list.length; pas++) {
+    const ch = list[(idx + sens * pas + list.length * pas) % list.length];
+    if (!estMasquee(ch)) return ch;
+  }
+  return null;
+}
+
+function zapChannel(delta: number) {
+  sensZapping = delta < 0 ? -1 : 1;
+  const ch = voisine(sensZapping);
+  if (ch) openPlayer(ch.id);
 }
 
 // Player controls wiring
@@ -1402,6 +1640,10 @@ document.getElementById("p-close")!.addEventListener("click", () => playerDialog
 
 playerDialog.addEventListener("close", () => {
   destroyPlayer();
+  clearTimeout(prechargeTimer);
+  reserve.vider();
+  renderAll(); // la lecture a pu révéler des chaînes mortes
+  planifierVerification();
 });
 
 // Keyboard shortcuts inside player
@@ -1434,6 +1676,7 @@ const sDataSaver = document.getElementById("s-datasaver") as HTMLInputElement;
 const sHover = document.getElementById("s-hover") as HTMLInputElement;
 const sStats = document.getElementById("s-stats") as HTMLInputElement;
 const sAutoplay = document.getElementById("s-autoplay") as HTMLInputElement;
+const sUnavailable = document.getElementById("s-unavailable") as HTMLInputElement;
 const sLangs = [...document.querySelectorAll<HTMLInputElement>("[data-set-lang]")];
 
 function syncSettingsUi() {
@@ -1442,6 +1685,7 @@ function syncSettingsUi() {
   sHover.checked = settings.hoverPreview;
   sStats.checked = settings.showStats;
   sAutoplay.checked = settings.autoplay;
+  sUnavailable.checked = settings.showUnavailable;
   sLangs.forEach((cb) => (cb.checked = settings.languages.includes(cb.dataset.setLang!)));
 }
 
@@ -1491,6 +1735,11 @@ sStats.addEventListener("change", () => {
 sAutoplay.addEventListener("change", () => {
   settings.autoplay = sAutoplay.checked;
   saveSettings();
+});
+sUnavailable.addEventListener("change", () => {
+  settings.showUnavailable = sUnavailable.checked;
+  saveSettings();
+  renderAll();
 });
 sLangs.forEach((cb) =>
   cb.addEventListener("change", () => {

@@ -427,6 +427,18 @@ h1, h2, h3, h4, p { margin: 0; }
   letter-spacing: -0.02em;
 }
 .sec-head span { font-size: 0.84rem; color: var(--muted); }
+.lien-indispo {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.lien-indispo:hover { color: #fff; }
+.ch-card.indisponible { opacity: 0.45; }
 
 /* ---------- Channel & Media Cards (Logo + Live Preview on Hover) ---------- */
 .cards-grid {
