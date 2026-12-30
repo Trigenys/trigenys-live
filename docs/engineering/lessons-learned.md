@@ -42,3 +42,12 @@
 - **Cause racine** : `i.imgur.com` refuse (403) les requêtes d'image portant le Referer de la page.
 - **Résolution** : `referrerpolicy="no-referrer"` sur les deux `<img>` de logo de `web/src/scripts/prisme.ts`.
 - **Prévention** : vérifier un correctif d'affichage dans le navigateur (images chargées, `naturalWidth > 0`), pas seulement la réponse de l'API.
+
+## 2026-12-30 — Chaînes mortes jamais masquées : groupe de tâches qui ne se terminait pas
+
+- **Contexte** : la vérification des chaînes affichées tournait, mais aucune chaîne morte n'était masquée ; les tests unitaires du verdict étaient verts.
+- **Cause racine** : `onDone?.(++done)` n'évalue pas son argument quand `onDone` est absent. Le compteur restait à zéro et la promesse de `runPool` ne se résolvait jamais.
+- **Classification** : effet de bord placé dans l'argument d'un appel optionnel.
+- **Résolution** : `done++; onDone?.(done);`, et `runPool` extrait dans `web/src/lib/lecteur/pool.ts`.
+- **Prévention** : `lecteur.test.ts` couvre `runPool` avec et sans `onDone`, exécuté par `web-ci.yml`.
+- **Leçon** : ne jamais mettre un effet de bord dans l'argument d'un appel optionnel ; tester le parcours complet dans le navigateur, pas seulement la règle de décision.
