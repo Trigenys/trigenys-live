@@ -212,7 +212,7 @@ const favCountBadge = document.getElementById("fav-count")!;
 // Channel logo: real tvg-logo image when available, with crisp monogram fallback
 function channelLogoHtml(ch: PrismeChannel): string {
   if (ch.logo) {
-    return `<div class="ch-logo" style="background:linear-gradient(135deg, ${ch.color}, #101014);color:${ch.accent}" aria-hidden="true"><img src="${escapeHtml(ch.logo)}" alt="" loading="lazy" onerror="this.remove()" /><span>${escapeHtml(ch.mono)}</span></div>`;
+    return `<div class="ch-logo" style="background:linear-gradient(135deg, ${ch.color}, #101014);color:${ch.accent}" aria-hidden="true"><img src="${escapeHtml(ch.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" /><span>${escapeHtml(ch.mono)}</span></div>`;
   }
   return `<div class="ch-logo" style="background:linear-gradient(135deg, ${ch.color}, #101014);color:${ch.accent}" aria-hidden="true">${escapeHtml(ch.mono)}</div>`;
 }
@@ -482,7 +482,7 @@ function cardHtml(ch: PrismeChannel): string {
         ? `background:radial-gradient(circle at 50% 45%, hsla(${hue}, 65%, 48%, 0.26), #111116 74%)`
         : "";
       const visualHtml = ch.logo
-        ? `<img class="ch-stage-logo" src="${escapeHtml(ch.logo)}" alt="" loading="lazy" onerror="this.remove()" />`
+        ? `<img class="ch-stage-logo" src="${escapeHtml(ch.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />`
         : `<img class="ch-bg" src="${escapeHtml(ch.poster)}" alt="" loading="lazy" />`;
       return `
       <article class="ch-card" data-id="${escapeHtml(ch.id)}">
